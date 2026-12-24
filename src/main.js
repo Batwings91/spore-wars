@@ -9,7 +9,22 @@ function continueRun(){resetGround();resetWorldEncounters();resetRockets();reset
 newRun();
 ads.configure({onAdState:on=>{adPlaying=on;tapped=false;ptr.down=false;for(const k in keys)keys[k]=false;},onMuteChange:SFX.setExternalMute});
 let lastT=0,acc=0;
-function frame(now){const STEP=1000/60;const dt=lastT?Math.min(50,now-lastT):STEP;lastT=now;acc+=dt;let steps=0;while(acc>=STEP&&steps<3){acc-=STEP;steps++;stepLogic();}if(steps>0)render();requestAnimationFrame(frame);}
+// Reduce pixel cost after a 120-frame window of sustained missed frames in active play.
+let sampledFrames=0,slowFrames=0;
+function monitorDisplay(dt){
+  if(displayStep<=2||mode!=='play'||paused||adPlaying||document.hidden){
+    sampledFrames=slowFrames=0;return;
+  }
+  if(dt>24)slowFrames++;
+  if(++sampledFrames>=120){
+    if(slowFrames>=60){
+      displayLimit=DISPLAY_STEPS[DISPLAY_STEPS.indexOf(displayStep)-1];
+      fit();
+    }
+    sampledFrames=slowFrames=0;
+  }
+}
+function frame(now){const STEP=1000/60;const dt=lastT?Math.min(50,now-lastT):STEP;lastT=now;monitorDisplay(dt);acc+=dt;let steps=0;while(acc>=STEP&&steps<3){acc-=STEP;steps++;stepLogic();}if(steps>0)render();requestAnimationFrame(frame);}
 function stepLogic(){const gameplay=(mode==='play'||mode==='travel')&&(!paused||focusPaused)&&!adPlaying;ads.setGameplay(gameplay);if(adPlaying){SFX.music(false);tapped=false;return;}if(rewardNoticeT>0){rewardNoticeT--;if(rewardNoticeT===0)rewardNotice='';}if(!paused)ship.hullDisplay+=Math.max(-0.08,Math.min(0.08,ship.hull-ship.hullDisplay));if(exitWait>0)exitWait--;blink++;if(mode!=='play'&&!paused){t++;if(mode!=='sector')scroll=(scroll+0.9)%TH;}
   if(shake>0)shake--;if(flash>0)flash--;
   if(mode==='boot'){bootBeep();if(tapped&&t>60&&(assetsReady||assetsFailed)){SFX.unlock();SFX.preload();mode='title';t=0;}}

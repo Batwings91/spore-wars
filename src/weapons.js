@@ -2,7 +2,7 @@
 // Player weapons, shared equipment definitions, mount data and support ordnance.
 // Shop, preview, ship assembly and combat all resolve through these records.
 const SHIP_MOUNTS=Object.freeze({
-  engine:[[-11,28],[11,28]],defence:[[-9,-3],[9,-3]],
+  engine:[[-6.75,23],[6.75,23]],defence:[[-9,-3],[9,-3]],
   ordnance:[[-40,-8],[40,-8]],sideWeapon:[[-50,-14],[50,-14]],support:[[0,34]]
 });
 const GUN=[
@@ -23,7 +23,7 @@ const EQUIPMENT=Object.freeze({
     draw:(tier,x,y,v)=>drawShieldLayers(tier,x,y,v.frame,v.flash)},
   engine:{id:'engine',saveKey:'engine',loadoutKey:'engine',label:'ENGINE',name:'Engine tune',maxOwned:3,costs:[20,120,190],tiers:[{bonus:0},{bonus:0.5},{bonus:1},{bonus:1.5}],
     effect:t=>'Flight speed +'+Math.round(EQUIPMENT.engine.tiers[t].bonus/3.7*100)+'%',note:'Installs immediately and persists.',
-    draw:(tier,x,y,v)=>drawEngines(tier,x,y,v.frame)},
+    draw:(tier,x,y,v)=>drawEngines(tier,x,y,v.frame,v.bank)},
   ordnance:{id:'ordnance',saveKey:'rockets',loadoutKey:'rockets',label:'ROCKET PODS',name:'Twin rocket pods',maxOwned:1,costs:[90],tiers:[null,{reload:180,limit:2,damage:1,life:180,turn:0.055,maxSpeed:4.2,accel:0.06}],
     effect:t=>t?'Twin lethal homing pods / 3.0 sec reload':'No ordnance fitted',note:'Each pod rocket destroys the target it hits.',
     draw:(tier,x,y,v)=>{if(tier)drawRocketPods(x,y,v.open,v.flash,v.side);}},
@@ -45,14 +45,17 @@ function equipmentSellValue(it,level=equipmentOwned(it)){return !it||it.virtual|
 function savedLoadout(source=save){return{weapon:Number(source.weapon)||0,shield:Number(source.shield)||0,engine:Number(source.engine)||0,rockets:source.rockets===1?1:0,orb:source.orb===1?1:0,sideLaser:source.sideLaser===1?1:0};}
 function candidateLoadout(base,kind,tier){const it=equipmentFor(kind),loadout=Object.assign({},base);if(it&&!it.locked&&it.loadoutKey)loadout[it.loadoutKey]=tier;return loadout;}
 function previewLoadout(kind,tier,source=save){return candidateLoadout(savedLoadout(source),kind,tier);}
-function drawEquipmentModule(id,tier,x,y,visual={}){const it=EQUIPMENT[id];if(!it)return;it.draw(tier,x,y,{frame:visual.frame||0,flash:visual.flash||0,open:visual.open||0,side:visual.side===undefined?-1:visual.side,laserPhase:visual.laserPhase||0,laserT:visual.laserT||0});}
+function drawEquipmentModule(id,tier,x,y,visual={}){const it=EQUIPMENT[id];if(!it)return;it.draw(tier,x,y,{bank:visual.bank||0,frame:visual.frame||0,flash:visual.flash||0,open:visual.open||0,side:visual.side===undefined?-1:visual.side,laserPhase:visual.laserPhase||0,laserT:visual.laserT||0});}
 // Player-only, cached white/cyan bolts: needle, rails, spear, chevron, split lance.
 // Generated once at render resolution; no per-shot gradients or shared enemy sprites.
 const BOLT=Array.from({length:6},(_,level)=>{
-  const o=document.createElement('canvas');o.width=24;o.height=52;
-  const g=o.getContext('2d');
+  const o=document.createElement('canvas');o.width=24*3;o.height=52*3;
+  const g=o.getContext('2d');g.scale(3,3);
+  const glow=g.createRadialGradient(12,16,1,12,16,12);
+  glow.addColorStop(0,'#b3ffff');glow.addColorStop(0.45,'rgba(0,213,255,0.48)');glow.addColorStop(1,'rgba(0,174,255,0)');
+  g.save();g.scale(1,1.5);g.translate(0,-5);g.fillStyle=glow;g.fillRect(0,4,24,24);g.restore();
   const shapes=[
-    [[12,1],[15,12],[14,28],[10,28],[9,12]],
+    [[12,0],[17,11],[15,29],[9,29],[7,11]],
     [[8,2],[11,10],[10,28],[6,28],[5,10]],
     [[12,0],[19,15],[14,12],[15,31],[9,31],[10,12],[5,15]],
     [[12,1],[22,18],[16,15],[14,30],[10,30],[8,15],[2,18]],
@@ -69,7 +72,8 @@ const BOLT=Array.from({length:6},(_,level)=>{
   g.fillStyle='#eaffff';
   if(level===1){g.fillRect(7,8,2,17);g.fillRect(15,8,2,17);}
   else if(level===4){g.fillRect(6,7,2,23);g.fillRect(16,7,2,23);g.fillRect(9,16,6,2);}
-  else{g.fillRect(11,7,2,level>=2?21:17);}
+  else if(level===0)g.fillRect(10,6,4,20);
+  else g.fillRect(11,7,2,21);
   return o;
 });
 // Visual mount locations are derived from the firing profiles above.
@@ -95,7 +99,7 @@ function drawGunMounts(gun=wpn,sx=ship.x,sy=ship.y,flash=muzz){
 }
 
 // Small original player-only missile; cached at startup like the main bolts.
-const ROCKET=(()=>{const c=document.createElement('canvas');c.width=20;c.height=40;const g=c.getContext('2d');
+const ROCKET=(()=>{const c=document.createElement('canvas');c.width=60;c.height=120;const g=c.getContext('2d');g.scale(3,3);
   g.fillStyle='#173348';g.beginPath();g.moveTo(10,1);g.lineTo(15,10);g.lineTo(15,23);g.lineTo(19,30);g.lineTo(1,30);g.lineTo(5,23);g.lineTo(5,10);g.closePath();g.fill();
   g.fillStyle='#819aa7';g.fillRect(6,11,8,17);g.fillStyle='#eaffff';g.fillRect(7,9,3,18);
   g.fillStyle='#54e5ff';g.fillRect(6,14,8,3);g.fillRect(8,29,4,9);return c;})();

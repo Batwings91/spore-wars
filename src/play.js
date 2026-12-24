@@ -25,7 +25,14 @@ function dropFor(e){kills++;
 function addHitImpact(x,y,bio){booms.push({x,y,life:8,kind:'impact',bio});}
 function addGroundImpact(e,x,y){const world=e.world===undefined?(e.stage||0):e.world,seed=(e.visualSeed||17)+groundMarks.length*29;
   addHitImpact(x,y,world>0);groundMarks.push({x:e.x,dx:x-e.x,dy:y-e.y,anchor:e.anchor,world,seed,age:0,life:world>0?420:70});if(groundMarks.length>40)groundMarks.shift();}
-function addFloat(x,y,txt,col,big,life=60){floats.push({x,y,txt,col,life,big});}
+function addFloat(x,y,txt,col,big,life=60){
+  // Kills can occur at the top edge. Keep points beside the falling reward.
+  if(!big&&/^\+\d+( x\d+)?$/.test(txt)){
+    x+=x>PX+PW-108?-60:60;
+    y=Math.max(36,y-16);
+  }
+  floats.push({x,y,txt,col,life,big});
+}
 function addDamageFloat(x,y,damage,bio=false){addFloat(x+16,y+8,'-'+damage,bio?'#ffb69f':'#ffd07c',false,28);}
 function pickupEvent(text,col){evt=50;evtText=text;evtCol=col;flash=6;slow=10;rings.push({x:ship.x,y:ship.y,r:10,col,life:30});
   for(let i=0;i<14;i++)booms.push({x:ship.x,y:ship.y,vx:Math.cos(i/14*6.283)*4,vy:Math.sin(i/14*6.283)*4,life:18,col});}
@@ -41,7 +48,11 @@ function update(){t++;scroll=(scroll+1.8)%TH;
   let dx=0,dy=0;if(keys.l)dx-=1;if(keys.r)dx+=1;if(keys.u)dy-=1;if(keys.d)dy+=1;
   if(ptr.down){dx+=(ptr.x-ptr.lx)*4.6/spd();dy+=(ptr.y-ptr.ly)*4.6/spd();ptr.lx=ptr.x;ptr.ly=ptr.y;}
   if(dx&&dy&&!ptr.down){dx*=0.707;dy*=0.707;}
+  const previousX=ship.x;
   const shipEdge=sideLaserOwned()?58:30;ship.x=Math.max(PX+shipEdge,Math.min(PX+PW-shipEdge,ship.x+dx*spd()));ship.y=Math.max(34,Math.min(LH-34,ship.y+dy*spd()));
+  // Bank follows displacement, including drag and stopping against the screen edge.
+  const bank=ship.bank||0;
+  ship.bank=bank+(Math.max(-1,Math.min(1,(ship.x-previousX)/spd()))-bank)*0.24;
   if(ship.inv>0)ship.inv--;
   fireT--;if(fireT<=0){const G=GUN[wpn];fireT=G.rate;muzz=6;SFX.shot(Math.min(2,wpn));
     for(const [ox,oy,vx,vy] of G.shots)shots.push({x:ship.x+ox,y:ship.y+oy,vx,vy,g:wpn,dmg:G.dmg});}
@@ -295,15 +306,18 @@ function drawCrawler(e){const cx=X(e.x),cy=X(e.y),d=e.dir;
 // Shop previews and live equipment use the same renderers; these never change loadout state.
 // Engine housing gradients are position-free (drawn under a translate), so one per tier serves every frame.
 const ENGINE_GRADIENT=[];
-function drawEngines(tier,sx,sy,frame=t){
+function drawEngines(tier,sx,sy,frame=t,bank=0){
   // Cool exhaust and physical housings share the same two rear sockets.
   ctx.save();
-  for(const side of [-1,1]){const x=X(sx+side*11),y=X(sy+28+tier),length=12+tier*4+(frame%6<3?2:0);
-    ctx.fillStyle='#176d8a';ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x,y+length);ctx.lineTo(x+5,y);ctx.fill();ctx.fillStyle='#b8faff';ctx.beginPath();ctx.moveTo(x-2,y);ctx.lineTo(x,y+length*0.7);ctx.lineTo(x+2,y);ctx.fill();}
+  for(const [dx,dy] of SHIP_MOUNTS.engine){
+    const side=Math.sign(dx),x=(sx+dx)*K,y=X(sy+dy+tier),length=15+tier*4+Math.sin(frame*0.84+side)*2-side*bank*6;
+    ctx.save();ctx.translate(x,y);ctx.rotate(bank*0.22);ctx.translate(-x,-y);
+    ctx.drawImage(THRUST_LIGHT,x-18,y-16,36,44);
+    ctx.fillStyle='#176d8a';ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x,y+length);ctx.lineTo(x+5,y);ctx.fill();ctx.fillStyle='#b8faff';ctx.beginPath();ctx.moveTo(x-2,y);ctx.lineTo(x,y+length*0.7);ctx.lineTo(x+2,y);ctx.fill();ctx.restore();}
   ctx.restore();
   ctx.save();
-  for(const side of [-1,1]){
-    const x=X(sx+side*11),y=X(sy+17),w=5+tier;
+  for(const [dx,dy] of SHIP_MOUNTS.engine){
+    const x=(sx+dx)*K,y=X(sy+dy-13),w=5+tier;
     let metal=ENGINE_GRADIENT[tier];if(!metal){metal=ctx.createLinearGradient(-w,0,w,0);metal.addColorStop(0,'#20282e');metal.addColorStop(0.4,'#afbabd');metal.addColorStop(1,'#3b464c');ENGINE_GRADIENT[tier]=metal;}
     ctx.save();ctx.translate(x,y);ctx.fillStyle=metal;ctx.strokeStyle='#101820';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(-w+1,0);ctx.quadraticCurveTo(-w-2,4,-w,11);ctx.lineTo(-w+1,20+tier*2);ctx.quadraticCurveTo(0,27+tier*2,w-1,20+tier*2);ctx.lineTo(w,8);ctx.quadraticCurveTo(w,2,w-2,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.strokeStyle='#d3dad9';ctx.globalAlpha=0.48;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-w+2,4);ctx.lineTo(-w+2,18+tier*2);ctx.stroke();ctx.globalAlpha=1;ctx.restore();
     for(let n=0;n<tier;n++){
@@ -330,11 +344,35 @@ function drawShipConnectors(x,y,loadout){ctx.save();ctx.lineCap='round';
   if(loadout.rockets)for(const side of [-1,1]){ctx.strokeStyle='#0e1820';ctx.lineWidth=X(7);ctx.beginPath();ctx.moveTo(X(x+side*17),X(y-1));ctx.lineTo(X(x+side*35),X(y-5));ctx.stroke();ctx.strokeStyle='#78888d';ctx.lineWidth=X(1);ctx.stroke();}
   if(loadout.sideLaser)for(const side of [-1,1]){ctx.strokeStyle='#0d171f';ctx.lineWidth=X(9);ctx.beginPath();ctx.moveTo(X(x+side*18),X(y+2));ctx.lineTo(X(x+side*45),X(y-5));ctx.stroke();ctx.strokeStyle='#64777f';ctx.lineWidth=X(1);ctx.stroke();}
   ctx.restore();}
-function drawShipAssembly(x,y,loadout,frame=t,gunFlash=0,pods=0,podFlash=0,podSide=-1,shieldFlash=0,laserPhase=0,laserT=0){
-  const base=IMG.player_hull||IMG.player||SHIP;
-  drawEquipmentModule('engine',loadout.engine,x,y,{frame});
+// Source dimensions never determine the flight silhouette or Workshop mount positions.
+function drawHull(x,y,w=79,h=100){
+  const hull=IMG.player_hd||IMG.player_hull||IMG.player||SHIP;
+  ctx.save();ctx.imageSmoothingEnabled=!!IMG.player_hd;
+  ctx.drawImage(hull,x-w/2,y-h/2,w,h);ctx.restore();
+}
+const THRUST_LIGHT=(()=>{
+  const light=document.createElement('canvas');light.width=light.height=96;
+  const g=light.getContext('2d'),halo=g.createRadialGradient(48,48,0,48,48,48);
+  halo.addColorStop(0,'#d9ffff');halo.addColorStop(0.3,'rgba(31,199,255,.68)');halo.addColorStop(1,'rgba(0,104,255,0)');
+  g.fillStyle=halo;g.fillRect(0,0,96,96);return light;
+})();
+function drawShipAssembly(x,y,loadout,frame=t,gunFlash=0,pods=0,podFlash=0,podSide=-1,shieldFlash=0,laserPhase=0,laserT=0,bank=0){
+  ctx.save();ctx.translate(x*K,y*K);
+  // Roll the airframe about its centre line. The independently mounted weapons
+  // stay aligned with their actual firing origins.
+  ctx.rotate(bank*0.055);ctx.scale(1-bank*bank*0.105,1);
+  drawEquipmentModule('engine',loadout.engine,0,0,{frame,bank});
+  ctx.restore();
   drawShipConnectors(x,y,loadout);
-  ctx.drawImage(base,X(x)-Math.floor(base.width/2),X(y)-Math.floor(base.height/2));
+  ctx.save();ctx.translate(x*K,y*K);ctx.rotate(bank*0.055);ctx.scale(1-bank*bank*0.105,1);
+  drawHull(0,0);
+  if(IMG.player_hd&&Math.abs(bank)>0.04){
+    // Hinged airbrake on the rising wing, with its own moving highlight.
+    ctx.scale(Math.sign(bank),1);ctx.translate(-27,21);ctx.rotate(-Math.abs(bank)*0.36);
+    ctx.globalAlpha=Math.abs(bank);ctx.fillStyle='#142435';ctx.fillRect(-6,-2,12,5);
+    ctx.fillStyle='#ffe5a0';ctx.fillRect(-6,-2,12,1.4);
+  }
+  ctx.restore();
   drawEquipmentModule('primary',loadout.weapon,x,y,{frame,flash:gunFlash});
   drawEquipmentModule('ordnance',loadout.rockets,x,y,{frame,open:pods,flash:podFlash,side:podSide});
   drawEquipmentModule('defence',loadout.shield,x,y,{frame,flash:shieldFlash});
@@ -353,17 +391,34 @@ function drawWorkshopShip(kind,tier,x,y,scale=0.56){const loadout=candidateLoado
   ctx.save();ctx.translate(X(x),X(y));ctx.scale(scale,scale);drawShipAssembly(0,0,loadout,0,0,loadout.rockets?24:0);ctx.restore();}
 function drawEquipmentIcon(id,tier,x,y,scale=0.5){ctx.save();ctx.translate(X(x),X(y));ctx.scale(scale,scale);
   if(id==='primary')drawGunMounts(tier,0,16,0);
-  else if(id==='engine')drawEngines(tier,0,-20,0);
+  else if(id==='engine')drawEngines(tier,0,-16,0);
   else if(id==='defence')drawShieldLayers(Math.max(1,tier),0,0,0,0);
   else if(id==='ordnance')drawRocketPods(0,0,24,0,-1);
   else if(id==='support')drawSeekerOrb(0,0,0,0);
   else if(id==='sideWeapon')drawSideLaserMounts(0,0,0,0,EQUIPMENT.sideWeapon.tiers[1].recharge);
-  else if(id==='life'){const base=IMG.player_hull||IMG.player||SHIP;for(let i=2;i>=0;i--){ctx.globalAlpha=i?0.42:1;ctx.drawImage(base,-base.width/2+i*9,-base.height/2-i*5);}}
+  else if(id==='life'){for(let i=2;i>=0;i--){ctx.globalAlpha=i?0.42:1;drawHull(i*9,-i*5);}}
   ctx.restore();}
 function drawShip(){if(mode==='title')return;if(ship.inv>0&&Math.floor(ship.inv/4)%2===0&&mode==='play')return;
   if(orbActive)drawSeekerOrb(orbX,orbY,t,orbFlash);
   const loadout=activeLoadout();loadout.orb=0;
-  drawShipAssembly(ship.x,ship.y,loadout,t,muzz,podOpen,rocketFlash,rocketSide,shieldHit,sideLaserPhase,sideLaserT);
+  drawShipAssembly(ship.x,ship.y,loadout,t,muzz,podOpen,rocketFlash,rocketSide,shieldHit,sideLaserPhase,sideLaserT,ship.bank);
+}
+
+// Separate beneficial capsules from hostile red plasma and orange explosions.
+function drawCapsule(d,y,p){
+  const key=d.k==='w'?'icon_w':d.k==='b'?'icon_b':'icon_s';
+  const colour=d.k==='w'?'#75ffce':d.k==='b'?'#ffdf80':'#8acfff';
+  ctx.save();ctx.translate(d.x*K,y*K);
+  if(IMG[key]){
+    ctx.scale(p,p);ctx.beginPath();
+    for(let j=0;j<6;j++){const a=j*Math.PI/3;ctx.lineTo(Math.cos(a)*33,Math.sin(a)*33);}
+    ctx.closePath();ctx.fillStyle='#071522';ctx.fill();
+    ctx.strokeStyle='#030c13';ctx.lineWidth=7;ctx.stroke();
+    ctx.strokeStyle=colour;ctx.lineWidth=3;ctx.stroke();
+    ctx.globalAlpha=0.18;img(key,0,0,0.62);ctx.globalAlpha=1;
+  }else blit(d.k==='w'?CAP_W:d.k==='b'?CAP_B:CAP_S,0,0,2*p);
+  txt(d.k.toUpperCase(),0,-5,colour,15,'center');
+  ctx.restore();
 }
 
 function drawCoreDrop(d,bob,p){const value=d.value||1,y=d.y+bob,col=value>=10?'#ff77dc':value>=5?'#ffd05a':'#55ffff',radius=value>=10?17:value>=5?14:11;
@@ -381,16 +436,10 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   for(const st of STARS){const yy=(st.y+scroll*1.6)%H;ctx.fillStyle=st.c;ctx.fillRect(X(PX)+st.x,Math.floor(yy),st.s,st.s);}
   }
   drawFaunaBackground();drawRouteSegments();drawBroodLattice();drawGround();drawWallFauna();
-  for(const d of drops){const bob=Math.sin(t*0.15+d.y)*2,p=1+Math.sin(t*0.2+d.x)*0.08;
-    if(d.k==='core'){drawCoreDrop(d,bob,p);}
-    else if(d.k==='o'){drawSeekerOrb(d.x,d.y+bob,t,0);txt('ORB',d.x,d.y+bob+14,C.cyan,8,'center');}
-    else if(d.k==='h'){blit(CAP_H,d.x,d.y+bob,2*p);txt('+',d.x,d.y+bob-4,'#f0fff2',10,'center');txt('REPAIR',d.x,d.y+bob+17,'#79e69b',8,'center');}
-    else{const nm=d.k==='w'?'icon_w':d.k==='b'?'icon_b':'icon_s';if(!img(nm,d.x,d.y+bob,p)){const cap=d.k==='w'?CAP_W:d.k==='b'?CAP_B:CAP_S;blit(cap,d.x,d.y+bob,2);}txt(d.k.toUpperCase(),d.x+0.5,d.y+bob-7,C.s0,13,'center');txt(d.k.toUpperCase(),d.x,d.y+bob-8,C.white,13,'center');}}
   for(const e of enemies){drawAirEnemy(e);if(e.flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(e.flash,4)*0.07;drawAirEnemy(e);ctx.restore();}}
 
   drawBoss();drawSideLaserBeams();
-  for(const s of shots){ctx.save();ctx.translate(X(s.x),X(s.y));ctx.rotate(Math.atan2(s.vy,s.vx)+Math.PI/2);if(s.rocket){const flame=7+(s.life%4)*2;ctx.fillStyle='rgba(67,209,236,0.3)';ctx.beginPath();ctx.moveTo(X(-3),X(5));ctx.lineTo(0,X(5+flame));ctx.lineTo(X(3),X(5));ctx.fill();ctx.fillStyle='#d9fbff';ctx.fillRect(X(-1),X(5),X(2),X(flame*0.55));}const b=s.rocket?ROCKET:BOLT[s.g];ctx.drawImage(b,-b.width/2,-12);ctx.restore();}
-  for(const s of eshots){if(s.fauna==='spore'){drawFaunaProjectile(s);continue;}if(s.family==='ray'){drawRayProjectile(s);continue;}if(s.ground){if(s.bio&&drawOrganicProjectile(s,4.5))continue;ctx.fillStyle=s.bio?'#e58cbd':'#efb65d';ctx.beginPath();ctx.arc(X(s.x),X(s.y),X(4.5),0,Math.PI*2);ctx.fill();ctx.fillStyle=s.bio?'#67334e':'#784b28';ctx.beginPath();ctx.arc(X(s.x-1),X(s.y+1),X(2),0,Math.PI*2);ctx.fill();continue;}const nm=s.blue?'plasma_blue':'plasma_red';for(let k=1;k<=3;k++){if(!img(nm,s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,1-k*0.2,0.35-k*0.1))blit(PLASMA[1],s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,3-k*0.6);}ctx.globalAlpha=1;if(!img(nm,s.x,s.y,1+(t%8<4?0.1:0)))blit(PLASMA[t%8<4?0:1],s.x,s.y,3);}
+  for(const s of shots){ctx.save();ctx.translate(s.x*K,s.y*K);ctx.rotate(Math.atan2(s.vy,s.vx)+Math.PI/2);if(s.rocket){const flame=7+(s.life%4)*2;ctx.fillStyle='rgba(67,209,236,0.3)';ctx.beginPath();ctx.moveTo(X(-3),X(5));ctx.lineTo(0,X(5+flame));ctx.lineTo(X(3),X(5));ctx.fill();ctx.fillStyle='#d9fbff';ctx.fillRect(X(-1),X(5),X(2),X(flame*0.55));}const b=s.rocket?ROCKET:BOLT[s.g];ctx.imageSmoothingEnabled=true;ctx.drawImage(b,s.rocket?-10:-12,-12,s.rocket?20:24,s.rocket?40:52);ctx.restore();}
   for(const b of booms){if(b.kind==='impact'){
     const age=8-b.life;ctx.save();ctx.globalAlpha=b.life/8;
     for(let i=0;i<4;i++){const a=i*2.4,dx=Math.cos(a),dy=Math.sin(a),r=2+age*0.7;
@@ -399,6 +448,12 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
     ctx.restore();continue;
   }if(b.vx===undefined){const st=STRIP[b.kind||'exp_small'];const tot=24;const prog=(tot-b.life)/tot;if(!(st&&strip(b.kind,prog*st.n,b.x,b.y,b.kind==='exp_big'?1.1:b.kind==='exp_ring'?2.4:1.4))){const fr=Math.floor((24-b.life)/4);if(fr<6)blit(BOOMF[fr],b.x,b.y,b.sc);}}
     else{const f=b.life/24;ctx.fillStyle=f>0.6?C.white:f>0.35?C.yellow:f>0.15?C.orange:C.red;const sz=f>0.5?9:6;ctx.fillRect(X(b.x),X(b.y),sz,sz);}}
+  for(const d of drops){const bob=Math.sin(t*0.15+d.y)*2,p=1+Math.sin(t*0.2+d.x)*0.08;
+    if(d.k==='core'){drawCoreDrop(d,bob,p);}
+    else if(d.k==='o'){drawSeekerOrb(d.x,d.y+bob,t,0);txt('ORB',d.x,d.y+bob+14,C.cyan,8,'center');}
+    else if(d.k==='h'){blit(CAP_H,d.x,d.y+bob,2*p);txt('+',d.x,d.y+bob-4,'#f0fff2',10,'center');txt('REPAIR',d.x,d.y+bob+17,'#79e69b',8,'center');}
+    else drawCapsule(d,d.y+bob,p);}
+  for(const s of eshots){if(s.fauna==='spore'){drawFaunaProjectile(s);continue;}if(s.family==='ray'){drawRayProjectile(s);continue;}if(s.ground){if(s.bio&&drawOrganicProjectile(s,4.5))continue;ctx.fillStyle=s.bio?'#e58cbd':'#efb65d';ctx.beginPath();ctx.arc(X(s.x),X(s.y),X(4.5),0,Math.PI*2);ctx.fill();ctx.fillStyle=s.bio?'#67334e':'#784b28';ctx.beginPath();ctx.arc(X(s.x-1),X(s.y+1),X(2),0,Math.PI*2);ctx.fill();continue;}const nm=s.blue?'plasma_blue':'plasma_red';for(let k=1;k<=3;k++){if(!img(nm,s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,1-k*0.2,0.35-k*0.1))blit(PLASMA[1],s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,3-k*0.6);}ctx.globalAlpha=1;if(!img(nm,s.x,s.y,1+(t%8<4?0.1:0)))blit(PLASMA[t%8<4?0:1],s.x,s.y,3);}
   for(const r of rings){ctx.globalAlpha=r.life/(r.big?46:30);ctx.strokeStyle=r.col;ctx.lineWidth=r.big?6:3;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r),0,6.283);ctx.stroke();if(r.big){ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r*0.7),0,6.283);ctx.stroke();}}ctx.globalAlpha=1;
   for(const f of floats){ctx.globalAlpha=Math.min(1,f.life/20);txt(f.txt,f.x+1,f.y+1,C.s0,f.big?22:13,'center');txt(f.txt,f.x,f.y,f.col,f.big?22:13,'center');}ctx.globalAlpha=1;
   if(bombFx>0){ctx.globalAlpha=bombFx/40*0.6;ctx.fillStyle=C.G;ctx.fillRect(X(PX),0,X(PW),H);ctx.globalAlpha=1;}

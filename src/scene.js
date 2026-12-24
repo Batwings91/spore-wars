@@ -103,14 +103,12 @@ const WORLD_TILES=WORLDS.map((world,stage)=>{
 // path on mobile GPUs, so it is baked once: into the procedural tile here and into the prebaked backdrop below.
 function tintSalvage(g,w,h){g.save();g.globalCompositeOperation='color';g.fillStyle='rgba(133,72,170,0.42)';g.fillRect(0,0,w,h);g.restore();}
 tintSalvage(WORLD_TILES[1].getContext('2d'),X(PW),TH);
-// Each painted world is rescaled to playfield width once (and tinted if Salvage) into an offscreen canvas, so the
-// per-frame cost is two unscaled blits instead of two rescales of a 1024-wide WebP. Only the current and previous
-// stage stay resident; the cache is rebuilt if the image is ever missing so the fallback still shows.
+// Keep the complete source detail. Only Salvage needs a separate tinted texture.
 const WORLD_ART=[];
-function worldArt(stage){const art=IMG[WORLDS[stage].asset];if(!art)return null;if(WORLD_ART[stage])return WORLD_ART[stage];
-  const h=Math.round(art.height*X(PW)/art.width),c=document.createElement('canvas');c.width=X(PW);c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(art,0,0,X(PW),h);
-  if(stage===1)tintSalvage(g,X(PW),h);
-  for(const k in WORLD_ART)if(+k!==stage&&+k!==worldStage&&+k!==worldFrom)delete WORLD_ART[k];
+function worldArt(stage){const art=IMG[WORLDS[stage].asset];if(!art||stage!==1)return art;
+  if(WORLD_ART[stage])return WORLD_ART[stage];
+  const c=document.createElement('canvas');c.width=art.width;c.height=art.height;
+  const g=c.getContext('2d');g.drawImage(art,0,0);tintSalvage(g,c.width,c.height);
   return WORLD_ART[stage]=c;}
 let worldStage=0,worldFrom=0,worldFade=0,worldNotice=0,worldScroll=0;
 const worldForWave=wave=>Math.min(4,Math.floor(Math.max(0,wave-1)/5));
@@ -125,12 +123,12 @@ function drawWorld(){
   const paint=stage=>{
     const art=worldArt(stage);
     if(art){
-      const h=art.height,y=worldScroll%(h*2);
+      const h=Math.round(art.height*X(PW)/art.width),y=worldScroll%(h*2);
       // Alternate vertical reflection joins identical edge pixels without a hard seam.
       for(let i=-2;i<=0;i++){
         const top=y+i*h;if(top>=H||top+h<=0)continue;
         ctx.save();ctx.translate(X(PX),top+(i===-1?h:0));ctx.scale(1,i===-1?-1:1);
-        ctx.drawImage(art,0,0);ctx.restore();
+        ctx.drawImage(art,0,0,X(PW),h);ctx.restore();
       }
     }else{const y=worldScroll%TH;ctx.drawImage(WORLD_TILES[stage],X(PX),y-TH);ctx.drawImage(WORLD_TILES[stage],X(PX),y);}
   };
@@ -142,8 +140,9 @@ function drawWorld(){
 function drawWorldNotice(){
   if(worldNotice<=0||mode!=='play'||boss||bossWarn||paused)return;
   const world=WORLDS[worldStage];ctx.save();ctx.globalAlpha=Math.min(1,worldNotice/40,(300-worldNotice)/30);
+  ctx.fillStyle='rgba(3,10,17,.76)';ctx.fillRect(X(PX+10),X(9),X(184),X(40));
   ctx.fillStyle=world.accent;ctx.fillRect(X(PX+16),X(13),X(24),X(1));
-  txt(world.name,PX+16,20,world.accent,12);txt(world.detail,PX+16,36,'#86919d',8);ctx.restore();
+  txt(world.name,PX+16,20,world.accent,12);txt(world.detail,PX+16,36,'#b8cbd6',8);ctx.restore();
 }
 function keycap(ch,x,y){bevel(x,y,11,11,false);txt(ch,x+5.5,y+1,C.white,9,'center');}
 function bevel(x,y,w,h,inset){x=X(x);y=X(y);w=X(w);h=X(h);ctx.fillStyle=C.m1;ctx.fillRect(x,y,w,h);

@@ -35,9 +35,23 @@ function finish(code){try{chrome.kill();}catch(e){}try{fs.rmSync(profile,{recurs
       res({frames,updateMs:+(uT/frames).toFixed(2),renderMs:+(rT/frames).toFixed(2),calls:per,enemies:enemies.length,ground:ground.length,wrecks:groundWrecks.length,booms:booms.length,world:worldStage,mode});},3000));})()`;
   const results=[];
   for(const blocked of [false,true]){
-    await send('Network.setBlockedURLs',{urls:blocked?['*.webp']:[]});
-    for(const w of WAVES){await go(BASE+'?god=1&wave='+w);await key('Enter');await sleep(800);await key('Enter');await sleep(6000);
-      const r=await evalJs(PROBE);r.wave=w;r.art=blocked?'fallback':'painted';results.push(r);await shot('perf-'+(blocked?'fallback':'painted')+'-w'+w);
+    // Keep optional external SDK latency out of the local rendering benchmark.
+    await send('Network.setBlockedURLs',{urls:['*crazygames-sdk-v3.js',...(blocked?['*.webp']:[])]});
+    for(const w of WAVES){
+      await go(BASE+'?god=1&wave='+w);
+      for(const mode of ['boot','title']){
+        let ready=false;
+        for(let i=0;i<160&&!ready;i++){
+          ready=await evalJs(`typeof mode!=='undefined' && mode==='${mode}' && assetsReady && t>60`);
+          if(!ready)await sleep(250);
+        }
+        if(!ready)throw Error('Timed out waiting for '+mode+': '+errors.join(' '));
+        await key('Enter');
+      }
+      await sleep(6000);
+      const r=await evalJs(PROBE);
+      if(r?.mode!=='play'||!r.frames)throw Error('No gameplay sample for wave '+w+' ('+r?.mode+'): '+errors.join(' '));
+      r.wave=w;r.art=blocked?'fallback':'painted';results.push(r);await shot('perf-'+(blocked?'fallback':'painted')+'-w'+w);
       console.log((blocked?'FALLBACK':'PAINTED ').padEnd(9),'wave',String(w).padStart(2),'world',r.world,' update',r.updateMs,'ms  render',r.renderMs,'ms  drawImage',r.calls.drawImage,' fill',r.calls.fill,' stroke',r.calls.stroke,' grad',r.calls.createRadialGradient+r.calls.createLinearGradient,' save/restore',r.calls.save,' enemies',r.enemies,'ground',r.ground,'wrecks',r.wrecks);}
   }
   console.log('\n=== page errors ===');console.log(errors.length?errors.join('\n'):'(none)');ws.close();finish(errors.length?1:0);

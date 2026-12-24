@@ -52,6 +52,13 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   const check=async code=>{const r=await evalJs('(()=>{'+code+';return true})()');if(r!==true)throw Error('Check failed '+code+' '+errors.join(' | '));};
 
   await check("if(save.rockets!==0||save.sideLaser!==0)throw Error('fresh save equipment');newRun();mode='play';ship.inv=0;hint=0;level=1;worldNotice=0;if(!IMG.player_hull)throw Error('hull missing');");
+  for(const [width,height] of [[1920,1080],[2560,1440],[3840,2160],[1280,720]]){
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
+    await check("fit();render();const r=cv.getBoundingClientRect(),p=pos({clientX:r.left+r.width/2,clientY:r.top+r.height/2});if(cv.width!=="+width+"||cv.height!=="+height+"||p.x!==320||p.y!==180||ctx.getTransform().a!==cv.width/W)throw Error('display fit');");
+    if(width===1920)await shot('ship-1080p');
+  }
+  await send('Emulation.clearDeviceMetricsOverride');
+  await check("fit();keys.r=true;update();keys.r=false;if(!(ship.bank>0))throw Error('no bank');const bank=ship.bank;render();if(ship.bank!==bank)throw Error('render changed bank');newRun();mode='play';ship.inv=0;hint=0;level=1;worldNotice=0;");
   for(let gun=0;gun<6;gun++){
     await check("wpn="+gun+";save.engine=2;save.rockets=1;shield=2;podOpen=24;rocketFlash=0;render()");await shot('ship-tier-'+gun);
     await check("const before=JSON.stringify([save,wpn,shield,podOpen,rocketT,rocketSide]);drawEquipmentPreview('weapon',"+gun+",343,120);if(JSON.stringify([save,wpn,shield,podOpen,rocketT,rocketSide])!==before)throw Error('preview mutation');");
@@ -64,7 +71,7 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("for(let i=0;i<GUN.length;i++)if(JSON.stringify(GUN_PORTS[i])!==JSON.stringify(GUN[i].shots.map(s=>s.slice(0,2))))throw Error('gun mount drift');if(EQUIPMENT.ordnance.tiers[1].reload!==180||EQUIPMENT.sideWeapon.tiers[1].width!==14||SHOP[3]!==EQUIPMENT.ordnance||SHOP[5]!==EQUIPMENT.sideWeapon)throw Error('equipment catalogue drift');");
   await check("wpn=MAXW;level=1;kills=lastW=0;bombDrought=0;const random=Math.random;Math.random=()=>0.99;for(let i=0;i<BOMB_DROUGHT_LIMIT-1;i++)if(dropFor({})==='b')throw Error('early forced bomb');if(dropFor({})!=='b'||bombDrought!==0)throw Error('bomb drought');Math.random=()=>0.31;if(dropFor({})!=='b'||bombDrought!==0)throw Error('random bomb');Math.random=random;");
   await check("if(rollCoreValue(0.1)!==1||rollCoreValue(0.91)!==2||rollCoreValue(0.981)!==5||rollCoreValue(0.999)!==10)throw Error('core tiers');newRun();mode='play';cores=0;drops=[{k:'core',value:10,x:ship.x,y:ship.y}];update();if(cores!==10||!floats.some(f=>f.txt==='+10 CORES'&&f.y<LH))throw Error('core value/visible text');");
-  await check("mode='play';const old=IMG.player_hull;delete IMG.player_hull;render();IMG.player_hull=old;");await shot('ship-fallback');
+  await check("mode='play';const old=IMG.player_hull,hd=IMG.player_hd;if(hd?.width!==316)throw Error('HD hull missing');delete IMG.player_hd;render();delete IMG.player_hull;render();IMG.player_hull=old;IMG.player_hd=hd;");await shot('ship-fallback');
 
   await check("if(GUN.length!==6||MAXW!==5||BOLT.length!==6||GUN_PORTS.length!==6)throw Error('tier tables');save.orb=0;newRun();mode='play';ship.inv=0;wpn=5;fireT=0;waveT=999;level=1;formationGroup=AUTHORED_WAVES[0].length;update();if(shots.filter(s=>!s.rocket).length!==6||shots.some(s=>s.dmg!==3))throw Error('Siege fire');render()");await shot('ship-siege');
   await check("save.orb=0;orbActive=false;drops=[{k:'o',x:ship.x,y:ship.y}];update();if(!orbActive||save.orb)throw Error('run pickup');newRun();if(orbActive)throw Error('pickup persisted');mode='shop';shopSel=4;save.cores=0;buy();if(save.orb||orbActive)throw Error('unaffordable');save.cores=200;buy();if(save.orb!==1||save.cores!==80||!orbActive)throw Error('purchase');buy();if(save.cores!==80)throw Error('duplicate purchase');newRun();if(!orbActive)throw Error('owned reset');mode='play';wpn=0;enemies=[{x:ship.x,y:100,hp:100,k:0}];ground=[];shots=[];for(let i=0;i<179;i++)updateRockets();if(shots.length)throw Error('early orb missile');updateRockets();if(shots.length!==1||!shots[0].orb||shots[0].target!==enemies[0])throw Error('orb launch');if(!Number.isFinite(shots[0].vx+shots[0].vy))throw Error('steering');");
