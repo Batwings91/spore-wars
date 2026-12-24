@@ -231,6 +231,7 @@ function updateBroodLattice(){
 }
 function destroyLatticeNode(node){
   if(!broodLattice||node.state==='destroyed')return;const p=latticeNodeWorld(node.i);node.state='destroyed';node.hp=0;score+=100;addFloat(p.x,p.y,'+100',C.yellow);SFX.boom(false);
+  booms.push({x:p.x,y:p.y,life:24,kind:'rupture',bio:true,sc:1});
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2,r=4+(i%3)*3;booms.push({x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r,life:8,kind:'impact',bio:true});}
   const remaining=LATTICE_INTERACTIVE.filter(i=>broodLattice.nodes[i].state!=='destroyed');
   if(remaining.length){broodLattice.next=LATTICE_INTERACTIVE.indexOf(remaining[0]);broodLattice.pulse=0;}

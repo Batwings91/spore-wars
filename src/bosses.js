@@ -17,9 +17,9 @@ function updateBoss(){
   if(bossWarn>0){bossWarn--;if(bossWarn===0)spawnBoss();return;}
   if(!boss)return;const b=boss;b.t++;if(b.flash>0)b.flash--;
   if(bossDying>0){bossDying--;
-    if(bossDying%9===0){const ox=(Math.random()-0.5)*140,oy=(Math.random()-0.5)*110;booms.push({x:b.x+ox,y:b.y+oy,f:0,life:24,kind:Math.random()<0.5?'exp_big':'exp_small',sc:1});SFX.boom(true);shake=10;}
+    if(bossDying%9===0){const ox=(Math.random()-0.5)*140,oy=(Math.random()-0.5)*110;booms.push({x:b.x+ox,y:b.y+oy,f:0,life:24,bio:b.kind>=2,kind:Math.random()<0.5?'exp_big':'exp_small',sc:1});SFX.boom(true);shake=10;}
     b.y+=0.4;b.x+=Math.sin(b.t*0.3)*1.5;
-    if(bossDying===0){booms.push({x:b.x,y:b.y,f:0,life:40,kind:'exp_boss',sc:1.4});booms.push({x:b.x,y:b.y+20,f:0,life:60,kind:'smoke',sc:2});flash=14;shake=26;slow=30;
+    if(bossDying===0){booms.push({x:b.x,y:b.y,f:0,life:40,kind:'exp_boss',bio:b.kind>=2,sc:1.4});if(b.kind<2)booms.push({x:b.x,y:b.y+20,f:0,life:60,kind:'smoke',sc:2});flash=14;shake=26;slow=30;
       score+=2000+bossCount*500;addFloat(b.x,b.y-40,'+'+(2000+bossCount*500),C.G,true);pickupEvent(b.name+' DEFEATED',C.G);
       lastW=kills;drops.push(makeDrop(b.x-40,b.y,'w'));drops.push(makeDrop(b.x,b.y,'s'));drops.push(makeDrop(b.x+40,b.y,'b'));for(let i=0;i<6;i++)drops.push(makeDrop(b.x-60+i*24,b.y+30,'core'));
       boss=null;waveT=200;sectorPending=true;enemies=[];eshots=[];shots=[];resetRockets();resetSideLasers();SFX.bossTheme(false);}
@@ -43,7 +43,7 @@ function updateBoss(){
   // Carrier lower wings stay open so shots can reach the launch bays.
   // player shots vs turrets then hull
   for(const s of shots){if(s.y<-50)continue;let hit=false;
-    for(const tu of b.turrets){if(tu.hp>0&&Math.abs(s.x-(b.x+tu.dx))<14&&Math.abs(s.y-(b.y+tu.dy))<14){const damage=shotDamage(s,tu);tu.hp-=damage;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother);if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false);awardKill(150,b.x+tu.dx,b.y+tu.dy);}break;}}
+    for(const tu of b.turrets){if(tu.hp>0&&Math.abs(s.x-(b.x+tu.dx))<14&&Math.abs(s.y-(b.y+tu.dy))<14){const damage=shotDamage(s,tu);tu.hp-=damage;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother);if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}break;}}
     if(!hit&&(b.mother?((Math.abs(s.x-b.x)<32&&Math.abs(s.y-b.y)<142)||(Math.abs(s.x-b.x)<96&&Math.abs(s.y-b.y)<62)):(Math.abs(s.x-b.x)<(b.mech?54:80)&&Math.abs(s.y-b.y)<(b.mech?36:60)))){const damage=shotDamage(s,b);b.hp-=damage;b.flash=3;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother);SFX.hit();}
     if(hit)s.y=-99;}
   if(b.phase===1&&b.hp<b.hpMax*0.5){b.phase=2;pickupEvent(b.kind>=2?'BROOD FRENZY':b.mech?'MECH OVERDRIVE':'HULL BREACH',C.red);shake=10;flash=6;}
@@ -71,10 +71,10 @@ function updateMothership(b){
     for(let i=0;i<8;i++){if(i===b.gap||i===b.gap+1)continue;eshots.push({x:PX+32+i*spacing,y:b.y+135,vx:0,vy:b.phase===2?2.4:2,blue:true});}
     b.salvo=(b.salvo||0)+1;b.volT=b.phase===2?160:210;SFX.plasma();}
 }
-function bombBoss(){if(!boss||bossDying)return;boss.hp-=25;boss.flash=6;for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
+function bombBoss(){if(!boss||bossDying)return;boss.hp-=25;boss.flash=6;for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false,boss.kind>=2);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
 function damageBossWithSideLaser(x,halfWidth,damage){
   if(!boss||bossDying||boss.y<boss.ty)return false;const b=boss,bio=b.kind>=2||b.mother;
-  for(const tu of b.turrets){if(tu.hp>0&&Math.abs(x-(b.x+tu.dx))<=halfWidth+14){tu.hp-=damage;if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false);awardKill(150,b.x+tu.dx,b.y+tu.dy);}return true;}}
+  for(const tu of b.turrets){if(tu.hp>0&&Math.abs(x-(b.x+tu.dx))<=halfWidth+14){tu.hp-=damage;if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}return true;}}
   const overlaps=b.mother?Math.abs(x-b.x)<=halfWidth+96:Math.abs(x-b.x)<=halfWidth+(b.mech?54:80);
   if(!overlaps)return false;b.hp-=damage;b.flash=4;addHitImpact(x,b.y+(bio?35:20),bio);return true;
 }

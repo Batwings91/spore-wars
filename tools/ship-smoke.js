@@ -65,6 +65,10 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       await shot('destruction-hd');
       await check("const art=IMG.detonation;delete IMG.detonation;render();IMG.detonation=art;booms=[]");
       await shot('destruction-fallback');
+      await check("if(IMG.rupture?.width!==768)throw Error('missing rupture sheet');boom(230,140,true,true);booms.push({kind:'exp_boss',bio:true,x:395,y:150,life:29});for(let i=0;i<5;i++)update();const before=JSON.stringify(booms);render();if(JSON.stringify(booms)!==before||!booms.some(b=>b.kind==='husk'))throw Error('rupture state')");
+      await shot('rupture-hd');
+      await check("const art=IMG.rupture;delete IMG.rupture;render();IMG.rupture=art;booms=[]");
+      await shot('rupture-fallback');
     }
   }
   await send('Emulation.clearDeviceMetricsOverride');

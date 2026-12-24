@@ -1,0 +1,11 @@
+# Biological destruction · 24 December 2026
+
+Original OpenAI image generation for 640K Games, without reference assets. Source exec-7edff554-8ef0-4952-8c60-7ffc2f2aa46a.png. Resized to 768×768 with the outer 20 pixels of each 256-square cell feathered radially to isolate neighbouring artwork. WebP quality 88, 281,538 bytes deferred. Include the sheet in the store AI disclosure.
+
+> Transparent square game VFX sprite sheet. Nine isolated equal cells in a precise 3 by 3 square grid, no borders, no type, transparent gutters. Original hand painted sci-fi arcade animation of a bioluminescent alien seedpod rupturing radially viewed directly overhead. Frame centres exactly at 1/6, 1/2, 5/6 in each axis. All frames stay inside cells. Pearl ivory chitin shell plates, bright luminous mint-green sap, dark purple curling fibres and fine green pollen. No fire, no smoke, no blood. Sequence left to right. Row one small cracked luminous pod, shell splitting open, brilliant green liquid starburst throwing shell flakes outward. Row two full dramatic radial spray of mint liquid with violet tendrils and ivory splinters, then opening empty centre, then hollow loose halo of pollen and curled shreds. Row three scattered fading flecks and thinning green mist, then sparse tiny flecks then almost vanished. Highly detailed crisp cutouts, perfect alpha.
+
+The animation starts on the splitting pose and blends into the spray and pollen. Light flecks curl and rise while chitin pieces tumble. The existing random draws, audio, 24-tick burst and 40-tick boss finale remain. If the image fails, jets and fragments still render.
+
+Flying creatures from kind 3 onwards, infected and living ground emplacements, Lattice nodes, organic boss parts and the final three bosses use the biological effect. The first two bosses, player and machines keep fire and metal. The Lattice adds no random draws. Weapons and encounter timings are unchanged.
+
+The ignored tools/smoke-out/bio.gif and bio.png compare a scripted scout (left) and Seeder (right) kill in Spore Wilds. Old above, new below. The clip plays at 50 ms per tick. The leftmost 360 pixels matched exactly in all 33 raw frame pairs. Ship-smoke includes a 1080p biological burst and missing-image fallback.
