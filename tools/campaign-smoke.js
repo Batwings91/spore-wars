@@ -55,6 +55,23 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   const check=async code=>{const r=await evalJs('(()=>{'+code+';return true})()');if(r!==true)throw Error('Check failed '+code+' '+errors.join(' | '));};
   await check("newRun();mode='play';if(WORLDS.length!==5||AUTHORED_WAVES.length!==25)throw Error('campaign length');for(let w=1;w<=25;w++){if(worldForWave(w)!==Math.floor((w-1)/5))throw Error('world mapping');if(w%5===0){if(AUTHORED_WAVES[w-1]!==null)throw Error('boss slot');continue;}level=w;formationGroup=0;enemies=[];while(formationGroup<AUTHORED_WAVES[w-1].length){enemies=[];spawnFormationGroup();for(const e of enemies)if(!R[e.k]||!Number.isFinite(e.hp))throw Error('enemy definition');}worldStage=worldForWave(w);render();}");
   await check(`for(let k=0;k<5;k++){
+    newRun();mode='play';level=5*k+4;startBossWarning();
+    for(let i=0;i<150;i++){
+      if(boss||bossWarn!==150-i)throw Error('warning clock '+k);
+      if(i===70)render();
+      updateBoss();
+    }
+    if(!boss||boss.kind!==k||bossWarn)throw Error('arrival order '+k);
+    const entryTicks=k===4?298:232;
+    for(let i=0;i<entryTicks;i++){
+      if(boss.y>=boss.ty)throw Error('early arrival '+k);
+      if(i%40===0){
+        const entry=JSON.stringify(boss);render();render();
+        if(JSON.stringify(boss)!==entry)throw Error('arrival render mutation '+k);
+      }
+      updateBoss();
+    }
+    if(boss.y<boss.ty||boss.fireT!==90||boss.volT!==200||eshots.length)throw Error('arrival timing '+k);
     newRun();mode='play';level=5*(k+1);spawnBoss();const b=boss;b.y=b.ty;
     b.fireT=b.volT=46;for(const part of b.turrets)part.ct=80;
     shots=[{x:b.x,y:b.y,dmg:1}];updateBoss();shots=[];

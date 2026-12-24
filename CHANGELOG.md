@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Boss entrances
+
+- Added sliding portrait warnings and five arrivals using the existing boss clock. Blast doors, a Mech drop, a flowering rosette, wall tendrils and parting ribs frame the bosses before combat. The new movement is visual only and ends at the existing combat position.
+- Added campaign checks for the warning, entry duration, firing clocks and repeated rendering. Local comparisons in tools/smoke-out/entrance-1.gif through entrance-5.gif show staged arrivals through the first volley, original on the left.
+
 ## 2026-12-24 — Boss attack effects
 
 - Added seven weapon styles across the five bosses, with muzzle effects at the shot origin and directional warnings. The Warden and Brood Mother leave their safe routes unmarked by firing guides.

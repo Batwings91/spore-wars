@@ -456,10 +456,143 @@ function drawBossGuides(b){
     }
   }
 }
+// The warning and descent use the existing simulation clocks. No extra combat state.
+const ARRIVAL_INK=['#ffb650','#70dcff','#ff93b0','#d2a0ff','#6affcb'];
+const arrivalRamp=v=>Math.max(0,Math.min(1,v));
+function drawBossIntro(){
+  const k=campaignBossKind(),ink=ARRIVAL_INK[k],age=150-bossWarn;
+  const open=arrivalRamp(Math.min(age+1,bossWarn)/18),centre=LW/2;
+  const art=[IMG.battleship_hull,IMG.mech_body,IMG.matriarch_body,IMG.warden_body,IMG.mothership_body][k];
+  const width=PW*open,left=centre-width/2;
+  ctx.save();ctx.beginPath();ctx.rect(X(left),X(48),X(width),X(104));ctx.clip();
+  ctx.fillStyle='#080b14';ctx.fillRect(X(PX),X(48),X(PW),X(104));
+  if(art){
+    const w=(k===4?315:260)+age*.3,h=w*art.height/art.width;
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(art,X(PX+103-w/2),X(100-h/2+12*Math.sin(age*.022)),X(w),X(h));
+  }else{
+    // Keep the warning readable while the deferred portraits load.
+    ctx.strokeStyle=ink;ctx.lineWidth=X(2);
+    for(let i=0;i<=3;i++){
+      ctx.beginPath();ctx.arc(X(PX+90),X(100),X(12+i*11),age*.04+i,age*.04+i+5);ctx.stroke();
+    }
+  }
+  const shade=ctx.createLinearGradient(X(PX+65),0,X(PX+215),0);
+  shade.addColorStop(0,'#070a1300');shade.addColorStop(1,'#070a13fc');
+  ctx.fillStyle=shade;ctx.fillRect(X(PX),X(48),X(PW),X(104));
+  ctx.fillStyle=ink;
+  for(const y of [48,150])ctx.fillRect(X(PX),X(y),X(PW),X(2));
+  for(let i=0;i<10;i++){
+    ctx.globalAlpha=age>=15*i?1:.18;
+    ctx.fillRect(X(PX+237+i*17),X(128),X(13),X(2));
+  }
+  ctx.globalAlpha=1;
+  txt('INCOMING / 0'+(k+1),PX+319,69,ink,11,'center');
+  txt(CAMPAIGN_BOSSES[k],PX+319,93,'#fff4dd',17,'center');
+  ctx.restore();
+}
+function drawBossArrival(b){
+  const k=b.kind,ink=ARRIVAL_INK[k],p=arrivalRamp((b.y+(b.mother?180:120))/(b.ty+(b.mother?180:120)));
+  const fade=arrivalRamp((1-p)*7),rise=arrivalRamp(p*6),a=b.t*.04;
+  let x=0,y=b.y-b.ty,angle=0,size=1;
+  ctx.save();ctx.translate(X(b.x),X(b.ty));ctx.scale(K,K);
+  ctx.save();ctx.globalAlpha=rise*fade;ctx.lineCap='round';
+  function arc(rx,ry,start,end,line){
+    ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,start,end);ctx.lineWidth=line;ctx.strokeStyle=ink;ctx.stroke();
+  }
+  if(k===0){
+    // Blast doors slide back and the hull brakes on paired plumes.
+    y+=Math.sin(p*Math.PI)*20;
+    const gap=86+140*arrivalRamp((p-.5)*2);
+    for(const s of [-1,1]){
+      ctx.save();ctx.scale(s,1);
+      for(let i=0;i<6;i++){
+        const v=-66+i*23;
+        const steel=ctx.createLinearGradient(0,v,0,v+22);
+        steel.addColorStop(0,'#647582');steel.addColorStop(.35,'#2c3744');steel.addColorStop(1,'#0a1119');
+        ctx.fillStyle=steel;ctx.fillRect(gap,v,140,22);
+        ctx.fillStyle='#0a1016';ctx.fillRect(gap+12,v+7,40,9);
+        for(let j=0;j<6;j++)ctx.fillRect(gap+64+j*10,v+7,5,12);
+        ctx.fillStyle='#485260';ctx.fillRect(gap+3,v+2,134,3);
+        ctx.fillStyle=ink;ctx.fillRect(gap+3,v+8,3,8);
+        for(let j=0;j<4;j++)ctx.fillRect(gap+14+j*9,v+10,5,3);
+      }
+      const len=24+7*Math.sin(a*6+s);
+      const flame=ctx.createLinearGradient(0,y+40,0,y+40+len);
+      flame.addColorStop(0,'#fffbd3');flame.addColorStop(.4,ink);flame.addColorStop(1,'#ff581000');
+      ctx.fillStyle=flame;ctx.beginPath();ctx.moveTo(32,y+36);ctx.lineTo(39,y+40+len);ctx.lineTo(46,y+36);ctx.fill();
+      ctx.restore();
+    }
+  }else if(k===1){
+    // Lock onto the landing pad, drop, compress the legs and rebound.
+    const drop=arrivalRamp((p-.34)/.42),impact=arrivalRamp((p-.76)/.24);
+    y=-148*(1-drop*drop)+Math.sin(impact*Math.PI*2)*11*(1-impact);
+    size=.65+.35*drop;
+    for(let i=0;i<4;i++){
+      const start=i*Math.PI/2+a*.4;
+      arc(115-62*drop,65-30*drop,start,start+1.12,2);
+    }
+    if(drop>0&&drop<1)for(const side of [-1,1]){
+      const jet=ctx.createLinearGradient(0,y,0,y-66);
+      jet.addColorStop(0,'#ffffff');jet.addColorStop(.3,ink);jet.addColorStop(1,'#349fff00');
+      ctx.fillStyle=jet;ctx.beginPath();ctx.moveTo(side*32-6,y);ctx.lineTo(side*32,y-66);ctx.lineTo(side*32+6,y);ctx.fill();
+    }
+    if(impact>0){
+      arc(52+impact*108,35+impact*38,0,Math.PI*2,3-2*impact);
+      for(let i=0;i<28;i++){
+        const r=50+impact*(70+i%5*12);
+        ctx.fillStyle=i%2?ink:'#fff5d7';ctx.fillRect(Math.cos(i*2.4)*r,Math.sin(i*2.4)*r*.64,3,2);
+      }
+    }
+  }else if(k===2){
+    // The flower turns out of a rosette with a spiral of pollen.
+    y=-88*(1-p)**2;size=.16+.84*Math.sin(p*Math.PI/2);angle=-2*(1-p)**2;
+    ctx.translate(0,y);ctx.rotate(angle);
+    const petal=ctx.createLinearGradient(0,0,0,24+80*p);
+    petal.addColorStop(0,'#ffbc60');petal.addColorStop(.48,'#b6406bbb');petal.addColorStop(1,'#58144533');
+    for(let i=0;i<10;i++){
+      ctx.rotate(Math.PI/5);
+      const length=24+80*p,spread=6+Math.sin(p*Math.PI)*16;
+      ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-spread,length*.4,-spread,length*.7,0,length);
+      ctx.bezierCurveTo(spread,length*.7,spread,length*.4,0,0);
+      ctx.fillStyle=petal;ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=1.2;ctx.stroke();
+      ctx.fillStyle='#ffdb81';ctx.beginPath();ctx.arc(0,length+9+6*Math.sin(a+i),2,0,Math.PI*2);ctx.fill();
+    }
+  }else if(k===3){
+    // Sweep across the arena, pulling cords taut from alternate walls.
+    x=128*Math.sin(3*Math.PI*p)*(1-p);y=-88*(1-p);angle=(1-p)*Math.cos(p*Math.PI*3)*.65;
+    for(const s of [-1,1])for(let j=0;j<4;j++){
+      const anchor=s*225,v=j*44-67;
+      ctx.beginPath();ctx.moveTo(anchor,v);
+      ctx.bezierCurveTo(anchor*.6,v+60*Math.sin(a+j),x+s*95,y+85*Math.cos(a+j),x,y);
+      for(const [w,col] of [[9,'#241328'],[6,'#86496b'],[2,ink]]){
+        ctx.lineWidth=w;ctx.strokeStyle=col;ctx.stroke();
+      }
+    }
+  }else{
+    // A ribbed membrane parts around the emerging brood ship.
+    y+=32*Math.sin(p*Math.PI);
+    for(const s of [-1,1])for(let i=0;i<9;i++){
+      const v=i*29-100,tip=s*(12+185*p+9*Math.sin(i+a)+17*Math.cos(i*.86));
+      ctx.beginPath();ctx.moveTo(s*230,v-25);
+      ctx.bezierCurveTo(s*185,v-32,tip,v-24,tip,v+15);
+      ctx.quadraticCurveTo(tip+s*32,v-10,s*230,v+15);
+      const rib=ctx.createLinearGradient(tip,v,s*230,v-25);
+      rib.addColorStop(0,'#efd1a2');rib.addColorStop(.12,'#b36657');rib.addColorStop(.42,'#60213be6');rib.addColorStop(1,'#230d1d77');
+      ctx.fillStyle=rib;ctx.fill();ctx.strokeStyle='#be7966';ctx.lineWidth=1.4;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(tip,v+12);ctx.quadraticCurveTo(tip+s*14,v-19,s*226,v-15);
+      ctx.strokeStyle='#f0b98c99';ctx.lineWidth=2.5;ctx.stroke();
+      ctx.fillStyle=ink;ctx.beginPath();ctx.arc(tip,v+13,2.6,0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.restore();
+  ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size,size);
+  ctx.scale(1/K,1/K);ctx.translate(-X(b.x),-X(b.y));drawBossBody(b);ctx.restore();
+}
 function drawBoss(){
-  if(bossWarn>0){glassPanel(PX+40,12,PW-80,32,'#ee9871');txt('INCOMING / '+CAMPAIGN_BOSSES[campaignBossKind()],LW/2,20,'#ffd3ad',13,'center');}
+  if(bossWarn>0)drawBossIntro();
   if(!boss)return;const b=boss;
-  if(bossDying)drawBreakingBoss(b);else drawBossBody(b);
+  if(bossDying)drawBreakingBoss(b);else if(b.y<b.ty)drawBossArrival(b);else drawBossBody(b);
   drawBossGuides(b);
   // Telegraph existing attacks without changing their timers.
   if(!b.mother&&!b.mech&&!bossDying&&b.y>=b.ty){ctx.save();
