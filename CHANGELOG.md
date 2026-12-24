@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Boss destruction pass
+
+- Choreographed thirteen bursts per boss, followed the existing 110-tick defeat clock and kept the reward and random draw counts. The hull splits, Mech shoulders eject, petals spiral off, Warden wings snap apart and the Brood Mother sheds its wings in twin streams of spores.
+- Added death timing, repeated render, score and core checks in tools/campaign-smoke.js. Staged comparisons are in tools/smoke-out/dead-1.gif through dead-5.gif, original on the left.
+
 ## 2026-12-24 — Boss animation pass
 
 - Animated Battleship shutters, Mech bracing, Matriarch petals, Warden hooks and Brood Mother chambers. Added hit reactions and release cues tied to the existing attack clocks.

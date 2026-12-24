@@ -24,7 +24,7 @@ function updateBoss(){
     if(mount.hurt>0)mount.hurt--;
   }
   if(bossDying>0){bossDying--;
-    if(bossDying%9===0){const ox=(Math.random()-0.5)*140,oy=(Math.random()-0.5)*110;booms.push({x:b.x+ox,y:b.y+oy,f:0,life:24,bio:b.kind>=2,kind:Math.random()<0.5?'exp_big':'exp_small',sc:1});SFX.boom(true);shake=10;}
+    if(bossDying%9===0)bossFailureBeat(b);
     b.y+=0.4;b.x+=Math.sin(b.t*0.3)*1.5;
     if(bossDying===0){booms.push({x:b.x,y:b.y,f:0,life:40,kind:'exp_boss',bio:b.kind>=2,sc:1.4});if(b.kind<2)booms.push({x:b.x,y:b.y+20,f:0,life:60,kind:'smoke',sc:2});flash=14;shake=26;slow=30;
       score+=2000+bossCount*500;addFloat(b.x,b.y-40,'+'+(2000+bossCount*500),C.G,true);pickupEvent(b.name+' DEFEATED',C.G);
@@ -237,9 +237,113 @@ function drawMothershipBay(b,bay){
   }
   ctx.restore();
 }
-function drawBoss(){
-  if(bossWarn>0){glassPanel(PX+40,12,PW-80,32,'#ee9871');txt('INCOMING / '+CAMPAIGN_BOSSES[campaignBossKind()],LW/2,20,'#ffd3ad',13,'center');}
-  if(!boss)return;const b=boss;
+// Thirteen beats on the existing nine-tick cadence. Local coordinates follow the wreck.
+const BOSS_FAIL_POINTS=[
+  [[-52,26],[52,26],[0,58],[-56,-35],[56,-35],[-31,-22],[31,-22],[0,-45],[0,-25],[0,32],[0,15],[0,-9],[0,0]],
+  [[-51,-31],[51,31],[51,-31],[-51,31],[-40,18],[40,18],[-31,0],[31,0],[-15,-8],[15,-8],[0,18],[0,-8],[0,0]],
+  [[0,23],[22,18],[38,0],[23,-20],[0,-28],[-23,-20],[-38,0],[-22,18],[0,18],[11,0],[0,-12],[-10,0],[0,0]],
+  [[-49,17],[49,17],[-38,-7],[38,-7],[-28,16],[28,16],[-21,-12],[21,-12],[-14,7],[14,7],[0,-16],[0,16],[0,0]],
+  [[-68,76],[68,76],[0,130],[0,92],[-68,24],[68,24],[0,62],[-44,-28],[44,-28],[0,-68],[0,-42],[0,30],[0,0]]
+];
+function bossFailureBeat(b){
+  const beat=12-bossDying/9,[dx,dy]=BOSS_FAIL_POINTS[b.kind][beat];
+  // Preserve the old three random draws so the next sector gets the same random stream.
+  const x=b.x+dx+(Math.random()-.5)*9,y=b.y+dy+(Math.random()-.5)*9;
+  const bio=b.kind>=2,large=Math.random()<.5||beat===4||beat===9;
+  booms.push({x,y,life:24,bio,kind:large?'exp_big':'exp_small',sc:1});
+  const count=beat===12?32:6;
+  for(let i=0;i<count;i++){
+    const spin=i*2*Math.PI/count+beat*2.4,speed=(2+i%4)*(beat===12?2:1);
+    booms.push({x,y,vx:Math.cos(spin)*speed,vy:Math.sin(spin)*speed,spin,
+      life:22+i%5*3,large:i%3===0,kind:bio?'husk':'shard'});
+  }
+  if(beat===4||beat===9||beat===12)booms.push({x:b.x,y:b.y,kind:'deathWave',style:b.kind,life:36,final:beat===12});
+  SFX.boom(true);shake=10;
+}
+const DEATH_COLOURS=['#ffb64e','#9ceaff','#ff92cd','#c198ff','#67ffce'];
+function drawDeathWave(f){
+  const p=1-f.life/36,r=(f.final?165:84)*Math.sqrt(p);
+  ctx.save();ctx.translate(X(f.x),X(f.y));ctx.scale(K,K);
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-p)*.86;
+  ctx.strokeStyle=DEATH_COLOURS[f.style];ctx.lineWidth=2.6-2*p;
+  // The Brood Mother's spine vents in twin waves of luminous spores.
+  if(f.style===4){
+    for(const side of [-1,1])for(let j=0;j<28;j++){
+      const a=j*.38-p*5,u=(j-13.5)/14;
+      const x=side*(.48+.32*Math.sin(a))*r*(1-u*u),y=u*r*1.4;
+      ctx.fillStyle=j%3?'#64ffc1':'#ecffd8';
+      ctx.beginPath();ctx.arc(x,y,1.6+Math.cos(a*side+p*4),0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();return;
+  }
+  const arms=[2,4,8,6][f.style];
+  for(let i=0;i<arms;i++){
+    ctx.rotate(Math.PI*2/arms);
+    ctx.beginPath();
+    if(f.style===0)ctx.ellipse(0,0,r*1.55,r*.26,0,-1.56,1.56);
+    else if(f.style===1){ctx.moveTo(r*.52,-r*.52);ctx.lineTo(r,0);ctx.lineTo(r*.52,r*.52);}
+    else{
+      const bend=f.style===3?r*.72:r*.24;
+      ctx.moveTo(r*.24,0);ctx.bezierCurveTo(r*.55,-bend,r*.95,-bend,r,0);
+      if(f.style!==3)ctx.quadraticCurveTo(r*.85,bend,r*.24,0);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+// Split the actual live drawing, including damaged mounts and procedural fallbacks.
+// Each clip is in boss-local space. The health bar and loot never inherit these transforms.
+function drawBreakingBoss(b){
+  const age=110-bossDying,k=b.kind;
+  const ramp=(start,length)=>Math.min(1,Math.max(0,(age-start)/length));
+  const split=ramp(30,75),surge=ramp(76,34),pulse=Math.sin(age*.32);
+  const x=X(b.x),y=X(b.y);
+  function piece(points,dx,dy,angle,scale=1){
+    ctx.save();ctx.translate(x+dx*K,y+dy*K);ctx.rotate(angle);ctx.scale(scale,scale);
+    ctx.beginPath();
+    for(const [u,v] of points)ctx.lineTo(u*K,v*K);
+    ctx.closePath();ctx.clip();ctx.translate(-x,-y);
+    drawBossBody(b);ctx.restore();
+  }
+  if(age<30)drawBossBody(b);
+  else if(k===2){
+    // Eight petals peel away in the same spiral as the failing seed pods.
+    for(let i=0;i<8;i++){
+      const a=Math.PI/2-i*Math.PI/4,p=ramp(30+i*5,42),d=p*42+surge*23;
+      const edge=t=>[100*Math.cos(t),100*Math.sin(t)];
+      piece([[0,0],edge(a-.393),edge(a+.393)],Math.cos(a)*d,Math.sin(a)*d,p*.85,1-.32*p);
+    }
+  }else for(const side of [-1,1]){
+    const s=side;
+    if(k===0){
+      // The keel tears from the bow upwards.
+      piece([[0,-90],[5,-24],[-5,0],[4,26],[0,90],[100*s,90],[100*s,-90]],
+        s*(split*18+surge*30),split*8,-s*split*.4);
+    }else if(k===1){
+      // Shoulder pods eject in turn, leaving a collapsing cockpit.
+      const p=ramp(s<0?30:46,52);
+      piece([[22*s,-70],[90*s,-70],[90*s,70],[22*s,70]],s*p*63,p*p*58-p*44,s*p*1.7);
+    }else if(k===3){
+      // The two hooked wings fold in, then slingshot outwards.
+      const fold=Math.sin(split*Math.PI);
+      piece([[0,-80],[90*s,-80],[90*s,80],[0,80]],s*(surge*92-fold*6),-fold*20,s*(fold*.9-surge*1.6),1-fold*.32);
+    }else{
+      const p=ramp(30,70);
+      piece([[20*s,-165],[120*s,-165],[120*s,165],[20*s,165]],s*p*53,p*38,-s*p*.52,1-p*.3);
+    }
+  }
+  if(age>=30&&(k===1||k===4)){
+    const w=k===1?22:20;
+    piece([[-w,-160],[w,-160],[w,160],[-w,160]],0,k===1?split*25:0,pulse*split*.12,1-surge*.7);
+  }
+  const r=7+split*11+surge*26+pulse*2;
+  ctx.save();ctx.translate(x,y);ctx.scale(K,K);ctx.globalCompositeOperation='lighter';
+  const glow=ctx.createRadialGradient(0,0,0,0,0,r);
+  glow.addColorStop(0,'#fffde0');glow.addColorStop(.32,DEATH_COLOURS[k]);glow.addColorStop(1,DEATH_COLOURS[k]+'00');
+  ctx.fillStyle=glow;ctx.fillRect(-r,-r,2*r,2*r);
+  ctx.restore();
+}
+function drawBossBody(b){
   const illustrated=!b.mother&&!b.mech&&IMG.battleship_hull;
   const mechArt=b.kind===1&&IMG.mech_body;
   const motherArt=b.mother&&IMG.mothership_body;
@@ -252,6 +356,11 @@ function drawBoss(){
     ctx.fillStyle=hot?C.magenta:'#c04050';ctx.beginPath();ctx.arc(X(b.x+tu.dx),X(b.y+tu.dy),10,0,6.283);ctx.fill();ctx.fillStyle=C.white;ctx.fillRect(X(b.x+tu.dx)-3,X(b.y+tu.dy)-3,6,6);}
   if(b.flash>0&&(b.kind===2||b.kind===3||motherArt||mechArt||illustrated||im)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.25;if(b.kind===2||b.kind===3)drawCampaignBoss(b,false);else if(motherArt)drawMothershipArt(b);else if(mechArt)drawMechArt(b);else if(illustrated)drawBattleshipHull(b);else ctx.drawImage(im,X(b.x)-im.width/2,X(b.y)-im.height/2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
   if(b.kind!==2&&b.kind!==3&&!motherArt&&!mechArt&&!illustrated&&b.phase===2&&!bossDying&&t%30<15){ctx.globalAlpha=0.25;ctx.fillStyle=C.red;ctx.fillRect(X(b.x)-60,X(b.y)-40,120,80);ctx.globalAlpha=1;}
+}
+function drawBoss(){
+  if(bossWarn>0){glassPanel(PX+40,12,PW-80,32,'#ee9871');txt('INCOMING / '+CAMPAIGN_BOSSES[campaignBossKind()],LW/2,20,'#ffd3ad',13,'center');}
+  if(!boss)return;const b=boss;
+  if(bossDying)drawBreakingBoss(b);else drawBossBody(b);
   // Telegraph existing attacks without changing their timers.
   if(!b.mother&&!b.mech&&!bossDying&&b.y>=b.ty){ctx.save();
     if(b.volT<=30){const r=5+b.volT/3;ctx.strokeStyle=C.cyan;ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(X(b.x),X(b.y+70),X(r),0,Math.PI*2);ctx.stroke();}

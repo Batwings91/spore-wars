@@ -66,6 +66,21 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     render();updateBoss();render();
     if(eshots.length!==[5,6,5,4,6][k]||!(b.kick||b.fireFlash||b.recoil))throw Error('release '+k);
     if(k===3&&eshots.some(s=>s.x<PX+PW/3))throw Error('unsafe gap');
+    b.hp=0;updateBoss();
+    if(bossDying!==110||eshots.length)throw Error('defeat start '+k);
+    const initial=score;
+    for(let frame=1;frame<=110;frame++){
+      updateBoss();
+      if(frame<110&&(sectorPending||boss!==b||score!==initial))throw Error('early reward '+k);
+      if([12,46,80,106,110].includes(frame)){
+        const state=JSON.stringify([boss,bossDying,booms]);render();render();
+        if(JSON.stringify([boss,bossDying,booms])!==state)throw Error('death draw mutation '+k);
+      }
+    }
+    updateBoss();
+    const waves=booms.filter(f=>f.kind==='deathWave'&&f.style===k);
+    if(waves.length!==3||!waves[2].final||boss||!sectorPending||score!==initial+2500||
+       drops.filter(d=>d.k==='core').length!==6)throw Error('defeat reward '+k);
   }newRun();mode='play';`);
   for(let stage=0;stage<5;stage++){
     await check("newRun();mode='play';level="+(stage*5+1)+";worldStage=worldFrom="+stage+";worldFade=0;worldNotice=0;formationGroup=0;spawnFormationGroup();groundTimer=0;updateGround();render()");await shot('campaign-world-'+(stage+1));

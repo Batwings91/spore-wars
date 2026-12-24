@@ -537,6 +537,7 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   drawBoss();drawSideLaserBeams();
   for(const s of shots){ctx.save();ctx.translate(s.x*K,s.y*K);ctx.rotate(Math.atan2(s.vy,s.vx)+Math.PI/2);if(s.rocket){const flame=7+(s.life%4)*2;ctx.fillStyle='rgba(67,209,236,0.3)';ctx.beginPath();ctx.moveTo(X(-3),X(5));ctx.lineTo(0,X(5+flame));ctx.lineTo(X(3),X(5));ctx.fill();ctx.fillStyle='#d9fbff';ctx.fillRect(X(-1),X(5),X(2),X(flame*0.55));}const b=s.rocket?ROCKET:BOLT[s.g];ctx.imageSmoothingEnabled=true;ctx.drawImage(b,s.rocket?-10:-12,-12,s.rocket?20:24,s.rocket?40:52);ctx.restore();}
   for(const b of booms){
+    if(b.kind==='deathWave'){drawDeathWave(b);continue;}
     if(b.kind==='husk'){drawHusk(b);continue;}
     if(b.bio&&b.kind!=='impact'){drawRupture(b);continue;}
     if(b.kind==='shard'){drawShard(b);continue;}
