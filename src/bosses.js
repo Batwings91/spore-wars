@@ -228,16 +228,35 @@ function drawMothershipFallback(b){
 }
 
 function updateCampaignBoss(b){
+  if(b.recoil>0)b.recoil--;
   b.x=LW/2+Math.sin(b.t*0.012)*(b.kind===2?65:110);b.fireT--;
   if(b.fireT===45){b.aimX=ship.x;b.aimY=ship.y;}
   if(b.fireT<=0){
     if(b.kind===2){const a=Math.atan2(b.aimY-b.y,b.aimX-b.x);for(let j=-2;j<=2;j++)eshots.push({x:b.x,y:b.y+26,vx:Math.cos(a+j*0.25)*1.7,vy:Math.sin(a+j*0.25)*1.7,ground:true,bio:true});
       if(enemies.length<4)enemies.push({k:5,x:b.x,y:b.y+38,hp:Math.ceil(4*(1+campaignLoop*0.25)),t:0,ph:0});
     }else{const gap=(b.salvo||0)%3;for(let lane=0;lane<3;lane++){if(lane===gap)continue;for(let j=0;j<2;j++)eshots.push({x:PX+PW*(lane+0.35+j*0.3)/3,y:b.y+30,vx:0,vy:2,ground:true,bio:true});}b.salvo=(b.salvo||0)+1;}
-    b.fireT=b.phase===2?130:180;SFX.plasma();
+    b.recoil=12;b.fireT=b.phase===2?130:180;SFX.plasma();
   }
 }
 function drawCampaignBoss(b,notice=true){ctx.save();ctx.translate(X(b.x),X(b.y));
+  const charge=bossDying?0:Math.max(0,1-b.fireT/45),hit=creatureFlinch(b);
+  const kick=(b.recoil||0)/12;
+  for(const side of [-1,1]){
+    const wave=Math.sin(b.t*0.064+side*0.45);
+    if(b.kind===3){
+      // Outer tendrils unfurl during the safe-lane warning and curl back on release.
+      for(let j=0;j<2;j++){
+        const swing=Math.sin(b.t*0.078-j*1.2+side*0.4);
+        feeler(side*(28-j*10),5,-side*(0.72+wave*0.46+charge*0.6-kick*0.7),
+          31-j*5,side*(swing*0.83+hit*1.1-charge*0.5),charge);
+      }
+    }else{
+      // The flower opens paired hooked filaments around its firing organ.
+      feeler(side*15,14,-side*(0.6+wave*0.29+charge*0.7-hit*0.5),24,side*(0.72+kick),charge);
+      feeler(side*14,-15,-side*(2.7+wave*0.28-charge*0.6),21,side*(0.48+hit),charge);
+    }
+  }
+  ctx.translate(0,-K*(hit*2.5+kick*3));
   if(b.kind===3&&!IMG.warden_body){for(const side of [-1,1])for(let j=0;j<3;j++){ctx.strokeStyle='#70556d';ctx.lineWidth=X(5-j);ctx.beginPath();ctx.moveTo(X(side*25),X(j*8-12));ctx.quadraticCurveTo(X(side*(40+j*6)),X(5+Math.sin(b.t*0.06+j)*8),X(side*48),X(26-j*8));ctx.stroke();}}
   if(b.kind===3&&IMG.warden_body){const breath=1+Math.sin(b.t*0.045)*0.012;ctx.scale(breath,breath);ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG.warden_body,X(-54),X(-35),X(108),X(70));
     if(!bossDying&&(b.fireT<=45||b.phase===2)){ctx.globalAlpha*=b.fireT<=45?0.25*(1-b.fireT/45):0.12;ctx.fillStyle='#ffd99a';ctx.beginPath();ctx.ellipse(0,X(-3),X(3),X(7),0,0,Math.PI*2);ctx.fill();}}

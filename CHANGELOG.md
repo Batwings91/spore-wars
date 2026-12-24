@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Creature animation pass
+
+- Added linked limbs, flexing Ray membranes, firing-organ lights, recoil and hit reactions across six flying creature types, the Matriarch and the Warden. Kept attack timers, damaging tips, projectile origins and hitboxes unchanged.
+- Added a mixed volley, recoil and pause check in ecosystem-smoke. The paired animation in tools/smoke-out/poses.gif is a staged comparison. See [animation notes](docs/creature-motion.md).
+
 ## 2026-12-24 — Biological destruction
 
 - Added a painted rupture, tumbling shell and floating pollen to alien deaths, infected ground units, Lattice nodes and organic bosses. Mechanical effects and sound remain unchanged.

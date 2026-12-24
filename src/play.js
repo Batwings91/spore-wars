@@ -73,7 +73,7 @@ function update(){t++;scroll=(scroll+1.8)%TH;
   else if(!sectorPending&&enemies.length===0&&waveT<=0){if((level+1)%5===0){startBossWarning();}else{spawnWave();}}
   else if(!sectorPending&&!AUTHORED_WAVES[level-1]&&waveT<=0&&enemies.length<4&&(level+1)%5!==0){spawnWave();}
   updateBoss();updateWorld();updateGround();updateWorldEncounters();
-  for(const e of enemies){e.t++;
+  for(const e of enemies){e.t++;if(e.recoil>0)e.recoil--;
     if(e.k===0){e.y+=1.1+level*0.04;e.x+=Math.sin(e.t*0.05+e.ph)*1.8;}
     if(e.k===1){e.y+=2.8+level*0.06;}
     if(e.k===9){
@@ -90,12 +90,12 @@ function update(){t++;scroll=(scroll+1.8)%TH;
     else if(e.k>=6){
       if(e.k===7){e.y+=2.6;e.x=Math.max(PX+20,Math.min(PX+PW-20,e.x+Math.sin(e.t*0.08+e.ph)*2));}
       else{e.y+=e.k===8?0.65:0.9;e.x+=Math.sin(e.t*0.035+e.ph)*0.45;}
-      if(e.y>20&&e.y<LH-100&&--e.ct<=0){const a=Math.atan2(ship.y-e.y,ship.x-e.x),fan=e.k===8?[-0.45,0,0.45]:e.k===6?[-0.18,0.18]:[0];for(const d of fan)eshots.push({x:e.x,y:e.y+12,vx:Math.cos(a+d)*1.8,vy:Math.sin(a+d)*1.8,ground:true,bio:true});e.ct=e.k===8?210:e.k===6?180:999;SFX.plasma();}
+      if(e.y>20&&e.y<LH-100&&--e.ct<=0){const a=Math.atan2(ship.y-e.y,ship.x-e.x),fan=e.k===8?[-0.45,0,0.45]:e.k===6?[-0.18,0.18]:[0];for(const d of fan)eshots.push({x:e.x,y:e.y+12,vx:Math.cos(a+d)*1.8,vy:Math.sin(a+d)*1.8,ground:true,bio:true});e.recoil=10;e.ct=e.k===8?210:e.k===6?180:999;SFX.plasma();}
     }
     if(e.k===5){e.y+=1.28+Math.sin(e.t*0.09+e.ph)*0.22;e.x=Math.max(PX+30,Math.min(PX+PW-30,e.x+Math.sin(e.t*0.045+e.ph)*2.15));
-      if(e.y>24&&e.y<LH-105){if(e.ct===36)e.aim=Math.atan2(ship.y-e.y,ship.x-e.x);if(--e.ct<=0){for(const d of [-0.24,0,0.24])eshots.push({x:e.x,y:e.y+13,vx:Math.cos(e.aim+d)*1.65,vy:Math.sin(e.aim+d)*1.65,ground:true,bio:true,family:'ray'});e.ct=168+(Math.floor(e.ph*10)&15);SFX.plasma();}}}
+      if(e.y>24&&e.y<LH-105){if(e.ct===36)e.aim=Math.atan2(ship.y-e.y,ship.x-e.x);if(--e.ct<=0){for(const d of [-0.24,0,0.24])eshots.push({x:e.x,y:e.y+13,vx:Math.cos(e.aim+d)*1.65,vy:Math.sin(e.aim+d)*1.65,ground:true,bio:true,family:'ray'});e.recoil=10;e.ct=168+(Math.floor(e.ph*10)&15);SFX.plasma();}}}
     if(e.k===3){if(e.y<e.ty)e.y+=0.8;else e.x+=Math.sin(e.t*0.02)*1.2;e.ct--;
-      if(e.ct<=0&&e.y>0){e.ct=110;for(let j=-1;j<=1;j++){const a=Math.atan2(ship.y-e.y,ship.x-e.x)+j*0.35;eshots.push({x:e.x,y:e.y+20,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
+      if(e.ct<=0&&e.y>0){e.recoil=10;e.ct=110;for(let j=-1;j<=1;j++){const a=Math.atan2(ship.y-e.y,ship.x-e.x)+j*0.35;eshots.push({x:e.x,y:e.y+20,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
       for(const tn of e.tent){const tipx=e.x+Math.sin(e.t*0.05+tn.ph)*tn.len*1.2,tipy=e.y+18+tn.len*1.6;if(ship.inv<=0&&!GOD&&Math.abs(tipx-ship.x)<14&&Math.abs(tipy-ship.y)<16){boom(tipx,tipy,false);hitShip();}}}
     if(e.k===4){e.y+=0.9;if(e.lunge>0){e.lunge--;e.x+=e.dir*5;}else{e.x+=e.dir*0.6;if(Math.abs(e.y-ship.y)<30&&Math.random()<0.03){e.lunge=22;e.dir=ship.x>e.x?1:-1;}}
       if(e.x<PX+16){e.x=PX+16;e.dir=1;}if(e.x>PX+PW-16){e.x=PX+PW-16;e.dir=-1;}}
@@ -216,10 +216,11 @@ function drawLurkerArt(e){
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   for(let j=0;j<e.tent.length;j++){
     const tn=e.tent[j],sw=Math.sin(e.t*0.05+tn.ph);
-    const ax=e.x+(j-1.5)*11,ay=e.y+12;
+    const brace=Math.max(0,1-e.ct/25),flinch=creatureFlinch(e);
+    const ax=e.x+(j-1.5)*(11+brace*3),ay=e.y+12-5*flinch;
     const tx=e.x+sw*tn.len*1.2,ty=e.y+18+tn.len*1.6;
     const points=[{x:ax,y:ay,r:4.5}];
-    for(let i=1;i<=14;i++){const f=i/14,k=1-f;points.push({x:k*k*ax+2*k*f*(ax+sw*22)+f*f*tx,y:k*k*ay+2*k*f*(ay+tn.len*0.9)+f*f*ty,r:4.5-3*f});}
+    for(let i=1;i<=14;i++){const f=i/14,k=1-f;points.push({x:k*k*ax+2*k*f*(ax+sw*(22-10*brace)+(j-1.5)*((e.recoil||0)-flinch*5))+f*f*tx,y:k*k*ay+2*k*f*(ay+tn.len*0.9)+f*f*ty,r:4.5-3*f});}
     // Finish each shading layer before the next, so joins never become metal-like rings. The taper is three width
     // bands per pass (9 strokes per tentacle) rather than a stroke per segment (42): the round joins hide the steps,
     // and this was the single largest draw cost on levels 2-3 (~170 strokes per lurker per frame).
@@ -238,24 +239,38 @@ function drawLurkerArt(e){
 
   // Firing organ swells and brightens during the existing 25-tick charge.
   const charge=e.ct<25?1-e.ct/25:0,glow=0.28+charge*0.65;
-  ctx.globalAlpha=glow;ctx.fillStyle='#fa459a';ctx.beginPath();ctx.ellipse(X(e.x),X(e.y+20),X(2.2+charge*1.2),X(3.2+charge),0,0,Math.PI*2);ctx.fill();
-  if(charge>0){ctx.globalAlpha=charge;ctx.strokeStyle='#ff9ed0';ctx.lineWidth=X(0.7);ctx.beginPath();ctx.arc(X(e.x),X(e.y+20),X(6-charge*2),0,Math.PI*2);ctx.stroke();}
+  const opacity=ctx.globalAlpha;ctx.globalAlpha=opacity*glow;ctx.fillStyle='#fa459a';ctx.beginPath();ctx.ellipse(X(e.x),X(e.y+20),X(2.2+charge*1.2),X(3.2+charge),0,0,Math.PI*2);ctx.fill();
+  if(charge>0){ctx.globalAlpha=opacity*charge;ctx.strokeStyle='#ff9ed0';ctx.lineWidth=X(0.7);ctx.beginPath();ctx.arc(X(e.x),X(e.y+20),X(6-charge*2),0,Math.PI*2);ctx.stroke();}
   ctx.restore();
 }
 
 
 // The original skimmer core now sits inside a broad membrane so the Spore Ray reads wide even at gameplay scale.
 function drawSporeSkimmer(e){
-  const bank=Math.sin(e.t*0.045+e.ph),charge=e.ct<=36?1-e.ct/36:0;
+  const bank=Math.sin(e.t*0.045+e.ph),charge=e.y>24&&e.y<LH-105&&e.ct<=36?1-e.ct/36:0;
   ctx.save();ctx.translate(X(e.x),X(e.y));ctx.rotate(bank*0.16);ctx.imageSmoothingEnabled=true;
-  ctx.fillStyle='#211523';ctx.strokeStyle='#8d6879';ctx.lineWidth=X(1.5);ctx.beginPath();ctx.moveTo(0,X(-18));ctx.bezierCurveTo(X(-13),X(-15),X(-25),X(-10),X(-31),X(1));ctx.lineTo(X(-17),X(-3));ctx.lineTo(X(-27),X(12));ctx.quadraticCurveTo(X(-10),X(8),0,X(20));ctx.quadraticCurveTo(X(10),X(8),X(27),X(12));ctx.lineTo(X(17),X(-3));ctx.lineTo(X(31),X(1));ctx.bezierCurveTo(X(25),X(-10),X(13),X(-15),0,X(-18));ctx.fill();ctx.stroke();
-  ctx.fillStyle='#5c3548';ctx.globalAlpha=0.72;for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(0,X(-11));ctx.quadraticCurveTo(X(side*18),X(-8),X(side*28),X(3));ctx.lineTo(X(side*13),X(2));ctx.closePath();ctx.fill();}ctx.globalAlpha=1;
+  const hit=creatureFlinch(e),kick=(e.recoil||0)/10;
+  for(const side of [-1,1]){
+    const beat=Math.sin(e.t*0.13+side*0.44)*(1-charge);
+    const reach=30+beat*2+charge*4-hit*6-kick*4,tip=beat*7+bank*side*3-charge*8+kick*10;
+    ctx.save();ctx.scale(side*K,K);
+    ctx.beginPath();ctx.moveTo(4,-17);ctx.quadraticCurveTo(21,-16+beat*3,reach,tip);
+    ctx.quadraticCurveTo(23,tip-3,18,0);ctx.lineTo(reach-4,tip+11);
+    ctx.quadraticCurveTo(14,9,4,19);ctx.closePath();
+    ctx.fillStyle='#502139';ctx.strokeStyle='#180f20';ctx.lineWidth=2;ctx.fill();ctx.stroke();
+    ctx.lineWidth=0.85;ctx.strokeStyle=charge>0.6?'#ffd089':'#c28a88';ctx.stroke();
+    for(let n=1;n<=4;n++){
+      ctx.beginPath();ctx.moveTo(6,6-n*4);ctx.quadraticCurveTo(14,-n*3,reach-10+n*2,tip-n);
+      ctx.strokeStyle=n===4?'#ecc7a0':'#995166';ctx.lineWidth=n===4?1.2:0.55;ctx.stroke();
+    }
+    ctx.restore();
+  }
   if(IMG.spore_skimmer)ctx.drawImage(IMG.spore_skimmer,X(-14),X(-20),X(28),X(40));
   else{ctx.fillStyle='#532e30';ctx.beginPath();ctx.moveTo(0,X(24));ctx.lineTo(X(-20),X(-12));ctx.lineTo(0,X(-20));ctx.lineTo(X(20),X(-12));ctx.closePath();ctx.fill();
     ctx.fillStyle='#d4b583';ctx.beginPath();ctx.moveTo(0,X(22));ctx.lineTo(X(-7),X(-12));ctx.lineTo(X(7),X(-12));ctx.closePath();ctx.fill();
     ctx.fillStyle='#db872f';ctx.beginPath();ctx.ellipse(0,X(-5),X(5),X(9),0,0,Math.PI*2);ctx.fill();}
-  ctx.strokeStyle='#6d4052';ctx.lineWidth=X(2);for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(X(side*7),X(15));ctx.quadraticCurveTo(X(side*12+bank*3),X(27),X(side*8),X(34));ctx.stroke();}
-  if(charge>0){ctx.globalAlpha=0.35+charge*0.6;ctx.fillStyle='#ffbd79';for(const side of [-1,0,1]){ctx.beginPath();ctx.ellipse(X(side*8),X(11),X(2+charge),X(3+charge),0,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+  ctx.strokeStyle='#6d4052';ctx.lineWidth=X(2);for(const side of [-1,1]){ctx.beginPath();ctx.moveTo(X(side*7),X(15));ctx.quadraticCurveTo(X(side*12+bank*3),X(27),X(side*8+Math.sin(e.t*0.13+side)*5),X(32-hit*6-charge*4));ctx.stroke();}
+  for(const side of [-1,0,1])organLight(side*8,11,charge);
   ctx.restore();
 }
 
@@ -287,8 +302,9 @@ function drawCrawlerArt(e){
   ctx.save();ctx.translate(X(e.x),X(e.y));ctx.scale(e.dir,1);ctx.lineCap='round';ctx.lineJoin='round';
   for(const side of [-1,1])for(let j=0;j<3;j++){
     const root=-13+j*10,step=Math.sin(e.t*0.25+j*1.8+side)*3;
-    const knee=root+(e.lunge>0?-6:step),foot=root+(e.lunge>0?-10:step*1.5);
-    ctx.beginPath();ctx.moveTo(X(root),X(side*8));ctx.lineTo(X(knee),X(side*18));ctx.lineTo(X(foot+4),X(side*24));
+    const tuck=creatureFlinch(e);
+    const knee=root+(e.lunge>0?-6:step)-4*tuck,foot=root+(e.lunge>0?-10:step*1.5)+3*tuck;
+    ctx.beginPath();ctx.moveTo(X(root),X(side*8));ctx.lineTo(X(knee),X(side*(18-5*tuck)));ctx.lineTo(X(foot+4),X(side*24));
     ctx.strokeStyle='#16180f';ctx.lineWidth=X(4);ctx.stroke();
     ctx.strokeStyle='#6c6545';ctx.lineWidth=X(2.4);ctx.stroke();
     ctx.strokeStyle='#b7ac80';ctx.lineWidth=X(0.7);ctx.stroke();
@@ -544,23 +560,77 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   if(bombFx>0){ctx.globalAlpha=bombFx/40*0.6;ctx.fillStyle=C.G;ctx.fillRect(X(PX),0,X(PW),H);ctx.globalAlpha=1;}
   drawShip();ctx.restore();}
 
-// Gameplay silhouettes for the campaign pass; final painted designs follow the visual review.
+// Decorative appendages only. All poses sample fixed-step clocks, including while paused.
+const ORGAN_LIGHT=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const g=c.getContext('2d'),light=g.createRadialGradient(32,32,0,32,32,32);
+  light.addColorStop(0,'#fffbd1');light.addColorStop(0.24,'#ffd060');
+  light.addColorStop(0.5,'rgba(255,127,39,0.65)');light.addColorStop(1,'rgba(255,72,12,0)');
+  g.fillStyle=light;g.fillRect(0,0,64,64);return c;
+})();
+function organLight(x,y,charge){
+  if(charge<=0)return;
+  const r=(3+charge*4)*K;
+  ctx.save();ctx.globalAlpha*=charge;ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(ORGAN_LIGHT,x*K-r,y*K-r,2*r,2*r);ctx.restore();
+}
+function creatureFlinch(e){return Math.min(1,(e.flash||0)/3);}
+function feeler(x,y,angle,length,bend,lit){
+  ctx.save();ctx.translate(x*K,y*K);ctx.scale(K,K);ctx.rotate(angle);
+  // Three linked segments. Each joint inherits the previous joint's rotation.
+  ctx.lineCap='round';
+  for(let i=0;i<3;i++){
+    const span=length*(0.42-i*0.087),radius=(2.6-i*0.72)*Math.min(1,length/19);
+    ctx.rotate(bend*(0.24+i*0.25));
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,span);
+    ctx.strokeStyle='#220f21';ctx.lineWidth=radius*2.35;ctx.stroke();
+    ctx.strokeStyle='#884260';ctx.lineWidth=radius*1.65;ctx.stroke();
+    ctx.beginPath();ctx.moveTo(-radius*0.48,0);ctx.lineTo(-radius*0.35,span);
+    ctx.strokeStyle=lit>0.65?'#ffc577':'#d49e93';ctx.lineWidth=radius*0.48;ctx.stroke();
+    ctx.translate(0,span);
+  }
+  ctx.fillStyle=lit>0.65?'#fff4af':'#e4c6a4';
+  ctx.beginPath();ctx.moveTo(-1.3,-1);ctx.quadraticCurveTo(-1,3,3,4);ctx.lineTo(1,0);ctx.fill();
+  ctx.restore();
+}
+function drawFeedingLimbs(e,charge,hit,kick){
+  const needle=e.k===7,colony=e.k===8,time=e.t*0.09+(e.ph||0);
+  for(const side of [-1,1]){
+    const sway=Math.sin(time+side*0.5);
+    if(needle){
+      // Alternating swimming strokes fold against the spine before the dart fires.
+      for(let j=0;j<3;j++){
+        const sweep=Math.sin(time*2-j*0.94)*0.42;
+        feeler(side*2,4-j*5,-side*(2.1+sweep+charge*0.54-hit*0.46),10-j,side*0.42,charge);
+      }
+    }else{
+      const spread=0.95+sway*0.28+charge*0.42-kick*0.9-hit*0.66;
+      feeler(side*(colony?15:12),3,-side*spread,colony?21:17,side*(0.8-sway*0.32),charge);
+      if(colony)feeler(side*12,-8,-side*(2.22+Math.cos(time)*0.35),17,side*(0.44+hit),charge);
+    }
+  }
+}
 function drawCampaignCreature(e){ctx.save();ctx.translate(X(e.x),X(e.y));const needle=e.k===7,colony=e.k===8;
-  const pulse=1+Math.sin(e.t*0.07)*0.04;ctx.scale(pulse,pulse);
+  const charge=e.y>20&&e.y<LH-100?Math.max(0,1-e.ct/45):0;
+  const hit=creatureFlinch(e),kick=(e.recoil||0)/10;
+  ctx.translate(0,-K*(hit*2.5+kick*3));
+  drawFeedingLimbs(e,charge,hit,kick);
+  const pulse=Math.sin(e.t*0.07+(e.ph||0))*0.025;
+  ctx.scale(1+pulse+charge*0.04,1-pulse-hit*0.07);
   if(colony&&IMG.colony_body){
     const art=IMG.colony_body,h=52,w=h*art.width/art.height;ctx.imageSmoothingEnabled=true;ctx.drawImage(art,X(-w/2),X(-26),X(w),X(h));
-    if(e.ct<45&&e.y>20&&e.y<LH-100){ctx.globalAlpha*=(1-e.ct/45)*0.4;ctx.fillStyle='#ffdc9b';ctx.beginPath();ctx.ellipse(0,X(17),X(2),X(3),0,0,Math.PI*2);ctx.fill();}
+    for(let i=-1;i<=1;i++)organLight(i*7,16-Math.abs(i)*3,charge);
     ctx.restore();return;
   }
   if(needle&&IMG.needle_body){
     ctx.imageSmoothingEnabled=true;const art=IMG.needle_body,h=30,w=h*art.width/art.height;
     ctx.drawImage(art,X(-w/2),X(-17),X(w),X(h));
-    if(e.ct<45&&e.y>20&&e.y<LH-100){ctx.globalAlpha*=(1-e.ct/45)*0.4;ctx.fillStyle='#ffdc9b';ctx.beginPath();ctx.ellipse(0,X(10),X(1.5),X(2),0,0,Math.PI*2);ctx.fill();}
+    organLight(0,10,charge);
     ctx.restore();return;
   }
   if(e.k===6&&IMG.seeder_body){
     ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG.seeder_body,X(-22),X(-22),X(44),X(44));
-    if(e.ct<45&&e.y>20&&e.y<LH-100){ctx.globalAlpha*=(1-e.ct/45)*0.5;ctx.fillStyle='#ffdc9b';for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(X(side*4),X(12),X(2),X(3),0,0,Math.PI*2);ctx.fill();}}
+    for(const side of [-1,1])organLight(side*4,12,charge);
     ctx.restore();return;
   }
   if(needle){for(let i=4;i>=0;i--){ctx.fillStyle=i%2?'#6f4865':'#aa8297';ctx.beginPath();ctx.ellipse(X(Math.sin(e.t*0.09-i)*3),X(i*5-12),X(7-i),X(5),0,0,Math.PI*2);ctx.fill();}}
