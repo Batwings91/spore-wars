@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Rocket pod balance trial
+
+- Kept Decision 24 as the default. Added ?podTrial=1 to compare 5% hull damage and eight damage to boss mounts. The Workshop explains the cap when the trial is active.
+- Added ship regressions for both rules. All ten capped scenarios reached phase two in a 30-fight scripted comparison. See docs/pod-trial.md for limits and measurements.
+
 ## 2026-12-24 — Painted Warden and core trial
 
 - Added optional ?artTrial=1 artwork and campaign checks for six blades, four pickup values, default loading and missing artwork. The 51 KB sheet is only requested for this trial.

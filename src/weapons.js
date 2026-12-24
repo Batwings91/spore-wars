@@ -1,6 +1,8 @@
 'use strict';
 // Player weapons, shared equipment definitions, mount data and support ordnance.
 // Shop, preview, ship assembly and combat all resolve through these records.
+// Opt-in balance comparison only. Decision 24 remains the default.
+const POD_TRIAL=DBG.get('podTrial')==='1';
 const SHIP_MOUNTS=Object.freeze({
   engine:[[-6.75,23],[6.75,23]],defence:[[-9,-3],[9,-3]],
   ordnance:[[-40,-8],[40,-8]],sideWeapon:[[-50,-14],[50,-14]],support:[[0,34]]
@@ -25,7 +27,8 @@ const EQUIPMENT=Object.freeze({
     effect:t=>'Flight speed +'+Math.round(EQUIPMENT.engine.tiers[t].bonus/3.7*100)+'%',note:'Installs immediately and persists.',
     draw:(tier,x,y,v)=>drawEngines(tier,x,y,v.frame,v.bank)},
   ordnance:{id:'ordnance',saveKey:'rockets',loadoutKey:'rockets',label:'ROCKET PODS',name:'Twin rocket pods',maxOwned:1,costs:[90],tiers:[null,{reload:180,limit:2,damage:1,life:180,turn:0.055,maxSpeed:4.2,accel:0.06}],
-    effect:t=>t?'Twin lethal homing pods / 3.0 sec reload':'No ordnance fitted',note:'Each pod rocket destroys the target it hits.',
+    effect:t=>t?(POD_TRIAL?'Homing pods / 3.0 sec reload':'Twin lethal homing pods / 3.0 sec reload'):'No ordnance fitted',
+    note:POD_TRIAL?'Boss damage capped at 5%, mounts at 8.':'Each pod rocket destroys the target it hits.',
     draw:(tier,x,y,v)=>{if(tier)drawRocketPods(x,y,v.open,v.flash,v.side);}},
   support:{id:'support',saveKey:'orb',loadoutKey:'orb',label:'SEEKER ORB',name:'Seeker orb',maxOwned:1,costs:[120],tiers:[null,{reload:180,limit:2,damage:1}],
     effect:t=>t?'Trailing homing missile support':'No support fitted',note:'Equips now and on future runs.',
@@ -109,7 +112,14 @@ const ROCKET=(()=>{const c=document.createElement('canvas');c.width=60;c.height=
   g.fillStyle='#54e5ff';g.fillRect(6,14,8,3);g.fillRect(8,29,4,9);return c;})();
 let podOpen=0,rocketT=240,rocketSide=-1,rocketFlash=0;
 function resetRockets(){resetOrb();podOpen=0;rocketT=240;rocketSide=-1;rocketFlash=0;if(shots)shots=shots.filter(s=>!s.rocket);}
-function shotDamage(s,target){return s.lethal&&target&&target.hp>0?target.hp:(s.dmg||1);}
+function shotDamage(s,target){
+  if(!s.lethal||!target||target.hp<=0)return s.dmg||1;
+  if(POD_TRIAL&&boss){
+    if(target===boss)return Math.min(target.hp,Math.max(1,Math.floor(boss.hpMax*.05)));
+    if(boss.turrets.includes(target))return Math.min(target.hp,8);
+  }
+  return target.hp;
+}
 function rocketTarget(x,y){
   const candidates=enemies.concat(ground).filter(e=>e.hp>0&&e.y>0&&e.y<y&&e.x>PX&&e.x<PX+PW);
   if(!candidates.length)return boss&&!bossDying&&boss.hp>0&&boss.y>=boss.ty&&boss.y<y?boss:null;
