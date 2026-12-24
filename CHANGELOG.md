@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Boss attack effects
+
+- Added seven weapon styles across the five bosses, with muzzle effects at the shot origin and directional warnings. The Warden and Brood Mother leave their safe routes unmarked by firing guides.
+- Added campaign checks for release points, weapon types, secondary fire, gap clearance and repeated drawing. The staged comparisons in tools/smoke-out/atk-1.gif through atk-5.gif matched positions, velocities, shot radii and firing clocks across 210 paired frames.
+
 ## 2026-12-24 — Boss destruction pass
 
 - Choreographed thirteen bursts per boss, followed the existing 110-tick defeat clock and kept the reward and random draw counts. The hull splits, Mech shoulders eject, petals spiral off, Warden wings snap apart and the Brood Mother sheds its wings in twin streams of spores.

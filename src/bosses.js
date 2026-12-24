@@ -39,11 +39,11 @@ function updateBoss(){
   // Give the first Battleship more dodge time between aimed shots.
   const turretSpeed=bossCount===1?2.2:2.6;
   // turrets: aimed plasma
-  for(const tu of b.turrets){if(tu.hp<=0)continue;tu.ct--;if(tu.ct<=0){tu.kick=10;tu.ct=bossCount===1?(b.phase===2?85:130):(b.phase===2?70:110);const tx=b.x+tu.dx,ty=b.y+tu.dy;const a=Math.atan2(ship.y-ty,ship.x-tx);eshots.push({x:tx,y:ty,vx:Math.cos(a)*turretSpeed,vy:Math.sin(a)*turretSpeed});SFX.plasma();}}
+  for(const tu of b.turrets){if(tu.hp<=0)continue;tu.ct--;if(tu.ct<=0){tu.kick=10;tu.ct=bossCount===1?(b.phase===2?85:130):(b.phase===2?70:110);const tx=b.x+tu.dx,ty=b.y+tu.dy;const a=Math.atan2(ship.y-ty,ship.x-tx);launchBossShot('turret',{x:tx,y:ty,vx:Math.cos(a)*turretSpeed,vy:Math.sin(a)*turretSpeed});SFX.plasma();}}
   // bow volley: fan of plasma
-  b.volT--;if(b.volT<=0){b.kick=12;b.volT=b.phase===2?150:230;const n=b.phase===2?9:5;for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*0.22;eshots.push({x:b.x,y:b.y+70,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
+  b.volT--;if(b.volT<=0){b.kick=12;b.volT=b.phase===2?150:230;const n=b.phase===2?9:5;for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*0.22;launchBossShot('bow',{x:b.x,y:b.y+70,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
   // phase 2 sweep: a line of shots that walks across
-  if(b.phase===2&&b.t%16===0){const sx=PX+((b.t/16)*38)%PW;eshots.push({x:sx,y:b.y+40,vx:0,vy:3.2});}
+  if(b.phase===2&&b.t%16===0){const sx=PX+((b.t/16)*38)%PW;launchBossShot('sweep',{x:sx,y:b.y+40,vx:0,vy:3.2});}
   }
   // player collision with hull
   if(b.mother?((Math.abs(ship.x-b.x)<28&&Math.abs(ship.y-b.y)<130)||(Math.abs(ship.x-b.x)<86&&Math.abs(ship.y-b.y)<62)):(Math.abs(ship.x-b.x)<(b.mech?44:70)&&Math.abs(ship.y-b.y)<(b.mech?30:55))){hitShip();}
@@ -64,7 +64,7 @@ function updateMech(b){
   if(b.fireT===45){b.aimX=ship.x;b.aimY=Math.max(b.y+100,ship.y);}
   if(b.fireT<=0){
     for(const dx of [-40,40]){const x=b.x+dx,y=b.y+18,a=Math.atan2(b.aimY-y,b.aimX-x);
-      for(let i=-1;i<=1;i++)eshots.push({x,y,vx:Math.cos(a+i*0.16)*2.6,vy:Math.sin(a+i*0.16)*2.6,blue:true});}
+      for(let i=-1;i<=1;i++)launchBossShot('rail',{x,y,vx:Math.cos(a+i*0.16)*2.6,vy:Math.sin(a+i*0.16)*2.6,blue:true});}
     b.fireFlash=12;b.fireT=b.phase===2?110:150;SFX.plasma();}
 }
 function updateMothership(b){
@@ -75,7 +75,7 @@ function updateMothership(b){
   b.volT--;
   if(b.volT===45)b.gap=1+((b.salvo||0)%3)*2;
   if(b.volT<=0){const spacing=(PW-64)/7;
-    for(let i=0;i<8;i++){if(i===b.gap||i===b.gap+1)continue;eshots.push({x:PX+32+i*spacing,y:b.y+135,vx:0,vy:b.phase===2?2.4:2,blue:true});}
+    for(let i=0;i<8;i++){if(i===b.gap||i===b.gap+1)continue;launchBossShot('brood',{x:PX+32+i*spacing,y:b.y+135,vx:0,vy:b.phase===2?2.4:2,blue:true});}
     b.salvo=(b.salvo||0)+1;b.kick=12;b.volT=b.phase===2?160:210;SFX.plasma();}
 }
 function bombBoss(){if(!boss||bossDying)return;boss.hp-=25;boss.hurt=10;boss.flash=6;for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;tu.hurt=10;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false,boss.kind>=2);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
@@ -357,10 +357,110 @@ function drawBossBody(b){
   if(b.flash>0&&(b.kind===2||b.kind===3||motherArt||mechArt||illustrated||im)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.25;if(b.kind===2||b.kind===3)drawCampaignBoss(b,false);else if(motherArt)drawMothershipArt(b);else if(mechArt)drawMechArt(b);else if(illustrated)drawBattleshipHull(b);else ctx.drawImage(im,X(b.x)-im.width/2,X(b.y)-im.height/2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
   if(b.kind!==2&&b.kind!==3&&!motherArt&&!mechArt&&!illustrated&&b.phase===2&&!bossDying&&t%30<15){ctx.globalAlpha=0.25;ctx.fillStyle=C.red;ctx.fillRect(X(b.x)-60,X(b.y)-40,120,80);ctx.globalAlpha=1;}
 }
+// Boss weapons share the normal hostile-shot simulation. The origin is visual only.
+const BOSS_INK={turret:'#ff5944',bow:'#ffa126',sweep:'#ffe45c',rail:'#49caff',
+  seed:'#ff6094',fang:'#df91ff',brood:'#53ffc6'};
+function launchBossShot(weapon,s){
+  s.weapon=weapon;s.ox=s.x;s.oy=s.y;
+  eshots.push(s);
+}
+// Local +Y follows flight. The bright centre marks the damaging point.
+function drawBossShot(s){
+  const w=s.weapon,ink=BOSS_INK[w],a=Math.atan2(s.vy,s.vx)-Math.PI/2;
+  const d=Math.hypot(s.x-s.ox,s.y-s.oy),pulse=Math.sin(t*.28+s.ox);
+  ctx.save();ctx.translate(s.x*K,s.y*K);ctx.scale(K,K);ctx.rotate(a);
+  ctx.lineJoin='round';ctx.lineCap='round';
+  // Short-lived muzzle effects stay at the actual launch point.
+  if(d<23){
+    ctx.save();ctx.translate(0,-d);ctx.globalAlpha=(1-d/23)*.85;
+    ctx.globalCompositeOperation='lighter';ctx.strokeStyle=ink;ctx.lineWidth=1.6;
+    const r=3+d*.5;
+    ctx.beginPath();
+    if(w==='rail'){ctx.moveTo(-r,-3);ctx.lineTo(0,2);ctx.lineTo(r,-3);}
+    else if(w==='fang'){ctx.moveTo(-r,-r);ctx.quadraticCurveTo(0,r,r,-r);}
+    else if(w==='seed'||w==='brood')ctx.ellipse(0,0,r*.75,r,w==='seed' ? .65 : 0,0,Math.PI*2);
+    else{ctx.moveTo(-r,0);ctx.lineTo(r,0);ctx.moveTo(0,-r*.45);ctx.lineTo(0,r*.45);}
+    ctx.stroke();ctx.restore();
+  }
+  const tail=Math.min(d,18),dark='#210f27';
+  ctx.save();ctx.globalAlpha=.4;ctx.fillStyle=ink;
+  ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(0,-tail);ctx.lineTo(4,0);ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,6.4+pulse*.6,0,Math.PI*2);ctx.fill();ctx.restore();
+  ctx.strokeStyle=dark;ctx.lineWidth=1.6;ctx.fillStyle=ink;ctx.beginPath();
+  if(w==='rail'){
+    ctx.rect(-2.8,-6,5.6,11);
+  }else if(w==='bow'||w==='sweep'){
+    ctx.moveTo(0,5);ctx.lineTo(-5,-3);ctx.lineTo(0,-1);ctx.lineTo(5,-3);ctx.closePath();
+  }else if(w==='seed'){
+    ctx.moveTo(0,-7);ctx.bezierCurveTo(9,0,3,5,0,5);ctx.bezierCurveTo(-3,5,-9,0,0,-7);
+  }else if(w==='fang'){
+    ctx.moveTo(-5,-6);ctx.quadraticCurveTo(8,-4,0,7);ctx.quadraticCurveTo(-3,1,-5,-6);
+  }else ctx.arc(0,0,w==='turret'?4:4.7,0,Math.PI*2);
+  ctx.stroke();ctx.fill();
+  ctx.strokeStyle=ink;ctx.lineWidth=1.2;
+  if(w==='rail'||w==='fang'||w==='brood'){
+    for(const side of [-1,1]){
+      ctx.beginPath();ctx.moveTo(side*3,1);
+      if(w==='brood')ctx.quadraticCurveTo(side*(9+pulse),-5,side*2,-tail);
+      else ctx.lineTo(side*(w==='rail'?3:6),-tail*.7);
+      ctx.stroke();
+    }
+  }
+  ctx.fillStyle='#fffde7';ctx.beginPath();
+  ctx.ellipse(0,0,w==='fang'?1.65:1.9,w==='rail'?4:2.1,0,0,Math.PI*2);ctx.fill();
+  if(w==='seed'||w==='brood'){
+    ctx.strokeStyle='#fff4be';ctx.lineWidth=1;
+    ctx.beginPath();ctx.ellipse(0,0,6,2.5,t*.09+s.ox,0,Math.PI*2);ctx.stroke();
+  }
+  ctx.restore();
+}
+// Dashed guides cannot be mistaken for a continuous damaging beam.
+function bossGuide(x,y,a,length,charge,ink){
+  ctx.save();ctx.translate(x*K,y*K);ctx.scale(K,K);ctx.rotate(a-Math.PI/2);
+  ctx.strokeStyle=ink;ctx.globalAlpha=.45+.5*charge;ctx.lineWidth=1.25;
+  ctx.setLineDash([4,4]);ctx.lineDashOffset=-charge*16;
+  ctx.beginPath();ctx.moveTo(0,6);ctx.lineTo(0,length);ctx.stroke();
+  ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(-3,length-4);
+  ctx.lineTo(0,length);ctx.lineTo(3,length-4);ctx.stroke();ctx.restore();
+}
+function drawBossGuides(b){
+  if(bossDying||b.y<b.ty)return;
+  const down=Math.PI/2;
+  if(b.kind===0){
+    for(const tu of b.turrets)if(tu.hp>0&&tu.ct<=25){
+      const x=b.x+tu.dx,y=b.y+tu.dy,q=1-tu.ct/25;
+      bossGuide(x,y,Math.atan2(ship.y-y,ship.x-x),20+20*q,q,BOSS_INK.turret);
+    }
+    if(b.volT<=30){
+      const q=1-b.volT/30,n=b.phase===2?4:2;
+      for(let i=-n;i<=n;i++)bossGuide(b.x,b.y+70,down+i*.22,30+22*q,q,BOSS_INK.bow);
+    }
+    if(b.phase===2)bossGuide(PX+((Math.floor(b.t/16)+1)*38)%PW,b.y+40,down,24,b.t%16/16,BOSS_INK.sweep);
+  }else if(b.kind===1&&b.fireT<=45&&b.aimX!==undefined){
+    const q=1-b.fireT/45;
+    for(const dx of [-40,40]){
+      const x=b.x+dx,y=b.y+18,a=Math.atan2(b.aimY-y,b.aimX-x);
+      for(let i=-1;i<=1;i++)bossGuide(x,y,a+i*.16,38+34*q,q,BOSS_INK.rail);
+    }
+  }else if(b.kind===2&&b.fireT<=45&&b.aimX!==undefined){
+    const a=Math.atan2(b.aimY-b.y,b.aimX-b.x),q=1-b.fireT/45;
+    for(let j=-2;j<=2;j++)bossGuide(b.x,b.y+26,a+j*.25,31+22*q,q,BOSS_INK.seed);
+  }else if(b.mother&&b.volT<=45&&b.gap!==undefined){
+    const q=1-b.volT/45;
+    for(let i=0;i<8;i++){
+      if(i===b.gap||i===b.gap+1)continue;
+      const x=PX+32+i*(PW-64)/7,y=b.y+135;
+      ctx.save();ctx.globalAlpha=.22+.5*q;ctx.strokeStyle=BOSS_INK.brood;ctx.lineWidth=X(1);
+      ctx.beginPath();ctx.moveTo(X(b.x),X(y-12));ctx.quadraticCurveTo(X(x),X(y-38-8*q),X(x),X(y));ctx.stroke();ctx.restore();
+      bossGuide(x,y,down,22+28*q,q,BOSS_INK.brood);
+    }
+  }
+}
 function drawBoss(){
   if(bossWarn>0){glassPanel(PX+40,12,PW-80,32,'#ee9871');txt('INCOMING / '+CAMPAIGN_BOSSES[campaignBossKind()],LW/2,20,'#ffd3ad',13,'center');}
   if(!boss)return;const b=boss;
   if(bossDying)drawBreakingBoss(b);else drawBossBody(b);
+  drawBossGuides(b);
   // Telegraph existing attacks without changing their timers.
   if(!b.mother&&!b.mech&&!bossDying&&b.y>=b.ty){ctx.save();
     if(b.volT<=30){const r=5+b.volT/3;ctx.strokeStyle=C.cyan;ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(X(b.x),X(b.y+70),X(r),0,Math.PI*2);ctx.stroke();}
@@ -395,9 +495,9 @@ function updateCampaignBoss(b){
   b.x=LW/2+Math.sin(b.t*0.012)*(b.kind===2?65:110);b.fireT--;
   if(b.fireT===45){b.aimX=ship.x;b.aimY=ship.y;}
   if(b.fireT<=0){
-    if(b.kind===2){const a=Math.atan2(b.aimY-b.y,b.aimX-b.x);for(let j=-2;j<=2;j++)eshots.push({x:b.x,y:b.y+26,vx:Math.cos(a+j*0.25)*1.7,vy:Math.sin(a+j*0.25)*1.7,ground:true,bio:true});
+    if(b.kind===2){const a=Math.atan2(b.aimY-b.y,b.aimX-b.x);for(let j=-2;j<=2;j++)launchBossShot('seed',{x:b.x,y:b.y+26,vx:Math.cos(a+j*0.25)*1.7,vy:Math.sin(a+j*0.25)*1.7,ground:true,bio:true});
       if(enemies.length<4)enemies.push({k:5,x:b.x,y:b.y+38,hp:Math.ceil(4*(1+campaignLoop*0.25)),t:0,ph:0});
-    }else{const gap=(b.salvo||0)%3;for(let lane=0;lane<3;lane++){if(lane===gap)continue;for(let j=0;j<2;j++)eshots.push({x:wardenShotX(lane,j),y:b.y+30,vx:0,vy:2,ground:true,bio:true});}b.salvo=(b.salvo||0)+1;}
+    }else{const gap=(b.salvo||0)%3;for(let lane=0;lane<3;lane++){if(lane===gap)continue;for(let j=0;j<2;j++)launchBossShot('fang',{x:wardenShotX(lane,j),y:b.y+30,vx:0,vy:2,ground:true,bio:true});}b.salvo=(b.salvo||0)+1;}
     b.recoil=12;b.fireT=b.phase===2?130:180;SFX.plasma();
   }
 }
@@ -432,7 +532,15 @@ function drawBossWarning(b,charge){
       if(lane===(b.salvo||0)%3)continue;
       for(let j=0;j<2;j++){
         const x=wardenShotX(lane,j)-b.x,y=30;
-        organLight(x,y,charge);
+        bossGuide(x,y,Math.PI/2,34+charge*50,charge,BOSS_INK.fang);
+        // Opposing jaws close around each launch point, leaving the safe lane empty.
+        ctx.save();ctx.strokeStyle=BOSS_INK.fang;
+        for(const side of [-1,1]){
+          const edge=x+side*(13-8*charge);
+          ctx.beginPath();ctx.moveTo(X(edge),X(y-6));
+          ctx.quadraticCurveTo(X(edge+side*6),X(y),X(edge),X(y+6));ctx.stroke();
+        }
+        ctx.restore();organLight(x,y,charge);
         ctx.beginPath();ctx.moveTo(X(x-4),X(y-10+charge*6));ctx.lineTo(X(x),X(y-6+charge*6));ctx.lineTo(X(x+4),X(y-10+charge*6));ctx.stroke();
       }
     }

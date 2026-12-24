@@ -65,6 +65,15 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(b.hurt||eshots.length)throw Error('early release '+k);
     render();updateBoss();render();
     if(eshots.length!==[5,6,5,4,6][k]||!(b.kick||b.fireFlash||b.recoil))throw Error('release '+k);
+    const weapon=['bow','rail','seed','fang','brood'][k];
+    if(eshots.some(s=>s.weapon!==weapon||s.ox!==s.x||s.oy!==s.y||s.radius))throw Error('shot origin '+k);
+    const volley=JSON.stringify(eshots);render();render();
+    if(JSON.stringify(eshots)!==volley)throw Error('shot draw mutation '+k);
+    if(k===0){
+      b.phase=2;b.t=15;b.turrets[0].ct=1;eshots=[];render();updateBoss();render();
+      if(eshots.length!==2||eshots[0].weapon!=='turret'||eshots[1].weapon!=='sweep')throw Error('secondary fire');
+    }
+    if(k===4&&eshots.some(s=>Math.abs(s.x-(PX+32+(b.gap+.5)*(PW-64)/7))<(PW-64)/7))throw Error('blocked gap');
     if(k===3&&eshots.some(s=>s.x<PX+PW/3))throw Error('unsafe gap');
     b.hp=0;updateBoss();
     if(bossDying!==110||eshots.length)throw Error('defeat start '+k);
