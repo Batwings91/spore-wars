@@ -1,6 +1,15 @@
 'use strict';
 // Gameplay update(): collisions, drops, pickups, bombs; enemy/ship drawing and drawField().
-function boom(x,y,big){SFX.boom(big);booms.push({x,y,f:0,sc:big?1.6:1,life:24,kind:big?'exp_big':'exp_small'});for(let i=0;i<(big?10:4);i++)booms.push({x,y,vx:(Math.random()-0.5)*(big?6:4),vy:(Math.random()-0.5)*(big?6:4),life:12+Math.random()*12});}
+function boom(x,y,big){
+  SFX.boom(big);
+  booms.push({x,y,sc:big?1.6:1,life:24,kind:big?'exp_big':'exp_small'});
+  // Keep the same three random draws per fragment as the original burst.
+  for(let i=0;i<(big?10:4);i++){
+    const angle=(i+Math.random())*Math.PI*2/(big?10:4),speed=(1+Math.random()*2)*(big?1.6:1);
+    booms.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+      life:18+Math.random()*14,kind:'shard',spin:angle,large:big&&i%3===0});
+  }
+}
 function hitShip(){if(ship.inv>0||GOD)return;if(shield>0){shield--;ship.inv=40;shieldHit=12;SFX.shieldHit();addFloat(Math.max(PX+90,Math.min(PX+PW-90,ship.x)),ship.y-44,shield?'SHIELD 1 LEFT':'SHIELD DOWN',C.cyan,true);return;}
   ship.hull--;
   if(ship.hull>0){ship.inv=40;shake=6;flash=3;SFX.hit();addFloat(Math.max(PX+90,Math.min(PX+PW-90,ship.x)),ship.y-44,ship.hull===1?'HULL CRITICAL 33%':'HULL DAMAGED 67%',C.red,true);return;}
@@ -110,7 +119,7 @@ function update(){t++;scroll=(scroll+1.8)%TH;
       if(d.k==='s'){shield=Math.min(2,shield+1);pickupEvent('SHIELD',C.cyan);SFX.shield();}
       if(d.k==='b'){const full=bombs>=6;bombs=Math.min(6,bombs+1);pickupEvent(full?'BOMB FULL':'BOMB +1',C.G);SFX.power();}}}
   keepRouteEntitiesReachable();drops=drops.filter(d=>d.y<LH+12); // once per tick, after enemies, ground and drops have moved
-  for(const b of booms){if(b.vx!==undefined){b.x+=b.vx;b.y+=b.vy;}b.life--;}booms=booms.filter(b=>b.life>0);if(hint>0)hint--;if(muzz>0)muzz--;if(shieldHit>0)shieldHit--;
+  for(const b of booms){if(b.kind==='shard'){b.vx*=0.94;b.vy=b.vy*0.94+0.028;}if(b.vx!==undefined){b.x+=b.vx;b.y+=b.vy;}b.life--;}booms=booms.filter(b=>b.life>0);if(hint>0)hint--;if(muzz>0)muzz--;if(shieldHit>0)shieldHit--;
   for(const f of floats){f.y-=0.7;f.life--;}floats=floats.filter(f=>f.life>0);for(const r of rings){r.r+=r.big?9:4;r.life--;}rings=rings.filter(r=>r.life>0);if(evt>0)evt--;if(bombFx>0)bombFx--;
   for(const e of enemies)if(e.flash>0)e.flash--;
   if(sectorPending&&waveT<=0)completeSector();}
@@ -427,6 +436,38 @@ function drawCoreDrop(d,bob,p){const value=d.value||1,y=d.y+bob,col=value>=10?'#
   else if(value>=5){ctx.beginPath();ctx.moveTo(0,X(-radius));ctx.lineTo(X(radius),0);ctx.lineTo(0,X(radius));ctx.lineTo(X(-radius),0);ctx.closePath();ctx.stroke();if(value>=10)for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*X(radius+2),Math.sin(a)*X(radius+2));ctx.lineTo(Math.cos(a)*X(radius+7),Math.sin(a)*X(radius+7));ctx.stroke();}}
   ctx.restore();const scale=(value>=10?1.05:value>=5?0.9:value===2?0.78:0.7)*p;if(!img('icon_core',d.x,y,scale)){blit(CORE,d.x,y,scale*2);}if(value>1)txt('x'+value,d.x,y+16,col,value>=5?9:8,'center');}
 
+// Draw-only effects. Smoke clears before the last armour fragments cool.
+function drawDetonation(b){
+  const bossBlast=b.kind==='exp_boss',duration=bossBlast?40:24;
+  const p=1-b.life/duration,size=bossBlast?470:b.kind==='exp_big'?192:112;
+  ctx.save();ctx.translate(b.x*K,b.y*K);ctx.imageSmoothingEnabled=true;
+  if(p<0.48){
+    ctx.globalAlpha=0.58*(1-p/0.48);
+    ctx.strokeStyle='#ffdb96';ctx.lineWidth=3-p*5;
+    ctx.beginPath();ctx.arc(0,0,size*(0.1+1.1*p),0,Math.PI*2);ctx.stroke();
+  }
+  ctx.rotate((b.x*0.37+b.y)*0.7);
+  const phase=Math.min(8,Math.sqrt(p)*8.4),frame=Math.floor(phase);
+  const width=size*(0.85+0.42*p);
+  for(let i=frame;i<=Math.min(8,frame+1);i++){
+    ctx.globalAlpha=(1-Math.abs(phase-i))*Math.min(1,2.5*(1-p));
+    ctx.drawImage(IMG.detonation,i%3*320,Math.floor(i/3)*320,320,320,-width/2,-width/2,width,width);
+  }
+  ctx.restore();
+}
+function drawShard(b){
+  ctx.save();ctx.translate(b.x*K,b.y*K);
+  ctx.globalAlpha=Math.min(1,b.life/10);
+  ctx.strokeStyle='#ffae46';ctx.lineWidth=b.large?2:1;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-b.vx*6,-b.vy*6);ctx.stroke();
+  ctx.rotate(b.spin+b.life*(b.large?0.22:-0.36));
+  if(b.large)ctx.scale(1.65,1.65);
+  ctx.fillStyle=b.life>17?'#ffac40':'#593d35';
+  ctx.beginPath();ctx.moveTo(-5,-2);ctx.lineTo(4,-3);ctx.lineTo(2,3);ctx.lineTo(-3,1);ctx.fill();
+  ctx.fillStyle=b.life>14?'#fff3bc':'#c68154';ctx.fillRect(-4,-2,7,1.5);
+  ctx.restore();
+}
+
 function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.clip();
   if(WORLD_TILES[worldStage])drawWorld();else{
   ctx.fillStyle='#04030a';ctx.fillRect(X(PX),0,X(PW),H);
@@ -440,7 +481,10 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
 
   drawBoss();drawSideLaserBeams();
   for(const s of shots){ctx.save();ctx.translate(s.x*K,s.y*K);ctx.rotate(Math.atan2(s.vy,s.vx)+Math.PI/2);if(s.rocket){const flame=7+(s.life%4)*2;ctx.fillStyle='rgba(67,209,236,0.3)';ctx.beginPath();ctx.moveTo(X(-3),X(5));ctx.lineTo(0,X(5+flame));ctx.lineTo(X(3),X(5));ctx.fill();ctx.fillStyle='#d9fbff';ctx.fillRect(X(-1),X(5),X(2),X(flame*0.55));}const b=s.rocket?ROCKET:BOLT[s.g];ctx.imageSmoothingEnabled=true;ctx.drawImage(b,s.rocket?-10:-12,-12,s.rocket?20:24,s.rocket?40:52);ctx.restore();}
-  for(const b of booms){if(b.kind==='impact'){
+  for(const b of booms){
+    if(b.kind==='shard'){drawShard(b);continue;}
+    if(IMG.detonation&&(b.kind==='exp_small'||b.kind==='exp_big'||b.kind==='exp_boss')){drawDetonation(b);continue;}
+    if(b.kind==='impact'){
     const age=8-b.life;ctx.save();ctx.globalAlpha=b.life/8;
     for(let i=0;i<4;i++){const a=i*2.4,dx=Math.cos(a),dy=Math.sin(a),r=2+age*0.7;
       if(b.bio){ctx.fillStyle=i%2?'#e9adbb':'#f6c886';ctx.beginPath();ctx.arc(X(b.x)+dx*r,X(b.y)+dy*r,Math.max(0.6,2-age*0.15),0,Math.PI*2);ctx.fill();}

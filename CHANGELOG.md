@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Destruction art pass
+
+- Painted nine explosion frames for ordinary kills and boss destruction. Added a pressure wave and spinning fragments with drag, trails and cooling highlights. Preserved reward and projectile visibility, damage rules, timing and fallback strips.
+- Added HD and fallback destruction checks to ship-smoke. Both packages passed the asset audit. See [art provenance](docs/detonation.md).
+
 ## 2026-12-24 — Foundry fleet art pass
 
 - Replaced the three opening ships with a deferred painted sheet. Added scout banking and a growing frigate charge cue. Original fallback ships and combat rules remain. See [art record](docs/foundry-fleet.md).

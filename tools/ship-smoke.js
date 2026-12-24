@@ -61,6 +61,10 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       await shot('fleet-hd');
       await check("const art=IMG.foundry_fleet;delete IMG.foundry_fleet;render();IMG.foundry_fleet=art;enemies=[]");
       await shot('fleet-legacy');
+      await check("const art=IMG.detonation;if(art?.width!==960)throw Error('missing explosion');boom(220,140,false);boom(330,140,true);booms.push({kind:'exp_boss',x:430,y:140,life:32,sc:1.4});for(let i=0;i<5;i++)update();const before=JSON.stringify(booms);render();if(before!==JSON.stringify(booms)||!booms.some(b=>b.kind==='shard'))throw Error('debris state')");
+      await shot('destruction-hd');
+      await check("const art=IMG.detonation;delete IMG.detonation;render();IMG.detonation=art;booms=[]");
+      await shot('destruction-fallback');
     }
   }
   await send('Emulation.clearDeviceMetricsOverride');
