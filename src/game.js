@@ -63,7 +63,9 @@ function spawnFormationGroup(){
     else{const edge=i%2?1-lane:lane;enemies.push({k:4,x:PX+PW*edge,y:-30-i*60,hp:4,t:0,dir:edge<0.5?1:-1,lunge:0});}
   }
   for(let i=first;i<enemies.length;i++)enemies[i].hp=Math.ceil(enemies[i].hp*(1+campaignLoop*0.25));
-  waveT=formationGroup<groups.length?(level<=4?300:270):(level<=4?120:150);
+  // Launch the next pair one second sooner in the two scout-only waves.
+  // The existing two-enemy gate still limits overlap.
+  waveT=formationGroup<groups.length?(level<=2?240:level<=4?300:270):(level<=4?120:150);
 }
 function spawnWave(){if(level>=CAMPAIGN_WAVES)return;level++;if(level>1)SFX.wave();if(AUTHORED_WAVES[level-1]){formationGroup=0;spawnFormationGroup();return;}waveT=90;const n=Math.min(8,3+Math.floor(level/2));
   let kind=level%4===3?2:(level%3===0?1:0);
