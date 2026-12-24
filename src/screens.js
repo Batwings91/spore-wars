@@ -37,7 +37,13 @@ function drawPanels(){
     ctx.fillStyle='#fff0c1';ctx.fillRect(X(bx-2),X(by-5),X(1.5),X(8));
     ctx.fillStyle='#493a28';ctx.fillRect(X(bx-4),X(by+3),X(8),X(2));ctx.restore();
   }
-  if(IMG.logo_icon)ctx.drawImage(IMG.logo_icon,X(rx+rw/2)-24,X(328),48,48);else label('640K GAMES',rx+rw/2,337,'center');
+  if(TOUCH&&!paused&&(mode==='play'||mode==='travel')){
+    const {x,y,w,h}=TOUCH_PAUSE;
+    glassPanel(x,y,w,h,C.cyan);
+    ctx.fillStyle=C.cyan;
+    for(const dx of [10,16])ctx.fillRect(X(x+dx),X(y+12),X(3),X(13));
+    txt('PAUSE',x+46,y+13,C.white,13,'center');
+  }else if(IMG.logo_icon)ctx.drawImage(IMG.logo_icon,X(rx+rw/2)-24,X(328),48,48);else label('640K GAMES',rx+rw/2,337,'center');
   for(let i=0;i<2;i++){const off=i?SFX.isMusicMuted():SFX.isMuted(),y=268+i*28;panel(rx,y,rw,24);txt((i?'MUSIC ':'SOUND ')+(off?'OFF':'ON'),rx+rw/2-(TOUCH?0:5),y+8,off?'#91a7b5':C.cyan,8,'center');if(!TOUCH)key(i?'N':'M',rx+rw-15,y+7);}if(TOUCH)label('TAP TO USE',rx+rw/2,254,'center');ctx.restore();}
 function playScene(){const sx=shake?Math.round((Math.random()-0.5)*shake):0,sy=shake?Math.round((Math.random()-0.5)*shake):0;
   ctx.save();ctx.translate(sx,sy);drawField();ctx.restore();drawPanels();

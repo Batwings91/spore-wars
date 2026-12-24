@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Touch controls
+
+- Added a touch pause button during combat and travel. Track steering by finger identifier so bomb taps and cancelled secondary touches leave the drag intact. Steering sensitivity is unchanged.
+- Extended ship-smoke with five bomb taps, cancellation, pause, resume and menu exit in Chrome touch emulation. Hardware testing remains open.
+
 ## 2026-12-24 — Critical stability and progress protection
 
 - Fixed both stale island accesses after losing a ship on wave 18. Schedule the next frame before updating and drawing.

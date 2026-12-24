@@ -62,12 +62,56 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
 // Losing window focus pauses a live run: an alt-tabbed player should not die off-screen.
 addEventListener('blur',()=>{if((mode==='play'||mode==='travel')&&!paused)setPaused(true,true);});
-let ptr={down:false,x:0,y:0,lx:0,ly:0,rel:0};
-function pos(e){const r=cv.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)/r.width*LW,y:(p.clientY-r.top)/r.height*LH};}
-function pdown(e){if(e.cancelable)e.preventDefault();if(adPlaying||rewardPending)return;cv.focus();const p=pos(e);if(highScoreEntry){highScoreTap(p);return;}if(p.x>=PX+PW+12&&p.x<=LW-12&&(mode==='play'||mode==='dead'||mode==='travel')){if(p.y>=268&&p.y<=292){SFX.toggleMute();return;}if(p.y>=296&&p.y<=320){SFX.toggleMusic();return;}}
-  if((mode==='play'||mode==='travel')&&paused){pauseTap(p);return;}
-  if(mode==='play'&&p.x>PX+PW+12&&p.y>168&&p.y<248){fireBomb();ptr.down=false;return;}ptr.down=true;ptr.x=ptr.lx=p.x;ptr.y=ptr.ly=p.y;ptr.rel=p.y/LH;tapped=true;tapSrc='ptr';}
-function pmove(e){if(mode==='title'&&!e.touches){const p=pos(e),i=TITLE_BUTTONS.findIndex(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);if(i>=0)titleSel=i;}if(!ptr.down)return;if(e.cancelable)e.preventDefault();const p=pos(e);ptr.x=p.x;ptr.y=p.y;}
-function pup(e){if(e.cancelable)e.preventDefault();ptr.down=false;}
+const TOUCH_PAUSE={x:PX+PW+12,y:322,w:LW-PX-PW-24,h:37};
+let ptr={down:false,id:null,x:0,y:0,lx:0,ly:0,rel:0};
+function pos(point){
+  const r=cv.getBoundingClientRect();
+  return {x:(point.clientX-r.left)/r.width*LW,y:(point.clientY-r.top)/r.height*LH};
+}
+function pressPoint(point){
+  const p=pos(point),active=mode==='play'||mode==='travel';
+  if(highScoreEntry){highScoreTap(p);return;}
+  if(p.x>=PX+PW+12&&p.x<=LW-12&&(active||mode==='dead')){
+    if(p.y>=268&&p.y<=292){SFX.toggleMute();return;}
+    if(p.y>=296&&p.y<=320){SFX.toggleMusic();return;}
+  }
+  if(active&&paused){pauseTap(p);return;}
+  const button=TOUCH_PAUSE;
+  if(TOUCH&&active&&p.x>=button.x&&p.x<=button.x+button.w&&p.y>=button.y&&p.y<=button.y+button.h){
+    setPaused(true);return;
+  }
+  // Action fingers never take over or release the steering drag.
+  if(mode==='play'&&p.x>PX+PW+12&&p.y>168&&p.y<248){fireBomb();return;}
+  if(ptr.down&&mode==='play')return;
+  ptr.down=true;ptr.id=point.identifier??null;
+  ptr.x=ptr.lx=p.x;ptr.y=ptr.ly=p.y;ptr.rel=p.y/LH;tapped=true;tapSrc='ptr';
+}
+function pdown(e){
+  if(e.cancelable)e.preventDefault();
+  if(adPlaying||rewardPending)return;
+  cv.focus();
+  if(!e.changedTouches){pressPoint(e);return;}
+  for(const point of e.changedTouches){
+    const steering=mode==='play'&&!paused;
+    pressPoint(point);
+    if(!steering||paused)break;
+  }
+}
+function dragPoint(e){
+  if(!e.changedTouches)return ptr.id===null?e:null;
+  return Array.from(e.changedTouches).find(point=>point.identifier===ptr.id);
+}
+function pmove(e){
+  if(mode==='title'&&!e.touches){const p=pos(e),i=TITLE_BUTTONS.findIndex(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);if(i>=0)titleSel=i;}
+  if(!ptr.down)return;
+  if(e.cancelable)e.preventDefault();
+  const point=dragPoint(e);if(!point)return;
+  const p=pos(point);ptr.x=p.x;ptr.y=p.y;
+}
+function pup(e){
+  if(e.cancelable)e.preventDefault();
+  if(dragPoint(e)){ptr.down=false;ptr.id=null;}
+}
 addEventListener('mousedown',pdown);addEventListener('mousemove',pmove);addEventListener('mouseup',pup);
 addEventListener('touchstart',pdown,{passive:false});addEventListener('touchmove',pmove,{passive:false});addEventListener('touchend',pup,{passive:false});
+addEventListener('touchcancel',pup,{passive:false});

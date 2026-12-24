@@ -112,5 +112,47 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("newRun();mode='play';orbActive=false;enemies=[];boss=null;const target={x:ship.x,y:100,hp:100,anchor:0},profile=EQUIPMENT.ordnance.tiers[1];ground=[target];save.rockets=0;wpn=5;resetRockets();for(let i=0;i<500;i++)updateRockets();if(podOpen!==0||shots.length)throw Error('gun unlocked rockets');save.rockets=1;wpn=0;resetRockets();shots=[];const launches=[];for(let tick=1;tick<=600;tick++){updateRockets();if(shots.length){const s=shots[0],mount=SHIP_MOUNTS.ordnance[launches.length%2];if(s.target!==target||s.dmg!==profile.damage||!s.lethal)throw Error('ground missile');if(s.x!==ship.x+mount[0]||s.y!==ship.y+mount[1])throw Error('launch origin');launches.push(tick);shots=[];}}if(launches[0]!==23+profile.reload)throw Error('first launch');for(let i=1;i<launches.length;i++)if(launches[i]-launches[i-1]!==profile.reload)throw Error('cadence');rocketT=0;shots=Array.from({length:profile.limit},()=>({rocket:true,x:ship.x,y:200,vx:0,vy:-2,life:180,target}));updateRockets();if(shots.length!==profile.limit)throw Error('pod cap');if(shotDamage({lethal:true,dmg:1},{hp:47})!==47||shotDamage({rocket:true,orb:true,dmg:1},{hp:47})!==1)throw Error('lethal pod damage contract');");
   await check("newRun();mode='play';orbActive=false;save.rockets=1;bossWarn=0;level=1;groundTimer=0;updateGround();if(groundTimer!==150)throw Error('ground interval');level=4;groundTimer=0;updateGround();if(groundTimer!==90)throw Error('late ground interval');const e=ground[0];e.y=120;e.anchor=worldScroll-X(120);e.hp=0;destroyGround(e);destroyGround(e);if(groundWrecks.length!==1)throw Error('duplicate wreck');for(let i=0;i<150;i++)updateGround();if(groundWrecks[0].age!==150)throw Error('wreck age');wpn=1;podOpen=24;ship.inv=0;hint=0;worldNotice=0;groundWrecks[0].x=320;groundWrecks[0].anchor=worldScroll-X(180);render()");await shot('side-missiles-wreck-smoke');
   await check("newRun();mode='play';orbActive=false;wpn=0;fireT=999;waveT=999;level=1;formationGroup=AUTHORED_WAVES[0].length;const e={x:ship.x,y:ship.y-70,anchor:worldScroll-X(ship.y-70),hp:7,stage:0,variant:0,ct:200,aim:0,flash:0};ground=[e];enemies=[];shots=[{x:e.x,y:e.y,vx:0,vy:-1,rocket:true,lethal:true,g:0,dmg:1,target:e,life:180,retargeted:false}];update();if(ground.includes(e)||groundWrecks.length!==1||!floats.some(f=>f.txt==='-7'))throw Error('lethal missile ground kill/damage');");
-  console.log('PASS equipment catalogue/mount parity, full-loadout preview, v3 migration, independent lethal rockets, six tiers, orb, ground missile kill, pause and grid keyboard/touch shop');console.log(errors);ws.close();finish(errors.length?1:0);
+  await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});
+  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
+  await go(BASE+'?god=1');await evalJs('requestAnimationFrame=()=>0');await sleep(100);
+  await check(`
+    if(!TOUCH)throw Error('touch detection');
+    newRun();mode='play';setPaused(false);waveT=999;hint=0;bombs=5;
+    const r=cv.getBoundingClientRect(),active=new Map();
+    function finger(type,id,x,y){
+      const point=new Touch({identifier:id,target:cv,clientX:r.left+x*r.width/LW,clientY:r.top+y*r.height/LH});
+      if(type==='end'||type==='cancel')active.delete(id);else active.set(id,point);
+      cv.dispatchEvent(new TouchEvent('touch'+type,{bubbles:true,cancelable:true,touches:[...active.values()],changedTouches:[point]}));
+    }
+    function tap(x,y){finger('start',7,x,y);finger('end',7,x,y);}
+    finger('start',0,260,240);
+    for(let i=0;i<5;i++){
+      bombFx=0;slow=0;const x=ship.x;
+      finger('start',7,590,200);
+      finger('move',7,580,210);
+      finger(i===2?'cancel':'end',7,580,210);
+      if(!ptr.down||ptr.id!==0||bombs!==4-i)throw Error('bomb stole drag '+i);
+      finger('move',0,262+i*2,240);update();
+      if(ship.x<=x||ship.x>x+11)throw Error('steering lost or jumped '+i);
+    }
+    finger('cancel',0,270,240);if(ptr.down)throw Error('cancel stuck');
+    finger('start',0,280,240);tap(590,340);
+    if(!paused||ptr.down)throw Error('touch pause');
+    finger('end',0,280,240);const frozen=t;stepLogic();if(t!==frozen)throw Error('pause advanced');
+    tap(320,188);if(paused)throw Error('resume');
+    newRun();mode='play';setPaused(false);render();
+  `);
+  await shot('touch-controls');
+  await check(`
+    const r=cv.getBoundingClientRect();
+    function tap(x,y){
+      const point=new Touch({identifier:1,target:cv,clientX:r.left+x*r.width/LW,clientY:r.top+y*r.height/LH});
+      for(const type of ['touchstart','touchend'])cv.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,changedTouches:[point],touches:type==='touchstart'?[point]:[]}));
+    }
+    mode='travel';tap(590,340);if(!paused)throw Error('travel pause');
+    tap(320,230);if(!exitConfirm)throw Error('menu confirmation');
+    for(let i=0;i<16;i++)stepLogic();tap(320,245);
+    if(mode!=='title'||paused)throw Error('touch quit');
+  `);
+  console.log('PASS touch steering, bombs, pause and quit, equipment catalogue/mount parity, full-loadout preview, v3 migration, independent lethal rockets, six tiers, orb, ground missile kill, pause and grid keyboard/touch shop');console.log(errors);ws.close();finish(errors.length?1:0);
 })().catch(e=>{console.error(e);finish(2);});
