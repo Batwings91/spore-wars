@@ -130,7 +130,8 @@ function menuChoice(label,x,y,w,h,selected,size=12){
   if(selected){ctx.strokeStyle='#85deeb';ctx.lineWidth=1;ctx.strokeRect(X(x)+0.5,X(y)+0.5,X(w)-1,X(h)-1);ctx.fillStyle='#85deeb';ctx.fillRect(X(x),X(y+6),X(2),X(h-12));}
   txt(label,x+w/2,y+(h-7*Math.max(2,Math.round(size*K/10))/K)/2,selected?'#eefbff':'#a4b8c6',size,'center');ctx.restore();
 }
-function deadOptions(){return usedContinue?['RETRY','WORKSHOP','MAIN MENU']:['RETRY','CONTINUE [C] / WATCH AD','WORKSHOP','MAIN MENU'];}
+function rewardSuffix(){return ads.ready()?' / WATCH AD':' / FREE';}
+function deadOptions(){return usedContinue?['RETRY','WORKSHOP','MAIN MENU']:['RETRY','CONTINUE [C]'+rewardSuffix(),'WORKSHOP','MAIN MENU'];}
 async function claimReward(kind,grant){if(rewardPending)return;rewardPending=kind;rewardNotice='';const granted=await ads.showRewarded(kind);rewardPending=null;if(granted)grant();else{rewardNotice='AD UNAVAILABLE - TRY AGAIN';rewardNoticeT=180;}}
 function requestContinue(){if(mode==='dead'&&!usedContinue)return claimReward('continue',()=>{if(mode==='dead')continueRun();});}
 function chooseDead(i){const action=deadOptions()[i];if(action==='RETRY'){newRun();mode='play';t=0;}else if(action.startsWith('CONTINUE'))requestContinue();else if(action==='WORKSHOP'){shopInstalled=null;shopFromSector=false;mode='shop';}else if(action==='MAIN MENU'){clearScene();mode='title';t=0;}}
@@ -197,7 +198,7 @@ function sectorTravelScreen(){
     txt(world.detail,LW/2,157,world.accent,10,'center');ctx.restore();}
 }
 function leaveShop(){shopInstalled=null;if(shopFromSector){mode='sector';sectorSel=1;t=60;tapped=false;}else{clearScene();mode='title';t=0;}}
-function sectorOptions(){return mode==='victory'?['HARDER REPLAY','MAIN MENU',sectorDoubled?'CORES DOUBLED':sectorBanked?'DOUBLE CORES / WATCH AD':'NO CORES TO DOUBLE']:['UPGRADE / WORKSHOP','PROCEED',sectorDoubled?'CORES DOUBLED':sectorBanked?'DOUBLE CORES / WATCH AD':'NO CORES TO DOUBLE'];}
+function sectorOptions(){return mode==='victory'?['HARDER REPLAY','MAIN MENU',sectorDoubled?'CORES DOUBLED':sectorBanked?'DOUBLE CORES'+rewardSuffix():'NO CORES TO DOUBLE']:['UPGRADE / WORKSHOP','PROCEED',sectorDoubled?'CORES DOUBLED':sectorBanked?'DOUBLE CORES'+rewardSuffix():'NO CORES TO DOUBLE'];}
 function requestDoubleCores(){if((mode!=='sector'&&mode!=='victory')||sectorDoubled||sectorBanked<=0)return;return claimReward('doubleCores',()=>{if(mode!=='sector'&&mode!=='victory')return;save.cores+=sectorBanked;sectorDoubled=true;persist();SFX.core();});}
 function chooseSector(i){
   if(i===2){requestDoubleCores();return;}

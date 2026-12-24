@@ -6,6 +6,7 @@ const fs=require('fs'),path=require('path');
 const root=path.dirname(__dirname),assets=path.join(root,'assets'),dist=path.join(root,'dist'),distAssets=path.join(dist,'assets');
 const readText=file=>fs.readFileSync(file,'utf8').replace(/\r\n?/g,'\n');
 let html=readText(path.join(root,'index.html'));
+if(process.argv.includes('--crazygames'))html=html.replace(/<!--(<script src="https:\/\/sdk\.crazygames\.com\/[^"]+"><\/script>)-->/,'$1');
 // Dropbox or an open preview can hold dist/ files: clear best-effort with retries, then overwrite in place.
 try{fs.rmSync(dist,{recursive:true,force:true,maxRetries:5,retryDelay:200});}catch(e){console.warn('dist/ not fully cleared ('+e.code+'); overwriting in place');}
 fs.mkdirSync(distAssets,{recursive:true});

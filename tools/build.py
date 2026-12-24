@@ -2,10 +2,12 @@
 """Release build -> dist/. src/*.js are inlined into dist/index.html in place of their <script src> tags, PNG sprites
 become data URIs, and the WebP illustrations and the music are copied to dist/assets/ (fetched after boot).
 Upload the dist/ folder as one zip with index.html at the root. Same output as build.js."""
-import base64,json,os,re,shutil
+import base64,json,os,re,shutil,sys
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 assets=os.path.join(root,'assets');dist=os.path.join(root,'dist');dist_assets=os.path.join(dist,'assets')
 html=open(os.path.join(root,'index.html'),encoding='utf8').read()
+if '--crazygames' in sys.argv:
+    html=re.sub(r'<!--(<script src="https://sdk\.crazygames\.com/[^"]+"></script>)-->',r'\1',html)
 shutil.rmtree(dist,ignore_errors=True);os.makedirs(dist_assets,exist_ok=True)
 data={};copied=0;copied_bytes=0
 for f in sorted(os.listdir(assets)):
