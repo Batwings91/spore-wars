@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Painted Warden and core trial
+
+- Added optional ?artTrial=1 artwork and campaign checks for six blades, four pickup values, default loading and missing artwork. The 51 KB sheet is only requested for this trial.
+- Recorded the source and review method in docs/painted-trial.md. The wider rollout depends on human feedback and device checks.
+
 ## 2026-12-24 — Painted artwork cleanup
 
 - Removed extra facial overlays from the painted Matriarch and Warden and simplified Foundry wreckage and sentries. Kept procedural fallbacks and charge warnings. Shortened the streak hint to fit its panel.

@@ -23,8 +23,11 @@ function fit(){
 addEventListener('resize',fit);fit();cv.focus();
 
 // ---------- asset pack ----------
+const DBG=new URLSearchParams(location.search);
 const ASSET_DATA={}; // dev: everything loads from ./assets/. dist: tools/build.js inlines the PNG sprites here; the WebP illustrations and the music stay as files in dist/assets/.
 const ASSET_EXT={rupture:'webp',detonation:'webp',foundry_fleet:'webp',player_hd:'webp',trader_shop:'webp',menu_hangar:'webp',lurker_body:'webp',spore_skimmer:'webp',needle_body:'webp',colony_body:'webp',seeder_body:'webp',warden_body:'webp',matriarch_body:'webp',ground_sentries:'webp',ground_bunkers:'webp',wall_fauna:'png',ground_wrecks:'webp',spore_globule:'png',snap_barb:'png',crawler_body:'webp',battleship_hull:'webp',mech_body:'webp',mothership_body:'webp',world_labyrinth:'webp',world_wilds:'webp',world_foundry:'webp',world_salvage:'webp',world_brood:'webp',world_heart:'webp'};
+// Private A/B trial. Regular play never requests this sheet.
+if(DBG.get('artTrial')==='1')ASSET_EXT.trial_parts='webp';
 const MAIN_TRACK='assets/space-adventure.m4a';
 const IMG={},STRIP={};let assetsReady=false,assetsFailed=false;
 (function(){
@@ -42,7 +45,7 @@ const IMG={},STRIP={};let assetsReady=false,assetsFailed=false;
 })();
 function img(name,x,y,sc,alpha){const im=IMG[name];if(!im)return false;sc=sc||1;if(alpha!==undefined)ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,x*K-im.width*sc/2,y*K-im.height*sc/2,im.width*sc,im.height*sc);ctx.imageSmoothingEnabled=false;if(alpha!==undefined)ctx.globalAlpha=1;return true;}
 function strip(name,frame,x,y,sc){const st=STRIP[name];if(!st)return false;sc=sc||1;const f=Math.max(0,Math.min(st.n-1,Math.floor(frame)));ctx.drawImage(st.img,f*st.w,0,st.w,st.h,X(x)-Math.round(st.w*sc/2),X(y)-Math.round(st.h*sc/2),Math.round(st.w*sc),Math.round(st.h*sc));return true;}
-const DBG=new URLSearchParams(location.search);const GOD=DBG.get('god')==='1',STARTWAVE=parseInt(DBG.get('wave')||'0')||0;
+const GOD=DBG.get('god')==='1',STARTWAVE=parseInt(DBG.get('wave')||'0')||0;
 const DOS={grey:'#aaaaaa',white:'#ffffff'};
 const C={yellow:'#ffff55',orange:'#ff8800',red:'#ff2200',magenta:'#ff55ff',cyan:'#55ffff',cyanD:'#00aaaa',white:'#ffffff',black:'#000000',
   m0:'#1c1c24',m1:'#3c3c48',m2:'#60606c',m3:'#8c8c98',m4:'#b8b8c0',m5:'#e4e4e8',

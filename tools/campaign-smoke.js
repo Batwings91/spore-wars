@@ -171,5 +171,23 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   `);
   await go(BASE);
   await check("if(save.cores!==65||save.best!==10003)throw Error('reload lost progress')");
+  await check("if(IMG.trial_parts||ASSET_EXT.trial_parts)throw Error('trial enabled by default')");
+  await go(BASE+'?artTrial=1');await evalJs('requestAnimationFrame=()=>0');await sleep(100);
+  await check(`
+    newRun();mode='play';level=20;worldStage=worldFrom=3;spawnBoss();boss.y=boss.ty;
+    boss.phase=2;boss.fireT=20;drops=[1,2,5,10].map((value,i)=>({x:210+i*65,y:220,k:'core',value}));
+    const sheet=IMG.trial_parts,draw=ctx.drawImage,state=JSON.stringify([boss,drops]);
+    let blades=0,coresDrawn=0;
+    if(!sheet||sheet.width!==512||sheet.height!==512)throw Error('trial sheet');
+    ctx.drawImage=function(im,...args){
+      if(im===sheet){if(args[1]===0)blades++;else coresDrawn++;}
+      return draw.call(this,im,...args);
+    };
+    try{render();delete IMG.trial_parts;render();}
+    finally{ctx.drawImage=draw;IMG.trial_parts=sheet;}
+    if(blades!==6||coresDrawn!==4||JSON.stringify([boss,drops])!==state)throw Error('trial paint or fallback');
+    render();
+  `);
+  await shot('painted-trial');
   console.log('PASS 25-wave roster, five worlds/bosses, projectiles, checkpoints/shop/travel, final banking, victory wait/replay/menu, debug finale');console.log(errors);ws.close();finish(errors.length?1:0);
 })().catch(e=>{console.error(e);finish(2);});

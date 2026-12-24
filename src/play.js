@@ -455,7 +455,15 @@ function drawCoreDrop(d,bob,p){const value=d.value||1,y=d.y+bob,col=value>=10?'#
   ctx.save();ctx.translate(X(d.x),X(y));ctx.rotate(value>=5?t*0.012:0);ctx.globalAlpha=0.55+Math.sin(t*0.18+d.x)*0.18;ctx.strokeStyle=col;ctx.lineWidth=value>=5?X(2):X(1);
   if(value===2){ctx.beginPath();ctx.arc(0,0,X(radius),0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,X(radius-3),0,Math.PI*2);ctx.stroke();}
   else if(value>=5){ctx.beginPath();ctx.moveTo(0,X(-radius));ctx.lineTo(X(radius),0);ctx.lineTo(0,X(radius));ctx.lineTo(X(-radius),0);ctx.closePath();ctx.stroke();if(value>=10)for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*X(radius+2),Math.sin(a)*X(radius+2));ctx.lineTo(Math.cos(a)*X(radius+7),Math.sin(a)*X(radius+7));ctx.stroke();}}
-  ctx.restore();const scale=(value>=10?1.05:value>=5?0.9:value===2?0.78:0.7)*p;if(!img('icon_core',d.x,y,scale)){blit(CORE,d.x,y,scale*2);}if(value>1)txt('x'+value,d.x,y+16,col,value>=5?9:8,'center');}
+  ctx.restore();const scale=(value>=10?1.05:value>=5?0.9:value===2?0.78:0.7)*p;
+  if(IMG.trial_parts){
+    // Keep the value rings, labels, pickup radius and bobbing cadence.
+    const size=K*scale*22;
+    ctx.save();ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(IMG.trial_parts,158,310,196,190,d.x*K-size/2,y*K-size/2,size,size);
+    ctx.restore();
+  }else if(!img('icon_core',d.x,y,scale)){blit(CORE,d.x,y,scale*2);}
+  if(value>1)txt('x'+value,d.x,y+16,col,value>=5?9:8,'center');}
 
 // Draw-only effects. Smoke clears before the last armour fragments cool.
 function drawDetonation(b){

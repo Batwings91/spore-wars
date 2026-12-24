@@ -425,6 +425,17 @@ function drawPhaseForm(b,front){
           const p=ramp(j*8,38),bend=8*Math.sin(b.t*.07+j);
           ctx.save();ctx.translate(23,-6+j*7);ctx.rotate(-1.6+p*(.9+j*.56));
           const h=10+55*p;
+          if(IMG.warden_body&&IMG.trial_parts){
+            // Upper half of the sheet. Bury the tendon behind the painted shell.
+            const width=h+8,height=width*.5;
+            ctx.imageSmoothingEnabled=true;
+            ctx.rotate(.08*Math.sin(b.t*.07+j));
+            ctx.drawImage(IMG.trial_parts,0,0,512,256,-8,-height*.43,width,height);
+            const shadow=ctx.createRadialGradient(7,0,1,7,0,14);
+            shadow.addColorStop(0,'#170d20c9');shadow.addColorStop(1,'#170d2000');
+            ctx.fillStyle=shadow;ctx.fillRect(-7,-14,28,28);
+            ctx.restore();continue;
+          }
           const horn=ctx.createLinearGradient(0,-10,0,17);
           horn.addColorStop(0,'#572f54');horn.addColorStop(.5,'#f9deb3');horn.addColorStop(1,'#955478');
           ctx.beginPath();ctx.moveTo(0,-7);ctx.bezierCurveTo(h*.65,-20,h+10,-2,h-4,26+bend);
