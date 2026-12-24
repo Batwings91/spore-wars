@@ -393,6 +393,12 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Critical stability and progress protection
+
+- Fixed both stale island accesses after losing a ship on wave 18. Schedule the next frame before updating and drawing.
+- Bank earned cores and best score on pagehide or hidden visibility during play, including pause. Preserve the checkpoint bonus and prevent duplicate banking after Continue or quit. The v3 save format is unchanged.
+- Added world and campaign regressions. All seven suites and the release audit passed. Live Chrome checks confirmed respawn, Fleet Lost and two reloads with 37 cores and a best score of 9,999.
+
 ## 2026-12-24 — Boss phase transitions
 
 - Added heat radiators, induction vanes, barbed petals, ivory scythes and glowing brood wings. Each form unfolds once on the existing first hit below half health and remains visible during phase two. The new art is decorative and uses the existing boss clock.

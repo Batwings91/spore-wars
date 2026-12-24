@@ -171,8 +171,8 @@ function drawVictorySweep(){
 function completeSector(){
   if(!sectorPending)return;
   resetGround();resetWorldEncounters(); // travel resets worldScroll to 0, so anchored scenery encounters must clear too
-  sectorBanked=cores-bankedCores;sectorDoubled=false;save.cores+=sectorBanked;bankedCores=cores;
-  if(score>save.best)save.best=score;persist();sectorPending=false;mode=level>=CAMPAIGN_WAVES?'victory':'sector';if(mode==='victory')considerHighScore(score);sectorSel=0;t=0;setPaused(false);shots=[];eshots=[];resetRockets();resetSideLasers();
+  sectorBanked=bankRunProgress();sectorDoubled=false;
+  sectorPending=false;mode=level>=CAMPAIGN_WAVES?'victory':'sector';if(mode==='victory')considerHighScore(score);sectorSel=0;t=0;setPaused(false);shots=[];eshots=[];resetRockets();resetSideLasers();
 }
 let travelOrigin={x:0,y:0};
 function nextSector(){

@@ -178,8 +178,11 @@ function resolvePlayerTerrain(){
       else if(edge===dt)ship.y=r.y-halfH-0.1;else ship.y=r.y+r.h+halfH+0.1;
       ship.x=Math.max(PX+halfW,Math.min(PX+PW-halfW,ship.x));ship.y=Math.max(34,Math.min(LH-34,ship.y));
     }
-  if(touching&&!routeSegment.playerContact)hitShip();
-  routeSegment.playerContact=touching;return touching;
+  // Losing a ship clears the segment synchronously in hitShip().
+  const entered=touching&&!routeSegment.playerContact;
+  routeSegment.playerContact=touching;
+  if(entered)hitShip();
+  return touching;
 }
 function placeInOpenLane(e,radius=8){
   if(!routeSegment)return false;
@@ -201,7 +204,7 @@ function updateRouteSegment(){
   if(level!==routeLevel){routeLevel=level;routeTimer=240;}
   const eligible=worldStage===3&&level===18&&!faunaSuppressed();
   if(eligible&&routeSpawnedLevel!==level&&--routeTimer<=0){spawnRouteSegment();routeSpawnedLevel=level;}
-  if(routeSegment){routeSegment.y+=1.1/K;resolvePlayerTerrain();if(routeSegment.y>LH+30)routeSegment=null;}
+  if(routeSegment){routeSegment.y+=1.1/K;resolvePlayerTerrain();if(routeSegment&&routeSegment.y>LH+30)routeSegment=null;}
 }
 
 function spawnBroodLattice(){

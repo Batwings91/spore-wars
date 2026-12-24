@@ -1,5 +1,10 @@
 # Testing
 
+## Stability regressions
+
+- In world-smoke, test wave 18 island contact on one hull point with three lives and with one. Check that the island clears, exactly one life is lost and the clock advances in play or Fleet Lost.
+- In campaign-smoke, check repeated page hides during pause, sector rewards, Fleet Lost, Continue, quit and reloading. Also try switching tabs midway through a sector. On return, the checkpoint bonus must still include all cores from that sector. Reload preserves the best score and earned currency without resuming the run.
+
 ## Run the dev build
 ```
 cd spore-wars

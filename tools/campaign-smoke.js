@@ -155,5 +155,21 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("const art=IMG.world_brood;delete IMG.world_brood;render();IMG.world_brood=art;");await shot('brood-fallback');
   await check("worldScroll=0;enemies=[{k:8,x:280,y:110,hp:8,t:60,ph:0,ct:22},{k:8,x:360,y:130,hp:8,t:80,ph:0,ct:80,flash:4}];if(!IMG.colony_body)throw Error('Colony missing');const before=JSON.stringify(enemies);render();if(JSON.stringify(enemies)!==before)throw Error('Colony render mutation');if(ctx.globalAlpha!==1||ctx.globalCompositeOperation!=='source-over')throw Error('Colony canvas leak');");await shot('colony-painted');
   await check("const art=IMG.colony_body;delete IMG.colony_body;render();IMG.colony_body=art;");await shot('colony-fallback');
+  await check(`
+    newRun();mode='play';save.cores=11;save.best=0;cores=37;score=9999;paused=true;
+    const hide=()=>window.dispatchEvent(new Event('pagehide'));
+    const stored=()=>JSON.parse(localStorage.getItem(KEY));
+    hide();hide();
+    if(stored().cores!==48||stored().best!==9999)throw Error('paused hide');
+    paused=false;cores+=5;sectorPending=true;level=5;completeSector();
+    if(save.cores!==53||sectorBanked!==42)throw Error('hide changed checkpoint reward');
+    mode='play';cores+=2;ship.inv=shield=0;ship.hull=lives=1;hitShip();hide();
+    if(mode!=='dead'||stored().cores!==55)throw Error('death after hide');
+    continueRun();cores+=3;score=10001;hide();hide();quitRun();
+    if(stored().cores!==58||stored().best!==10001)throw Error('Continue bank');
+    newRun();mode='play';cores=7;score=10003;paused=true;
+  `);
+  await go(BASE);
+  await check("if(save.cores!==65||save.best!==10003)throw Error('reload lost progress')");
   console.log('PASS 25-wave roster, five worlds/bosses, projectiles, checkpoints/shop/travel, final banking, victory wait/replay/menu, debug finale');console.log(errors);ws.close();finish(errors.length?1:0);
 })().catch(e=>{console.error(e);finish(2);});
