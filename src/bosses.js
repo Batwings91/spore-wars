@@ -16,6 +16,13 @@ function spawnBoss(){bossCount++;const kind=campaignBossKind(),mech=kind>=1&&kin
 function updateBoss(){
   if(bossWarn>0){bossWarn--;if(bossWarn===0)spawnBoss();return;}
   if(!boss)return;const b=boss;b.t++;if(b.flash>0)b.flash--;
+  // Visual springs advance only with simulation ticks, including during hit flashes.
+  if(b.kick>0)b.kick--;
+  if(b.hurt>0)b.hurt--;
+  for(const mount of b.turrets){
+    if(mount.kick>0)mount.kick--;
+    if(mount.hurt>0)mount.hurt--;
+  }
   if(bossDying>0){bossDying--;
     if(bossDying%9===0){const ox=(Math.random()-0.5)*140,oy=(Math.random()-0.5)*110;booms.push({x:b.x+ox,y:b.y+oy,f:0,life:24,bio:b.kind>=2,kind:Math.random()<0.5?'exp_big':'exp_small',sc:1});SFX.boom(true);shake=10;}
     b.y+=0.4;b.x+=Math.sin(b.t*0.3)*1.5;
@@ -32,9 +39,9 @@ function updateBoss(){
   // Give the first Battleship more dodge time between aimed shots.
   const turretSpeed=bossCount===1?2.2:2.6;
   // turrets: aimed plasma
-  for(const tu of b.turrets){if(tu.hp<=0)continue;tu.ct--;if(tu.ct<=0){tu.ct=bossCount===1?(b.phase===2?85:130):(b.phase===2?70:110);const tx=b.x+tu.dx,ty=b.y+tu.dy;const a=Math.atan2(ship.y-ty,ship.x-tx);eshots.push({x:tx,y:ty,vx:Math.cos(a)*turretSpeed,vy:Math.sin(a)*turretSpeed});SFX.plasma();}}
+  for(const tu of b.turrets){if(tu.hp<=0)continue;tu.ct--;if(tu.ct<=0){tu.kick=10;tu.ct=bossCount===1?(b.phase===2?85:130):(b.phase===2?70:110);const tx=b.x+tu.dx,ty=b.y+tu.dy;const a=Math.atan2(ship.y-ty,ship.x-tx);eshots.push({x:tx,y:ty,vx:Math.cos(a)*turretSpeed,vy:Math.sin(a)*turretSpeed});SFX.plasma();}}
   // bow volley: fan of plasma
-  b.volT--;if(b.volT<=0){b.volT=b.phase===2?150:230;const n=b.phase===2?9:5;for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*0.22;eshots.push({x:b.x,y:b.y+70,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
+  b.volT--;if(b.volT<=0){b.kick=12;b.volT=b.phase===2?150:230;const n=b.phase===2?9:5;for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*0.22;eshots.push({x:b.x,y:b.y+70,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
   // phase 2 sweep: a line of shots that walks across
   if(b.phase===2&&b.t%16===0){const sx=PX+((b.t/16)*38)%PW;eshots.push({x:sx,y:b.y+40,vx:0,vy:3.2});}
   }
@@ -43,8 +50,8 @@ function updateBoss(){
   // Carrier lower wings stay open so shots can reach the launch bays.
   // player shots vs turrets then hull
   for(const s of shots){if(s.y<-50)continue;let hit=false;
-    for(const tu of b.turrets){if(tu.hp>0&&Math.abs(s.x-(b.x+tu.dx))<14&&Math.abs(s.y-(b.y+tu.dy))<14){const damage=shotDamage(s,tu);tu.hp-=damage;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother);if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}break;}}
-    if(!hit&&(b.mother?((Math.abs(s.x-b.x)<32&&Math.abs(s.y-b.y)<142)||(Math.abs(s.x-b.x)<96&&Math.abs(s.y-b.y)<62)):(Math.abs(s.x-b.x)<(b.mech?54:80)&&Math.abs(s.y-b.y)<(b.mech?36:60)))){const damage=shotDamage(s,b);b.hp-=damage;b.flash=3;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother);SFX.hit();}
+    for(const tu of b.turrets){if(tu.hp>0&&Math.abs(s.x-(b.x+tu.dx))<14&&Math.abs(s.y-(b.y+tu.dy))<14){const damage=shotDamage(s,tu);tu.hp-=damage;tu.hurt=10;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother);if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}break;}}
+    if(!hit&&(b.mother?((Math.abs(s.x-b.x)<32&&Math.abs(s.y-b.y)<142)||(Math.abs(s.x-b.x)<96&&Math.abs(s.y-b.y)<62)):(Math.abs(s.x-b.x)<(b.mech?54:80)&&Math.abs(s.y-b.y)<(b.mech?36:60)))){const damage=shotDamage(s,b);b.hp-=damage;b.hurt=10;b.flash=3;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother);SFX.hit();}
     if(hit)s.y=-99;}
   if(b.phase===1&&b.hp<b.hpMax*0.5){b.phase=2;pickupEvent(b.kind>=2?'BROOD FRENZY':b.mech?'MECH OVERDRIVE':'HULL BREACH',C.red);shake=10;flash=6;}
   if(b.hp<=0){bossDying=110;eshots=[];SFX.bossTheme(false);}
@@ -64,19 +71,19 @@ function updateMothership(b){
   b.x+=b.dir*0.3;if(b.x<PX+140)b.dir=1;if(b.x>PX+PW-140)b.dir=-1;
   // Each surviving bay launches independently; cap escorts to bound the pressure.
   for(const bay of b.turrets){if(bay.hp<=0)continue;bay.ct--;
-    if(bay.ct<=0){bay.ct=b.phase===2?150:210;if(enemies.length<6){enemies.push({k:0,x:b.x+bay.dx,y:b.y+bay.dy+10,ph:0,hp:1,t:0});SFX.wave();}}}
+    if(bay.ct<=0){bay.ct=b.phase===2?150:210;if(enemies.length<6){bay.kick=10;enemies.push({k:0,x:b.x+bay.dx,y:b.y+bay.dy+10,ph:0,hp:1,t:0});SFX.wave();}}}
   b.volT--;
   if(b.volT===45)b.gap=1+((b.salvo||0)%3)*2;
   if(b.volT<=0){const spacing=(PW-64)/7;
     for(let i=0;i<8;i++){if(i===b.gap||i===b.gap+1)continue;eshots.push({x:PX+32+i*spacing,y:b.y+135,vx:0,vy:b.phase===2?2.4:2,blue:true});}
-    b.salvo=(b.salvo||0)+1;b.volT=b.phase===2?160:210;SFX.plasma();}
+    b.salvo=(b.salvo||0)+1;b.kick=12;b.volT=b.phase===2?160:210;SFX.plasma();}
 }
-function bombBoss(){if(!boss||bossDying)return;boss.hp-=25;boss.flash=6;for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false,boss.kind>=2);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
+function bombBoss(){if(!boss||bossDying)return;boss.hp-=25;boss.hurt=10;boss.flash=6;for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;tu.hurt=10;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false,boss.kind>=2);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
 function damageBossWithSideLaser(x,halfWidth,damage){
   if(!boss||bossDying||boss.y<boss.ty)return false;const b=boss,bio=b.kind>=2||b.mother;
-  for(const tu of b.turrets){if(tu.hp>0&&Math.abs(x-(b.x+tu.dx))<=halfWidth+14){tu.hp-=damage;if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}return true;}}
+  for(const tu of b.turrets){if(tu.hp>0&&Math.abs(x-(b.x+tu.dx))<=halfWidth+14){tu.hp-=damage;tu.hurt=10;if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}return true;}}
   const overlaps=b.mother?Math.abs(x-b.x)<=halfWidth+96:Math.abs(x-b.x)<=halfWidth+(b.mech?54:80);
-  if(!overlaps)return false;b.hp-=damage;b.flash=4;addHitImpact(x,b.y+(bio?35:20),bio);return true;
+  if(!overlaps)return false;b.hp-=damage;b.hurt=10;b.flash=4;addHitImpact(x,b.y+(bio?35:20),bio);return true;
 }
 const BATTLESHIP_MOUNT=(()=>{
   const o=document.createElement('canvas');o.width=o.height=X(28);const g=o.getContext('2d');g.scale(K,K);g.translate(14,14);
@@ -87,9 +94,27 @@ const BATTLESHIP_MOUNT=(()=>{
   for(const x of [-7,7])for(const y of [-7,7]){g.fillStyle='#17212a';g.fillRect(x-1,y-1,2,2);g.fillStyle='#acaa9b';g.fillRect(x-1,y-1,1,0.5);}
   return o;
 })();
+function bossFlinch(part){return ((part.hurt||0)/10)**2;}
 function drawBattleshipHull(b){
   ctx.save();ctx.imageSmoothingEnabled=true;
+  const hit=bossFlinch(b),kick=(b.kick||0)/12;
+  const charge=bossDying?0:Math.max(0,1-b.volT/45);
+  ctx.translate(X(hit*Math.sin(b.t*2)*2),X(-3*kick-2*hit));
   ctx.drawImage(IMG.battleship_hull,X(b.x-80),X(b.y-60),X(160),X(120));
+  // Paired banks of armoured shutters expose the capacitors from stern to bow.
+  for(const side of [-1,1]){
+    ctx.save();ctx.translate(X(b.x+side*32),X(b.y-41));ctx.scale(side,1);
+    for(let i=0;i<4;i++){
+      const power=Math.min(1,Math.max(0,charge*5-i));
+      const y=i*9,slide=power*5+kick*2+Math.sin(b.t*.09+i)*.6;
+      ctx.fillStyle='#17242e';ctx.fillRect(X(-6),X(y),X(13),X(8));
+      ctx.fillStyle=hit>.2?'#ff985b':power?'#85ecff':'#436777';
+      ctx.fillRect(X(-5),X(y+2),X(10),X(3));
+      ctx.fillStyle='#69747a';ctx.fillRect(X(-5+slide),X(y),X(11),X(6));
+      ctx.fillStyle='#bdc4b7';ctx.fillRect(X(-5+slide),X(y),X(11),X(1));
+    }
+    ctx.restore();
+  }
   // Heat in the recessed reactor replaces the flat phase-two rectangle.
   ctx.globalAlpha*=b.phase===2?0.65+Math.sin(b.t*0.12)*0.2:0.35;
   ctx.fillStyle=b.phase===2?'#ed8059':'#89553e';
@@ -98,17 +123,21 @@ function drawBattleshipHull(b){
 }
 function drawBattleshipTurret(b,tu){
   const x=b.x+tu.dx,y=b.y+tu.dy;ctx.save();ctx.translate(X(x),X(y));
+  ctx.rotate(.28*bossFlinch(tu));
   ctx.drawImage(BATTLESHIP_MOUNT,X(-14),X(-14));
   if(tu.hp<=0){
     ctx.fillStyle='#080d12';ctx.beginPath();ctx.ellipse(0,0,X(8),X(7),0,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle='#73503b';ctx.lineWidth=X(1.5);ctx.beginPath();ctx.moveTo(X(-8),X(-6));ctx.lineTo(X(-3),X(-3));ctx.lineTo(X(-5),X(4));ctx.moveTo(X(8),X(6));ctx.lineTo(X(4),X(2));ctx.stroke();
   }else{
     ctx.rotate(Math.atan2(ship.y-y,ship.x-x)-Math.PI/2);
+    const slide=(tu.kick||0)*.45+bossFlinch(tu)*3;
+    ctx.translate(0,-X(slide));
     ctx.fillStyle='#414e57';ctx.fillRect(X(-7),X(-9),X(14),X(12));
     ctx.fillStyle='#929a98';ctx.fillRect(X(-7),X(-9),X(14),X(0.7));
     ctx.fillStyle='#25313a';ctx.fillRect(X(5),X(-8),X(2),X(10));
     ctx.fillStyle='#202a32';ctx.fillRect(X(-4),X(-11),X(8),X(12));
     ctx.fillStyle='#849098';ctx.fillRect(X(-4),X(-11),X(1),X(10));ctx.fillRect(X(3),X(-11),X(1),X(10));
+    ctx.translate(0,X(slide));
     // The emitter is centred on the existing projectile origin, not the barrel tip.
     const charge=!bossDying&&b.y>=b.ty&&tu.ct<25?1-tu.ct/25:0;
     ctx.fillStyle=charge>0?'#ef8ca7':'#793e50';ctx.fillRect(X(-3),X(-1),X(6),X(2));
@@ -123,12 +152,14 @@ function drawMechArt(b){
   // Four cosmetic legs brace while the existing aim lock stops movement.
   for(const side of [-1,1])for(const row of [-1,1]){
     const gait=Math.sin(b.t*0.16+(side===row?0:Math.PI))*stride;
-    const kneeY=row*22+gait*2,footY=row*31-gait*2;
-    ctx.beginPath();ctx.moveTo(X(side*20),X(row*8));ctx.lineTo(X(side*44),X(kneeY));ctx.lineTo(X(side*50),X(footY));
+    const fold=bossFlinch(b),brace=1-stride;
+    const kneeY=row*(22-7*fold)+gait*5,footY=row*(31+4*brace-6*fold)-gait*4;
+    const knee=44+brace*4-6*fold,foot=51+brace*8-9*fold+gait*b.dir*5;
+    ctx.beginPath();ctx.moveTo(X(side*20),X(row*8));ctx.lineTo(X(side*knee),X(kneeY));ctx.lineTo(X(side*foot),X(footY));
     for(const [w,col] of [[9,'#141b22'],[6,'#667073'],[2,'#bab5a5']]){ctx.strokeStyle=col;ctx.lineWidth=X(w);ctx.stroke();}
-    ctx.fillStyle='#252e35';ctx.beginPath();ctx.arc(X(side*44),X(kneeY),X(4),0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#a79a87';ctx.fillRect(X(side*44-1),X(kneeY-2),X(2),X(1));
-    for(const toe of [-2,2]){ctx.beginPath();ctx.moveTo(X(side*50),X(footY));ctx.lineTo(X(side*(52+toe)),X(footY+row*3));ctx.lineWidth=X(2);ctx.strokeStyle='#8c8580';ctx.stroke();}
+    ctx.fillStyle='#252e35';ctx.beginPath();ctx.arc(X(side*knee),X(kneeY),X(4),0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#a79a87';ctx.fillRect(X(side*knee-1),X(kneeY-2),X(2),X(1));
+    for(const toe of [-2,2]){ctx.beginPath();ctx.moveTo(X(side*foot),X(footY));ctx.lineTo(X(side*(foot+2+toe)),X(footY+row*3));ctx.lineWidth=X(2);ctx.strokeStyle='#8c8580';ctx.stroke();}
   }
   ctx.imageSmoothingEnabled=true;
   // The painted shoulder sockets align with the unchanged +/-40, +18 emitters.
@@ -138,7 +169,14 @@ function drawMechArt(b){
   for(const dx of [-40,40]){
     ctx.save();ctx.translate(X(dx),X(18));
     if(b.aimX!==undefined)ctx.rotate(Math.atan2(b.aimY-(b.y+18),b.aimX-(b.x+dx))-Math.PI/2);
-    const recoil=fire*2;
+    const recoil=fire*6+bossFlinch(b)*4;
+    if(charge>0){
+      ctx.strokeStyle='#ffc57e';ctx.lineWidth=X(1);
+      for(const a of [0,Math.PI]){
+        const start=a+charge*3;
+        ctx.beginPath();ctx.arc(0,0,X(13-8*charge),start,start+2.2);ctx.stroke();
+      }
+    }
     ctx.fillStyle='#19242c';ctx.fillRect(X(-4),X(-11-recoil),X(8),X(12));
     ctx.fillStyle='#bbb7a8';ctx.fillRect(X(-4),X(-11-recoil),X(1.5),X(10));
     ctx.fillStyle='#63696a';ctx.fillRect(X(2.5),X(-11-recoil),X(1.5),X(10));
@@ -155,12 +193,21 @@ function drawMothershipArt(b){
   const art=IMG.mothership_body,a=MOTHER_ART,sx=200/art.width,sy=284/art.height;
   ctx.save();ctx.translate(X(b.x),X(b.y));ctx.imageSmoothingEnabled=true;ctx.lineCap='round';
   for(const bay of b.turrets){
-    const side=bay.dx<0?-1:1;ctx.beginPath();ctx.moveTo(X(side*56),X(36));ctx.bezierCurveTo(X(side*62),X(50),X(bay.dx),X(52),X(bay.dx),X(bay.dy-13));
+    const side=bay.dx<0?-1:1;
+    const pulse=Math.sin(b.t*.085+side)*.42+bossFlinch(b)*1.3;
+    feeler(side*52,31,-side*(.45+pulse),53,side*(.7+pulse),bay.hp>0?Math.max(0,1-bay.ct/30):0);
+    ctx.beginPath();ctx.moveTo(X(side*56),X(36));ctx.bezierCurveTo(X(side*(62+12*pulse)),X(50),X(bay.dx),X(52),X(bay.dx),X(bay.dy-13));
     for(const [w,col] of [[5,'#251523'],[3,'#714555'],[0.8,'#ad8580']]){ctx.lineWidth=X(w);ctx.strokeStyle=col;ctx.stroke();}
   }
   ctx.drawImage(art,0,0,art.width,a.cut,X(-100),X(-142),X(200),X(a.cut*sy));
   ctx.drawImage(art,a.spineX,a.cut,a.spineW,art.height-a.cut,X(-100+a.spineX*sx),X(-142+a.cut*sy),X(a.spineW*sx),X((art.height-a.cut)*sy));
   const charge=!bossDying&&b.y>=b.ty&&b.volT<=45?1-b.volT/45:0;
+  // Light travels down the spine to the curtain release point.
+  for(let j=0;j<10;j++){
+    const y=-45+j*20,power=Math.max(0,1-Math.abs(j-charge*10)*.5);
+    const spread=5+2*Math.sin(b.t*.09-j*.8)+bossFlinch(b)*7-(b.kick||0)*.3;
+    for(const side of [-1,1])organLight(side*spread,y,charge>0?power:.24+bossFlinch(b)*.7);
+  }
   if(charge>0||b.phase===2){
     ctx.globalAlpha*=charge>0?charge*0.55:0.16+Math.sin(b.t*0.1)*0.06;ctx.fillStyle=charge>0?'#ffc58a':'#e99a72';
     for(const y of [-45,10,65]){ctx.beginPath();ctx.ellipse(0,X(y),X(4),X(10),0,0,Math.PI*2);ctx.fill();}
@@ -177,8 +224,14 @@ function drawMothershipBay(b,bay){
     ctx.beginPath();for(const [i,p] of [[-6,-9],[-1,-4],[4,-10],[7,-2],[3,4],[6,10],[-3,7],[-7,2]].entries()){if(i===0)ctx.moveTo(X(p[0]),X(p[1]));else ctx.lineTo(X(p[0]),X(p[1]));}
     ctx.closePath();ctx.fillStyle='#160f1b';ctx.fill();ctx.strokeStyle='#8a5368';ctx.lineWidth=X(1);ctx.stroke();
   }else{
-    ctx.drawImage(art,a.bayX,a.bayY,a.bayW,a.bayH,X(-14),X(-15),X(28),X(30));
     const opening=!bossDying&&b.y>=b.ty&&bay.ct<=30?1-bay.ct/30:0;
+    const gape=opening*4+Math.sin(b.t*.1+bay.dx)*.6+(bay.kick||0)*.28;
+    ctx.rotate(.32*bossFlinch(bay));
+    for(const side of [-1,1]){
+      ctx.save();ctx.translate(0,X(-12));ctx.rotate(-side*gape*.048);
+      ctx.drawImage(art,a.bayX+(side>0?117:0),a.bayY,side>0?118:117,a.bayH,X(side>0?0:-14),X(-3),X(14),X(30));
+      ctx.restore();
+    }
     ctx.beginPath();ctx.ellipse(0,0,X(6+opening*3),X(7+opening*3),0,0,Math.PI*2);ctx.fillStyle='#211423';ctx.fill();ctx.strokeStyle='#a67778';ctx.lineWidth=X(1);ctx.stroke();
     if(opening>0){ctx.globalAlpha*=opening*0.8;ctx.fillStyle='#efa871';ctx.beginPath();ctx.ellipse(0,X(3),X(3+opening*2),X(4),0,0,Math.PI*2);ctx.fill();}
   }
@@ -227,6 +280,7 @@ function drawMothershipFallback(b){
   ctx.fillStyle=C.orange;ctx.fillRect(X(b.x-8),X(b.y-100),X(16),X(180));
 }
 
+const wardenShotX=(lane,j)=>PX+PW*(lane+.35+j*.3)/3;
 function updateCampaignBoss(b){
   if(b.recoil>0)b.recoil--;
   b.x=LW/2+Math.sin(b.t*0.012)*(b.kind===2?65:110);b.fireT--;
@@ -234,12 +288,50 @@ function updateCampaignBoss(b){
   if(b.fireT<=0){
     if(b.kind===2){const a=Math.atan2(b.aimY-b.y,b.aimX-b.x);for(let j=-2;j<=2;j++)eshots.push({x:b.x,y:b.y+26,vx:Math.cos(a+j*0.25)*1.7,vy:Math.sin(a+j*0.25)*1.7,ground:true,bio:true});
       if(enemies.length<4)enemies.push({k:5,x:b.x,y:b.y+38,hp:Math.ceil(4*(1+campaignLoop*0.25)),t:0,ph:0});
-    }else{const gap=(b.salvo||0)%3;for(let lane=0;lane<3;lane++){if(lane===gap)continue;for(let j=0;j<2;j++)eshots.push({x:PX+PW*(lane+0.35+j*0.3)/3,y:b.y+30,vx:0,vy:2,ground:true,bio:true});}b.salvo=(b.salvo||0)+1;}
+    }else{const gap=(b.salvo||0)%3;for(let lane=0;lane<3;lane++){if(lane===gap)continue;for(let j=0;j<2;j++)eshots.push({x:wardenShotX(lane,j),y:b.y+30,vx:0,vy:2,ground:true,bio:true});}b.salvo=(b.salvo||0)+1;}
     b.recoil=12;b.fireT=b.phase===2?130:180;SFX.plasma();
   }
 }
+// A hinged pair of ivory hooks on the Warden, two pairs of sepals on the flower.
+function drawBossJaws(b,charge,hit,kick){
+  const hook=b.kind===3;
+  for(const side of [-1,1])for(let j=0;j<(hook?1:2);j++){
+    const sway=Math.sin(b.t*.075+side*.55+j)*.18;
+    ctx.save();ctx.translate(X(side*(hook?24:9+j*9)),X(hook?3:13-j*4));ctx.scale(side,1);
+    ctx.rotate(sway+hit*.85+kick*.55+(hook ? .28:-j*.46)-charge*(hook?1:.8));
+    ctx.beginPath();ctx.moveTo(X(-3),0);
+    ctx.bezierCurveTo(X(8),X(-5),X(14),X(17),X(hook?-5:3),X(hook?30:23));
+    ctx.quadraticCurveTo(X(hook?4:-5),X(11),X(-3),0);
+    ctx.fillStyle=hook?'#b99a81':'#883764';ctx.fill();ctx.strokeStyle='#301525';ctx.lineWidth=X(1.3);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(X(1),X(1));ctx.quadraticCurveTo(X(10),X(7),X(3),X(18));
+    ctx.strokeStyle=hook?'#fff1ce':'#ef9971';ctx.lineWidth=X(1);ctx.stroke();
+    organLight(3,7,charge);
+    ctx.restore();
+  }
+}
+function drawBossWarning(b,charge){
+  ctx.save();ctx.translate(X(b.x),X(b.y));ctx.strokeStyle='#ffb16c';ctx.lineWidth=X(1.5);
+  if(b.kind===2){
+    ctx.translate(0,X(26));
+    if(b.aimX!==undefined)ctx.rotate(Math.atan2(b.aimY-b.y,b.aimX-b.x)-Math.PI/2);
+    for(let j=-2;j<=2;j++){
+      const r=8+charge*15;
+      organLight(-Math.sin(j*.25)*r,Math.cos(j*.25)*r,charge);
+    }
+  }else{
+    for(let lane=0;lane<3;lane++){
+      if(lane===(b.salvo||0)%3)continue;
+      for(let j=0;j<2;j++){
+        const x=wardenShotX(lane,j)-b.x,y=30;
+        organLight(x,y,charge);
+        ctx.beginPath();ctx.moveTo(X(x-4),X(y-10+charge*6));ctx.lineTo(X(x),X(y-6+charge*6));ctx.lineTo(X(x+4),X(y-10+charge*6));ctx.stroke();
+      }
+    }
+  }
+  ctx.restore();
+}
 function drawCampaignBoss(b,notice=true){ctx.save();ctx.translate(X(b.x),X(b.y));
-  const charge=bossDying?0:Math.max(0,1-b.fireT/45),hit=creatureFlinch(b);
+  const charge=bossDying?0:Math.max(0,1-b.fireT/45),hit=Math.max(bossFlinch(b),creatureFlinch(b)*.5);
   const kick=(b.recoil||0)/12;
   for(const side of [-1,1]){
     const wave=Math.sin(b.t*0.064+side*0.45);
@@ -257,6 +349,7 @@ function drawCampaignBoss(b,notice=true){ctx.save();ctx.translate(X(b.x),X(b.y))
     }
   }
   ctx.translate(0,-K*(hit*2.5+kick*3));
+  ctx.save();
   if(b.kind===3&&!IMG.warden_body){for(const side of [-1,1])for(let j=0;j<3;j++){ctx.strokeStyle='#70556d';ctx.lineWidth=X(5-j);ctx.beginPath();ctx.moveTo(X(side*25),X(j*8-12));ctx.quadraticCurveTo(X(side*(40+j*6)),X(5+Math.sin(b.t*0.06+j)*8),X(side*48),X(26-j*8));ctx.stroke();}}
   if(b.kind===3&&IMG.warden_body){const breath=1+Math.sin(b.t*0.045)*0.012;ctx.scale(breath,breath);ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG.warden_body,X(-54),X(-35),X(108),X(70));
     if(!bossDying&&(b.fireT<=45||b.phase===2)){ctx.globalAlpha*=b.fireT<=45?0.25*(1-b.fireT/45):0.12;ctx.fillStyle='#ffd99a';ctx.beginPath();ctx.ellipse(0,X(-3),X(3),X(7),0,0,Math.PI*2);ctx.fill();}}
@@ -264,5 +357,7 @@ function drawCampaignBoss(b,notice=true){ctx.save();ctx.translate(X(b.x),X(b.y))
   else if(IMG.matriarch_body){const breath=1+Math.sin(b.t*0.045)*0.012;ctx.scale(breath,breath);ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG.matriarch_body,X(-54),X(-34),X(108),X(68));
     if(!bossDying&&(b.fireT<=45||b.phase===2)){ctx.globalAlpha*=b.fireT<=45?0.25*(1-b.fireT/45):0.12;ctx.fillStyle='#ffd99a';ctx.beginPath();ctx.ellipse(0,X(23),X(5),X(8),0,0,Math.PI*2);ctx.fill();}}
   else for(let j=-1;j<=1;j++){ctx.fillStyle='#706247';ctx.beginPath();ctx.ellipse(X(j*25),0,X(22),X(28),j*0.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#201724';ctx.lineWidth=X(2);ctx.stroke();ctx.fillStyle=b.fireT<=45?'#ffcd86':'#af7650';ctx.beginPath();ctx.ellipse(X(j*25),X(9),X(7),X(10),0,0,Math.PI*2);ctx.fill();}
-  ctx.restore();if(notice&&b.fireT<=45&&!bossDying){const msg=b.kind===2?'SEED VOLLEY / KEEP MOVING':['LEFT LANE SAFE','CENTRE LANE SAFE','RIGHT LANE SAFE'][(b.salvo||0)%3];txt(msg,LW/2,36,'#edb985',10,'center');}
+  ctx.restore();
+  drawBossJaws(b,charge,hit,kick);
+  ctx.restore();if(notice&&b.fireT<=45&&!bossDying){drawBossWarning(b,charge);const msg=b.kind===2?'SEED VOLLEY / KEEP MOVING':['LEFT LANE SAFE','CENTRE LANE SAFE','RIGHT LANE SAFE'][(b.salvo||0)%3];txt(msg,LW/2,36,'#edb985',10,'center');}
 }

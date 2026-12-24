@@ -54,6 +54,19 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await go(BASE);await evalJs('requestAnimationFrame=()=>0');await sleep(100);
   const check=async code=>{const r=await evalJs('(()=>{'+code+';return true})()');if(r!==true)throw Error('Check failed '+code+' '+errors.join(' | '));};
   await check("newRun();mode='play';if(WORLDS.length!==5||AUTHORED_WAVES.length!==25)throw Error('campaign length');for(let w=1;w<=25;w++){if(worldForWave(w)!==Math.floor((w-1)/5))throw Error('world mapping');if(w%5===0){if(AUTHORED_WAVES[w-1]!==null)throw Error('boss slot');continue;}level=w;formationGroup=0;enemies=[];while(formationGroup<AUTHORED_WAVES[w-1].length){enemies=[];spawnFormationGroup();for(const e of enemies)if(!R[e.k]||!Number.isFinite(e.hp))throw Error('enemy definition');}worldStage=worldForWave(w);render();}");
+  await check(`for(let k=0;k<5;k++){
+    newRun();mode='play';level=5*(k+1);spawnBoss();const b=boss;b.y=b.ty;
+    b.fireT=b.volT=46;for(const part of b.turrets)part.ct=80;
+    shots=[{x:b.x,y:b.y,dmg:1}];updateBoss();shots=[];
+    if(!b.hurt||b.hp!==b.hpMax-1)throw Error('boss hit '+k);
+    const pose=JSON.stringify(b);render();render();
+    if(JSON.stringify(b)!==pose)throw Error('render advanced pose '+k);
+    for(let i=0;i<44;i++)updateBoss();
+    if(b.hurt||eshots.length)throw Error('early release '+k);
+    render();updateBoss();render();
+    if(eshots.length!==[5,6,5,4,6][k]||!(b.kick||b.fireFlash||b.recoil))throw Error('release '+k);
+    if(k===3&&eshots.some(s=>s.x<PX+PW/3))throw Error('unsafe gap');
+  }newRun();mode='play';`);
   for(let stage=0;stage<5;stage++){
     await check("newRun();mode='play';level="+(stage*5+1)+";worldStage=worldFrom="+stage+";worldFade=0;worldNotice=0;formationGroup=0;spawnFormationGroup();groundTimer=0;updateGround();render()");await shot('campaign-world-'+(stage+1));
     await check("level="+((stage+1)*5)+";bossWarn=0;spawnBoss();boss.y=boss.ty;if(boss.kind!=="+stage+")throw Error('boss order');const b=boss;for(let i=0;i<240;i++){if(b.kind===2||b.kind===3)updateCampaignBoss(b);else if(b.mother)updateMothership(b);else if(b.mech)updateMech(b);}if(eshots.some(s=>!Number.isFinite(s.x+s.y+s.vx+s.vy)))throw Error('bad projectile');render()");await shot('campaign-boss-'+(stage+1));

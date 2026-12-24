@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Boss animation pass
+
+- Animated Battleship shutters, Mech bracing, Matriarch petals, Warden hooks and Brood Mother chambers. Added hit reactions and release cues tied to the existing attack clocks.
+- Added campaign checks for damage recovery, repeated draws and volley timing. The five staged comparisons in tools/smoke-out/boss-1.gif through boss-5.gif matched on position, health, attack timers and projectile counts across 210 sampled pairs.
+
 ## 2026-12-24 — Creature animation pass
 
 - Added linked limbs, flexing Ray membranes, firing-organ lights, recoil and hit reactions across six flying creature types, the Matriarch and the Warden. Kept attack timers, damaging tips, projectile origins and hitboxes unchanged.
