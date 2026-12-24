@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Painted artwork cleanup
+
+- Removed extra facial overlays from the painted Matriarch and Warden and simplified Foundry wreckage and sentries. Kept procedural fallbacks and charge warnings. Shortened the streak hint to fit its panel.
+- Recessed the guns, reduced pod sizes and added a small bank to equipment without moving shot origins. Matched staged frames are in tools/smoke-out/art-cleanup.png.
+
 ## 2026-12-24 — Touch controls
 
 - Added a touch pause button during combat and travel. Track steering by finger identifier so bomb taps and cancelled secondary touches leave the drag intact. Steering sensitivity is unchanged.

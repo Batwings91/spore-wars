@@ -81,6 +81,9 @@ function drawGunMounts(gun=wpn,sx=ship.x,sy=ship.y,flash=muzz){
   ctx.save();
   for(const [ox,oy] of GUN_PORTS[gun]){
     const w=[6,6,7,8,9,10][gun],length=[25,27,32,31,37,42][gun];ctx.save();ctx.translate(X(sx+ox),X(sy+oy));
+    // Recess barrels into the airframe without changing GUN_PORTS or bullet spawns.
+    const inset=Math.abs(ox)<10?9:Math.abs(ox)<24?6:3;
+    ctx.save();ctx.translate(0,X(inset));ctx.scale(.8,1);
     // Rounded root collars overlap the hull nose so every barrel reads as installed hardware rather than a loose block.
     ctx.fillStyle='#101820';ctx.beginPath();ctx.ellipse(0,length-4,w+4,7,0,0,Math.PI*2);ctx.fill();
     const metal=ctx.createLinearGradient(-w,0,w,0);metal.addColorStop(0,'#aeb9bd');metal.addColorStop(0.22,'#65747c');metal.addColorStop(0.64,'#34434b');metal.addColorStop(1,'#17232b');
@@ -92,6 +95,7 @@ function drawGunMounts(gun=wpn,sx=ship.x,sy=ship.y,flash=muzz){
     const barrel=ctx.createLinearGradient(-3,0,3,0);barrel.addColorStop(0,'#aebdc1');barrel.addColorStop(0.35,'#687a83');barrel.addColorStop(1,'#263841');ctx.fillStyle=barrel;ctx.beginPath();ctx.moveTo(-2,-1);ctx.lineTo(2,-1);ctx.lineTo(2,15);ctx.quadraticCurveTo(0,17,-2,15);ctx.closePath();ctx.fill();
     ctx.fillStyle='#071018';ctx.beginPath();ctx.ellipse(0,-1,2.2,1.6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d8ffff';ctx.fillRect(-1,1,1,9);
     if(gun>=2)for(let i=0;i<(gun===4?4:3);i++){const yy=15+i*4;ctx.strokeStyle='#17242c';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-w,yy);ctx.lineTo(w,yy);ctx.stroke();ctx.strokeStyle='#829198';ctx.lineWidth=0.7;ctx.beginPath();ctx.moveTo(-w+1,yy-1);ctx.lineTo(-w+4,yy-1);ctx.stroke();}
+    ctx.restore();
     if(flash>0){ctx.globalAlpha=flash/6;ctx.fillStyle='#36bada';ctx.beginPath();ctx.moveTo(0,-16);ctx.quadraticCurveTo(w,-6,w+1,-2);ctx.lineTo(0,3);ctx.lineTo(-w-1,-2);ctx.quadraticCurveTo(-w,-6,0,-16);ctx.fill();ctx.fillStyle='#efffff';ctx.fillRect(-1,-11,2,12);ctx.globalAlpha=1;}
     ctx.restore();
   }
@@ -139,7 +143,7 @@ function drawRocketPods(sx=ship.x,sy=ship.y,openTicks=podOpen,flash=rocketFlash,
   for(const [i,side] of [-1,1].entries()){const open=openTicks/24,ease=open*open*(3-2*open),firing=flash>0&&side===-nextSide,mount=SHIP_MOUNTS.ordnance[i];
     const x=sx+side*(25+(Math.abs(mount[0])-25)*ease),y=sy+mount[1]+(firing?flash*0.3:0);
     ctx.strokeStyle='#17242c';ctx.lineWidth=X(5);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X(sx+side*21),X(y+6));ctx.lineTo(X(x-side*4),X(y+4));ctx.stroke();ctx.strokeStyle='#71858d';ctx.lineWidth=X(1);ctx.stroke();
-    ctx.save();ctx.translate(X(x),X(y));const podMetal=ctx.createLinearGradient(X(-7),0,X(7),0);podMetal.addColorStop(0,'#9eabad');podMetal.addColorStop(0.28,'#536872');podMetal.addColorStop(0.72,'#263843');podMetal.addColorStop(1,'#101a22');
+    ctx.save();ctx.translate(X(x),X(y));ctx.scale(.86,.86);const podMetal=ctx.createLinearGradient(X(-7),0,X(7),0);podMetal.addColorStop(0,'#9eabad');podMetal.addColorStop(0.28,'#536872');podMetal.addColorStop(0.72,'#263843');podMetal.addColorStop(1,'#101a22');
     ctx.fillStyle=podMetal;ctx.strokeStyle='#091117';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(-5),X(-9));ctx.quadraticCurveTo(X(-8),X(-5),X(-7),X(4));ctx.lineTo(X(-6),X(11));ctx.quadraticCurveTo(0,X(16),X(6),X(11));ctx.lineTo(X(7),X(-3));ctx.quadraticCurveTo(X(6),X(-8),X(2),X(-10));ctx.closePath();ctx.fill();ctx.stroke();
     ctx.strokeStyle='#bec8c8';ctx.globalAlpha=0.55;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(-4),X(-6));ctx.quadraticCurveTo(X(-5),X(1),X(-4),X(10));ctx.stroke();ctx.globalAlpha=1;
     ctx.fillStyle='#9a885f';ctx.beginPath();ctx.roundRect(X(-5),X(10),X(10),X(2),X(1));ctx.fill();ctx.fillStyle='#09131c';ctx.beginPath();ctx.roundRect(X(-4),X(-8),X(8),X(7),X(2));ctx.fill();
@@ -186,7 +190,7 @@ function drawSideLaserMounts(sx,sy,frame=t,phase=sideLaserPhase,phaseT=sideLaser
   ctx.save();
   for(const [i,side] of [-1,1].entries()){const [ox,oy]=SHIP_MOUNTS.sideWeapon[i],x=sx+ox,y=sy+oy;
     ctx.strokeStyle='#15242d';ctx.lineWidth=X(7);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(X(sx+side*21),X(y+10));ctx.lineTo(X(x-side*6),X(y+8));ctx.stroke();ctx.strokeStyle='#778890';ctx.lineWidth=X(1);ctx.stroke();
-    ctx.save();ctx.translate(X(x),X(y));const lanceMetal=ctx.createLinearGradient(X(-10),0,X(10),0);lanceMetal.addColorStop(0,'#aeb9ba');lanceMetal.addColorStop(0.25,'#64737a');lanceMetal.addColorStop(0.72,'#293a43');lanceMetal.addColorStop(1,'#101921');ctx.fillStyle=lanceMetal;ctx.strokeStyle='#081118';ctx.lineWidth=1.5;
+    ctx.save();ctx.translate(X(x),X(y));ctx.scale(.76,.76);const lanceMetal=ctx.createLinearGradient(X(-10),0,X(10),0);lanceMetal.addColorStop(0,'#aeb9ba');lanceMetal.addColorStop(0.25,'#64737a');lanceMetal.addColorStop(0.72,'#293a43');lanceMetal.addColorStop(1,'#101921');ctx.fillStyle=lanceMetal;ctx.strokeStyle='#081118';ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(X(-6),X(-7));ctx.quadraticCurveTo(X(-10),X(-2),X(-9),X(10));ctx.quadraticCurveTo(X(-8),X(19),X(-4),X(22));ctx.lineTo(X(4),X(22));ctx.quadraticCurveTo(X(8),X(18),X(9),X(10));ctx.lineTo(X(8),X(-1));ctx.quadraticCurveTo(X(7),X(-6),X(3),X(-8));ctx.closePath();ctx.fill();ctx.stroke();
     ctx.strokeStyle='#c1cbca';ctx.globalAlpha=0.5;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X(-5),X(-3));ctx.quadraticCurveTo(X(-6),X(7),X(-4),X(16));ctx.stroke();ctx.globalAlpha=1;
     ctx.fillStyle='#b49b64';ctx.beginPath();ctx.roundRect(X(-7),X(13),X(14),X(4),X(1.5));ctx.fill();ctx.fillStyle='#07121b';ctx.beginPath();ctx.roundRect(X(-5),X(-8),X(10),X(9),X(3));ctx.fill();

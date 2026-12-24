@@ -167,14 +167,14 @@ function drawGround(){
     }
     const world=w.world===undefined?(w.stage||0):w.world,bio=world>0,fluids=[null,['#597f38','#9dbb54','#6d4056'],['#6e913f','#c09e49','#593548'],['#75528c','#9db950','#643a61'],['#873e4c','#bd8045','#577e39']],fluid=fluids[Math.min(4,world)],r=w.variant===2?32:27;ctx.fillStyle='rgba(5,8,12,0.4)';ctx.beginPath();ctx.ellipse(0,X(3),X(r),X(r*0.7),0,0,Math.PI*2);ctx.fill();
     if(bio){ctx.fillStyle=fluid[0];ctx.globalAlpha=0.72;ctx.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2,rr=X((i%2?18:25)+(w.seed+i*7)%8);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr*0.62);}ctx.closePath();ctx.fill();ctx.globalAlpha=1;for(let i=0;i<6;i++){const a=w.seed+i*1.4,rr=12+(i*7%24);ctx.fillStyle=fluid[i%fluid.length];ctx.beginPath();ctx.arc(X(Math.cos(a)*rr),X(Math.sin(a)*rr*0.6),X(2+(i%3)),0,Math.PI*2);ctx.fill();}}
-    // Torn plates/chitin, a charred crater and a collapsed weapon.
-    for(let i=0;i<14;i++){const a=i*2.4+w.variant*0.7,dx=Math.cos(a)*(8+(i*7%23)),dy=Math.sin(a)*(5+(i*11%18));
-      ctx.save();ctx.translate(X(dx),X(dy));ctx.rotate(a);const scale=0.7+(i%3)*0.25;ctx.scale(scale,scale);ctx.fillStyle=w.stage?(i%2?'#654651':'#493039'):(i%2?'#62625a':'#444b4c');ctx.strokeStyle='#1c2023';ctx.lineWidth=1;
+    // Four dark fragments on the Foundry floor. Keep the full organic fallback.
+    for(let i=0;i<(bio?14:4);i++){const a=i*2.4+w.variant*0.7,dx=Math.cos(a)*(8+(i*7%23)),dy=Math.sin(a)*(5+(i*11%18));
+      ctx.save();ctx.translate(X(dx),X(dy));ctx.rotate(a);const scale=0.7+(i%3)*0.25;ctx.scale(scale,scale);ctx.fillStyle=w.stage?(i%2?'#654651':'#493039'):(i%2?'#34383b':'#282d31');ctx.strokeStyle='#1c2023';ctx.lineWidth=1;
       ctx.beginPath();ctx.moveTo(X(-7),X(-4));ctx.lineTo(X(5),X(-3));ctx.lineTo(X(2),0);ctx.lineTo(X(7),X(3));ctx.lineTo(X(-4),X(2));ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
     ctx.fillStyle='#0c0d10';ctx.beginPath();ctx.ellipse(0,0,X(w.variant===2?15:10),X(8),-0.2,0,Math.PI*2);ctx.fill();
-    ctx.save();ctx.rotate(0.8+w.variant*0.4);ctx.fillStyle=bio?'#49323e':'#59605e';ctx.beginPath();ctx.roundRect(X(5),X(-3),X(15),X(5),X(2));ctx.fill();ctx.fillStyle='#111216';ctx.beginPath();ctx.arc(X(18),X(-0.5),X(2.5),0,Math.PI*2);ctx.fill();ctx.restore();
-    if(!bio){ctx.strokeStyle='#a18b61';ctx.lineWidth=X(1.4);ctx.beginPath();ctx.moveTo(X(-11),X(2));ctx.bezierCurveTo(X(-4),X(16),X(8),X(-15),X(17),X(5));ctx.stroke();for(const p of [[-16,-7],[12,8],[5,-12]]){ctx.fillStyle='#b8c0bc';ctx.beginPath();ctx.arc(X(p[0]),X(p[1]),X(1.4),0,Math.PI*2);ctx.fill();}}
-    else{ctx.strokeStyle=fluid[1];ctx.lineCap='round';for(let i=0;i<3;i++){ctx.lineWidth=X(2-i*0.4);ctx.beginPath();ctx.moveTo(X(-8+i*8),X(2));ctx.quadraticCurveTo(X(-14+i*11),X(13),X(-18+i*18),X(20));ctx.stroke();}for(let i=0;i<4;i++){const rise=(w.age+i*31)%120,f=rise/120;ctx.globalAlpha=0.5*(1-f);ctx.fillStyle=fluid[1];ctx.beginPath();ctx.arc(X(-12+i*8+Math.sin(i+w.age*0.03)*2),X(10-f*28),X(1.5+f*1.5),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+    if(bio){
+      ctx.save();ctx.rotate(0.8+w.variant*0.4);ctx.fillStyle='#49323e';ctx.beginPath();ctx.roundRect(X(5),X(-3),X(15),X(5),X(2));ctx.fill();ctx.fillStyle='#111216';ctx.beginPath();ctx.arc(X(18),X(-0.5),X(2.5),0,Math.PI*2);ctx.fill();ctx.restore();
+      ctx.strokeStyle=fluid[1];ctx.lineCap='round';for(let i=0;i<3;i++){ctx.lineWidth=X(2-i*0.4);ctx.beginPath();ctx.moveTo(X(-8+i*8),X(2));ctx.quadraticCurveTo(X(-14+i*11),X(13),X(-18+i*18),X(20));ctx.stroke();}for(let i=0;i<4;i++){const rise=(w.age+i*31)%120,f=rise/120;ctx.globalAlpha=0.5*(1-f);ctx.fillStyle=fluid[1];ctx.beginPath();ctx.arc(X(-12+i*8+Math.sin(i+w.age*0.03)*2),X(10-f*28),X(1.5+f*1.5),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
     if(w.heat>0){ctx.globalAlpha=w.heat/90;ctx.fillStyle=w.stage?'#c86786':'#d98b46';for(let i=0;i<3;i++)ctx.fillRect(X(i*5-6),X(i%2?3:-2),X(2),X(2));}
     // Cached soft puffs: visible smoke without hiding incoming fire; logic age freezes on pause.
     if(world<=1)for(let i=0;i<8;i++){const age=w.age-i*18;if(age<0||age>=300)continue;const f=age/300,size=X(16+f*24);
@@ -201,6 +201,10 @@ function drawGroundEnemy(e){ctx.save();ctx.translate(X(e.x),groundRenderY(e.anch
     const charging=e.ct<=45&&e.y>=24&&e.y<=LH-90;
     ctx.rotate(e.aim-Math.PI/2);
     for(const offset of (e.variant?[-7,7]:[0])){ctx.fillStyle=e.stage?'#382433':'#1a252e';
+      if(IMG.ground_sentries&&!e.stage){
+        if(charging)organLight(offset,18,1-e.ct/45);
+        continue;
+      }
       if(e.stage){ctx.beginPath();ctx.moveTo(X(offset-5),X(7));ctx.quadraticCurveTo(X(offset-8),X(13),X(offset-5),X(20));ctx.quadraticCurveTo(X(offset),X(24),X(offset+5),X(20));ctx.quadraticCurveTo(X(offset+8),X(13),X(offset+5),X(7));ctx.closePath();ctx.fill();}else{ctx.beginPath();ctx.roundRect(X(offset-4),X(8),X(8),X(13),X(2));ctx.fill();}
       ctx.fillStyle=charging?(e.stage?'#ed83bc':'#f2bd64'):'#887459';ctx.beginPath();ctx.ellipse(X(offset),X(18),X(2.2),X(3),0,0,Math.PI*2);ctx.fill();}
     if(charging){ctx.globalAlpha=0.35+(1-e.ct/45)*0.55;ctx.strokeStyle=e.stage?'#ed83bc':'#f2bd64';ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(0,0,X(25),0,Math.PI*2);ctx.stroke();}
@@ -366,8 +370,8 @@ function drawShieldLayers(count,sx,sy,frame=t,hit=shieldHit){
 }
 // One layered assembly for live flight and previews; structural braces disappear beneath the hull.
 function drawShipConnectors(x,y,loadout){ctx.save();ctx.lineCap='round';
-  if(loadout.rockets)for(const side of [-1,1]){ctx.strokeStyle='#0e1820';ctx.lineWidth=X(7);ctx.beginPath();ctx.moveTo(X(x+side*17),X(y-1));ctx.lineTo(X(x+side*35),X(y-5));ctx.stroke();ctx.strokeStyle='#78888d';ctx.lineWidth=X(1);ctx.stroke();}
-  if(loadout.sideLaser)for(const side of [-1,1]){ctx.strokeStyle='#0d171f';ctx.lineWidth=X(9);ctx.beginPath();ctx.moveTo(X(x+side*18),X(y+2));ctx.lineTo(X(x+side*45),X(y-5));ctx.stroke();ctx.strokeStyle='#64777f';ctx.lineWidth=X(1);ctx.stroke();}
+  if(loadout.rockets)for(const side of [-1,1]){ctx.strokeStyle='#0e1820';ctx.lineWidth=X(7);ctx.beginPath();ctx.moveTo(X(x+side*5),X(y+4));ctx.lineTo(X(x+side*35),X(y-5));ctx.stroke();ctx.strokeStyle='#78888d';ctx.lineWidth=X(1);ctx.stroke();}
+  if(loadout.sideLaser)for(const side of [-1,1]){ctx.strokeStyle='#0d171f';ctx.lineWidth=X(9);ctx.beginPath();ctx.moveTo(X(x+side*5),X(y+4));ctx.lineTo(X(x+side*45),X(y-5));ctx.stroke();ctx.strokeStyle='#64777f';ctx.lineWidth=X(1);ctx.stroke();}
   ctx.restore();}
 // Source dimensions never determine the flight silhouette or Workshop mount positions.
 function drawHull(x,y,w=79,h=100){
@@ -383,8 +387,7 @@ const THRUST_LIGHT=(()=>{
 })();
 function drawShipAssembly(x,y,loadout,frame=t,gunFlash=0,pods=0,podFlash=0,podSide=-1,shieldFlash=0,laserPhase=0,laserT=0,bank=0){
   ctx.save();ctx.translate(x*K,y*K);
-  // Roll the airframe about its centre line. The independently mounted weapons
-  // stay aligned with their actual firing origins.
+  // The hull rolls fully. Outboard mounts follow with a smaller roll to keep beams aligned.
   ctx.rotate(bank*0.055);ctx.scale(1-bank*bank*0.105,1);
   drawEquipmentModule('engine',loadout.engine,0,0,{frame,bank});
   ctx.restore();
@@ -398,11 +401,13 @@ function drawShipAssembly(x,y,loadout,frame=t,gunFlash=0,pods=0,podFlash=0,podSi
     ctx.fillStyle='#ffe5a0';ctx.fillRect(-6,-2,12,1.4);
   }
   ctx.restore();
+  ctx.save();ctx.translate(x*K,y*K);ctx.rotate(bank*.035);ctx.translate(-x*K,-y*K);
   drawEquipmentModule('primary',loadout.weapon,x,y,{frame,flash:gunFlash});
   drawEquipmentModule('ordnance',loadout.rockets,x,y,{frame,open:pods,flash:podFlash,side:podSide});
   drawEquipmentModule('defence',loadout.shield,x,y,{frame,flash:shieldFlash});
   drawEquipmentModule('support',loadout.orb,x,y,{frame});
   drawEquipmentModule('sideWeapon',loadout.sideLaser,x,y,{frame,laserPhase,laserT});
+  ctx.restore();
 }
 function activeLoadout(){const loadout=savedLoadout();loadout.weapon=wpn;loadout.shield=shield;loadout.orb=orbActive?1:0;return loadout;}
 function drawEquipmentPreview(kind,tier,x,y,scale=0.56){

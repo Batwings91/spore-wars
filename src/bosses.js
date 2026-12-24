@@ -350,7 +350,11 @@ function drawBreakingBoss(b){
 // manually staged phase-two bosses without a start tick use the settled pose.
 const PHASE_NAMES=['HULL BREACH','MECH OVERDRIVE','THORN BLOOM','SCYTHES UNFURLED','BROOD FRENZY'];
 const PHASE_INK=['#ff994a','#54eaff','#ff83ad','#d7a2ff','#52ffc0'];
+function hasPaintedFace(b){
+  return (b.kind===2&&IMG.matriarch_body)||(b.kind===3&&IMG.warden_body);
+}
 function drawPhaseForm(b,front){
+  if(front&&hasPaintedFace(b))return;
   const age=b.t-(b.phaseStart??(b.t-90)),k=b.kind;
   const ramp=(delay,duration)=>{
     const p=Math.max(0,Math.min(1,(age-delay)/duration));return p*p*(3-2*p);
@@ -430,7 +434,8 @@ function drawPhaseForm(b,front){
           for(let n=1;n<4;n++){
             ctx.beginPath();ctx.moveTo(h*.12*n,-8);ctx.lineTo(h*.12*n+5,3-n);ctx.stroke();
           }
-          glow(h*.6,-5,5);ctx.restore();
+          if(!IMG.warden_body)glow(h*.6,-5,5);
+          ctx.restore();
         }
       }else if(k===4){
         // Wing membranes open in sequence from the top of the spine down.
@@ -823,6 +828,8 @@ function drawCampaignBoss(b,notice=true){ctx.save();ctx.translate(X(b.x),X(b.y))
   for(const side of [-1,1]){
     const wave=Math.sin(b.t*0.064+side*0.45);
     if(b.kind===3){
+      // The painted scythe form already fills this space.
+      if(IMG.warden_body&&b.phase===2)continue;
       // Outer tendrils unfurl during the safe-lane warning and curl back on release.
       for(let j=0;j<2;j++){
         const swing=Math.sin(b.t*0.078-j*1.2+side*0.4);
@@ -845,6 +852,6 @@ function drawCampaignBoss(b,notice=true){ctx.save();ctx.translate(X(b.x),X(b.y))
     if(!bossDying&&(b.fireT<=45||b.phase===2)){ctx.globalAlpha*=b.fireT<=45?0.25*(1-b.fireT/45):0.12;ctx.fillStyle='#ffd99a';ctx.beginPath();ctx.ellipse(0,X(23),X(5),X(8),0,0,Math.PI*2);ctx.fill();}}
   else for(let j=-1;j<=1;j++){ctx.fillStyle='#706247';ctx.beginPath();ctx.ellipse(X(j*25),0,X(22),X(28),j*0.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#201724';ctx.lineWidth=X(2);ctx.stroke();ctx.fillStyle=b.fireT<=45?'#ffcd86':'#af7650';ctx.beginPath();ctx.ellipse(X(j*25),X(9),X(7),X(10),0,0,Math.PI*2);ctx.fill();}
   ctx.restore();
-  drawBossJaws(b,charge,hit,kick);
+  if(!hasPaintedFace(b))drawBossJaws(b,charge,hit,kick);
   ctx.restore();if(notice&&b.fireT<=45&&!bossDying){drawBossWarning(b,charge);const msg=b.kind===2?'SEED VOLLEY / KEEP MOVING':['LEFT LANE SAFE','CENTRE LANE SAFE','RIGHT LANE SAFE'][(b.salvo||0)%3];txt(msg,LW/2,36,'#edb985',10,'center');}
 }
