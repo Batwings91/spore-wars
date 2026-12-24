@@ -483,7 +483,24 @@ function drawCampaignCreature(e){ctx.save();ctx.translate(X(e.x),X(e.y));const n
   ctx.fillStyle=e.ct<45?'#ffd09a':'#c78b59';ctx.beginPath();ctx.ellipse(0,X(7),X(needle?3:6),X(5),0,0,Math.PI*2);ctx.fill();ctx.restore();}
 
 // Shared by normal drawing and the short silhouette-only additive hit pass.
+// Each cell uses the original sprite footprint with three source pixels per drawing unit.
+const FOUNDRY_SIZES=[[69,103],[79,121],[90,198]];
+function drawFoundryShip(e){
+  const [w,h]=FOUNDRY_SIZES[e.k];
+  ctx.save();ctx.translate(e.x*K,e.y*K);ctx.imageSmoothingEnabled=true;
+  if(e.k===0)ctx.rotate(Math.sin(e.t*0.05+(e.ph||0))*-0.14);
+  if(e.k===1)ctx.rotate(Math.sin(e.t*0.3)*0.12);
+  ctx.drawImage(IMG.foundry_fleet,e.k*272,0,w*3,h*3,-w/2,-h/2,w,h);
+  if(e.k===2&&e.ct<30){
+    const charge=1-e.ct/30;
+    ctx.globalAlpha*=charge;
+    ctx.fillStyle='#ff579a';ctx.beginPath();ctx.arc(0,20,7+charge*8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff4c7';ctx.beginPath();ctx.arc(0,20,3+charge*5,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
 function drawAirEnemy(e){
+    if(e.k<=2&&IMG.foundry_fleet){drawFoundryShip(e);return;}
     if(e.k===0){if(!img('scout',e.x,e.y,1+Math.sin(e.t*0.15)*0.04)){const p=1.5+Math.sin(e.t*0.15)*0.12;blit(E1,e.x,e.y,p);}}
     else if(e.k===1){const wob=Math.sin(e.t*0.3);ctx.save();ctx.translate(X(e.x),X(e.y));ctx.rotate(wob*0.12);const b=IMG.bomber;if(b)ctx.drawImage(b,-b.width/2,-b.height/2);else ctx.drawImage(E2,-E2.width*0.75,-E2.height*0.75,E2.width*1.5,E2.height*1.5);ctx.restore();}
     else if(e.k===2){if(!img('frigate',e.x,e.y))blit(E3,e.x,e.y,1.5);if(e.ct<30&&Math.floor(e.ct/4)%2===0){ctx.fillStyle=C.magenta;ctx.fillRect(X(e.x)-9,X(e.y)+8,18,6);}}

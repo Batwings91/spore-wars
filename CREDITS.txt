@@ -5,7 +5,7 @@ AI-generated content disclosure
 -------------------------------
 Some runtime illustrations are AI-assisted: generated with OpenAI image generation under 640K
 Games' art direction, then selected, edited, encoded and composed by 640K Games. The complete
-runtime list is: battleship_hull.webp, colony_body.webp, crawler_body.webp,
+runtime list is: foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp,
   ground_bunkers.webp, ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png, lurker_body.webp, matriarch_body.webp,
 mech_body.webp, menu_hangar.webp, mothership_body.webp, needle_body.webp,
   player_hull.png, player_hd.webp, seeder_body.webp, spore_skimmer.webp, trader_shop.webp, wall_fauna.png,
@@ -150,6 +150,11 @@ Modular player hull (assets/player_hull.png):
   Original Skorpio-derived player.png remains a fallback with its attribution and licence above.
   Prompt/provenance: docs/player-hull-20260908.md.
 
+Foundry fleet (assets/foundry_fleet.webp):
+  Original OpenAI image generation for 640K Games, 2026-12-24.
+  Scout, bomber and frigate. Prompt and processing in docs/foundry-fleet.md.
+  Older credited sprites remain fallbacks.
+
 HD player hull (assets/player_hd.webp):
   Original OpenAI image generation under 640K Games direction, 2026-12-24.
   Reference was our player_hull.png. Trimmed, resized to 316 x 400 with alpha and
@@ -221,7 +226,7 @@ LuminousDragonGames / Parallax Space Scene, CC0 derivatives:
   px_stars_near.png.
 
 OpenAI image generation under 640K Games art direction; original AI-assisted assets:
-  battleship_hull.webp, colony_body.webp, crawler_body.webp, ground_bunkers.webp,
+  foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp, ground_bunkers.webp,
   ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png,
   lurker_body.webp, matriarch_body.webp, mech_body.webp,
   menu_hangar.webp, mothership_body.webp, needle_body.webp, player_hull.png, player_hd.webp,

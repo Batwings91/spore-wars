@@ -55,7 +55,13 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   for(const [width,height] of [[1920,1080],[2560,1440],[3840,2160],[1280,720]]){
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
     await check("fit();render();const r=cv.getBoundingClientRect(),p=pos({clientX:r.left+r.width/2,clientY:r.top+r.height/2});if(cv.width!=="+width+"||cv.height!=="+height+"||p.x!==320||p.y!==180||ctx.getTransform().a!==cv.width/W)throw Error('display fit');");
-    if(width===1920)await shot('ship-1080p');
+    if(width===1920){
+      await shot('ship-1080p');
+      await check("if(IMG.foundry_fleet?.width!==816)throw Error('fleet atlas');enemies=[0,1,2].map(k=>({k,x:220+100*k,y:135,t:28,ph:0,ct:5,hp:1}));const state=JSON.stringify(enemies);render();if(JSON.stringify(enemies)!==state)throw Error('fleet render mutation')");
+      await shot('fleet-hd');
+      await check("const art=IMG.foundry_fleet;delete IMG.foundry_fleet;render();IMG.foundry_fleet=art;enemies=[]");
+      await shot('fleet-legacy');
+    }
   }
   await send('Emulation.clearDeviceMetricsOverride');
   await check("fit();keys.r=true;update();keys.r=false;if(!(ship.bank>0))throw Error('no bank');const bank=ship.bank;render();if(ship.bank!==bank)throw Error('render changed bank');newRun();mode='play';ship.inv=0;hint=0;level=1;worldNotice=0;");

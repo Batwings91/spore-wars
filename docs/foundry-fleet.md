@@ -1,0 +1,9 @@
+# Foundry fleet · 24 December 2026
+
+Original OpenAI image generation under 640K Games direction. No reference images or third-party source art. Source exec-a93b2e6c-8660-4a08-a4c8-e77136b19ddb.png, 1536×1024 transparent. Include this sheet in the commercial AI disclosure. Keep the existing Skorpio attribution for the fallback ships.
+
+> Original arcade shooter sprite sheet, transparent background, landscape 3:2 canvas. Exactly THREE separate enemy spacecraft in a single horizontal row, centred at 1/6, 1/2, 5/6 canvas width, each fits its own equal third with wide transparent gutters. Each is a vertical ship facing DOWN towards bottom edge, engine nozzles at TOP, pointed weapons at BOTTOM. Directly overhead orthographic symmetrical plan view. Premium hand painted retro sci-fi game art with crisp dark outlines, bold highlights and deep shadows, distinct silhouettes and bright coral-red armour over blackened titanium, orange furnace slits, ivory mechanical trim. LEFT a small nimble triangular scout with two swept fins and single orange central eye. CENTRE a heavier beetle-like rounded bomber with chunky twin red drum engines and gold hazard stripes. RIGHT an elongated narrow industrial frigate with twin long forward prongs pointing down and an inset central glowing cannon. Readable at thumbnail scale. No exhaust, no shadows outside hulls, no text, no additional objects, no border.
+
+Cropped at (30,326,418,476), (497,121,542,784) and (1129,34,346,956). Resized to three times the original drawing dimensions and packed at x offsets 0, 272 and 544 into an 816×594 WebP at quality 91. The hulls share red armour, with swept scout wings, striped bomber drums and long frigate prongs. The scout banks with its flight path and the frigate charges at its shot origin. Collision, weapon and enemy timing remain unchanged.
+
+Run ship-smoke for the 1080p lineup with and without the sheet. The earlier HD assessment and press kit describe the preceding build.

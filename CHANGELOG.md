@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Foundry fleet art pass
+
+- Replaced the three opening ships with a deferred painted sheet. Added scout banking and a growing frigate charge cue. Original fallback ships and combat rules remain. See [art record](docs/foundry-fleet.md).
+- Added a 1080p lineup and fallback check to ship-smoke. Both Fleet ZIP variants passed the release audit.
+
 ## 2026-12-24 — HD review candidate
 
 - Added adaptive 720p–4K drawing, full-source world sampling, an original HD hull with banking and vectoring exhaust, higher-resolution projectiles, clear pickup markers and Workshop text wrapping. The existing playfield, saves, pod damage, Orb damage and laser collision rules remain.
