@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Boss phase transitions
+
+- Added heat radiators, induction vanes, barbed petals, ivory scythes and glowing brood wings. Each form unfolds once on the existing first hit below half health and remains visible during phase two. The new art is decorative and uses the existing boss clock.
+- Added campaign checks for the threshold, repeat hits and stable renders. Local staged comparisons in tools/smoke-out/phase-1.gif through phase-5.gif show the previous version on the left.
+
 ## 2026-12-24 — Boss entrances
 
 - Added sliding portrait warnings and five arrivals using the existing boss clock. Blast doors, a Mech drop, a flowering rosette, wall tendrils and parting ribs frame the bosses before combat. The new movement is visual only and ends at the existing combat position.

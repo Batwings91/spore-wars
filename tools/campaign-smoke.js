@@ -72,6 +72,20 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       updateBoss();
     }
     if(boss.y<boss.ty||boss.fireT!==90||boss.volT!==200||eshots.length)throw Error('arrival timing '+k);
+    boss.hp=boss.hpMax/2;updateBoss();
+    if(boss.phase!==1)throw Error('early phase change '+k);
+    shots=[{x:boss.x,y:boss.y,dmg:1}];updateBoss();shots=[];
+    const start=boss.t;
+    if(boss.phase!==2||boss.phaseStart!==start)throw Error('missing transformation '+k);
+    for(let frame=0;frame<96;frame++){
+      if(frame===21)shots=[{x:boss.x,y:boss.y,dmg:1}];
+      updateBoss();shots=[];
+      if(frame%20===0){
+        const state=JSON.stringify([boss,eshots]);render();render();
+        if(state!==JSON.stringify([boss,eshots]))throw Error('phase render mutation '+k);
+      }
+    }
+    if(boss.phaseStart!==start||boss.phase!==2)throw Error('phase restarted '+k);
     newRun();mode='play';level=5*(k+1);spawnBoss();const b=boss;b.y=b.ty;
     b.fireT=b.volT=46;for(const part of b.turrets)part.ct=80;
     shots=[{x:b.x,y:b.y,dmg:1}];updateBoss();shots=[];
