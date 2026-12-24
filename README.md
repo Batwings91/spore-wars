@@ -29,6 +29,9 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## HD review build
+See [the assessment, capture guide and release checks](docs/hd-review.md). The display adapts from 720p to 4K. Both builders default to the self-contained package. Add `--crazygames` for SDK preview only.
+
 ## Architecture
 See `ARCHITECTURE.md`. Decisions and their reasons: `DECISIONS.md`. How to test: `TESTING.md`.
 
@@ -47,7 +50,7 @@ Boot screen, title and Workshop, six gun states, independent rocket pods, twin s
 
 ## Next (agreed order)
 1. Publish the verified desktop package and store page on itch.io (cover, GIF, description, AI disclosure and credits/links).
-2. Upload the same package to CrazyGames Basic Launch, verify the v3 SDK lifecycle in its preview, then enable the existing Continue / Double Cores rewarded placements when ads are available.
+2. Use the self-contained package for CrazyGames Basic Launch. Test the separate v3 SDK preview build before Full Launch. Basic Launch has no monetisation.
 3. Add the Poki adapter and complete Poki submission after the CrazyGames release is stable; re-check current official portal requirements at that point.
 4. Treat portrait phone layout as a separate post-itch layout project; landscape desktop/mobile remains the release layout.
 5. Later ideas: enemy ladder (cruiser/destroyer/heavycruiser unused so far), Tyrian ground/wall tiles for a surface stage, Human fleet as second faction, better logo/font, CC0 SFX pack from OGA if synth SFX not good enough.

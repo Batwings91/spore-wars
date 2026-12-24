@@ -392,3 +392,10 @@ Final level (waves 21–25) uses deferred world_brood.webp: vascular folds, ambe
 Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges and a lower firing mouth. Existing pulse, charge timing and procedural fallback remain. No movement, HP, collision or attack changes.
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
+
+## 2026-12-24 — HD review candidate
+
+- Added adaptive 720p–4K drawing, full-source world sampling, an original HD hull with banking and vectoring exhaust, higher-resolution projectiles, clear pickup markers and Workshop text wrapping. The existing playfield, saves, pod damage, Orb damage and laser collision rules remain.
+- Scout groups on waves 1 and 2 arrive one second sooner. The 25-wave campaign, prices and later timing are unchanged.
+- Separated the self-contained game from the optional CrazyGames SDK preview. Checked both archives, the standard package in headless Chrome, five-world performance and fallback rendering, ads and scores. The final smoke, ship, campaign, world and ecosystem suites passed. Touch was emulated.
+- See [review and art provenance](docs/hd-review.md) and [store preparation](docs/store-hd.md). Physical devices, listening, original pack verification, live portal testing and owner approval remain. No publication.
