@@ -246,5 +246,21 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     for(let i=0;i<16;i++)stepLogic();tap(320,245);
     if(mode!=='title'||paused)throw Error('touch quit');
   `);
+  await check(`
+    mode='shop';shopInstalled=null;shopFromSector=false;shopSel=shopItem=0;
+    save.weapon=0;save.cores=125;
+    const offer=()=>exchangeOffer(SHOP[0]);
+    const tapAction=i=>{
+      const b=SHOP_ACTIONS[i];ptr.x=b.x+b.w/2;ptr.y=314;tapSrc='ptr';tapped=true;stepLogic();render();
+    };
+    if(offer().balance!==45||offer().cost!==80||offer().after!==1)throw Error('upgrade quote');
+    tapAction(0);
+    if(save.cores!==45||save.weapon!==1||offer().before!==0||offer().receipt.value!==80)throw Error('purchase receipt');
+    tapAction(0);
+    if(offer().balance!==-155||offer().refund!==40||save.cores!==45)throw Error('shortfall');
+    tapAction(1);
+    if(save.weapon!==0||save.cores!==85||!offer().sold||offer().before!==1)throw Error('sale receipt');
+    tapAction(2);if(mode!=='title')throw Error('exchange exit');
+  `);
   console.log('PASS touch steering, bombs, pause and quit, equipment catalogue/mount parity, full-loadout preview, v3 migration, independent lethal rockets, six tiers, orb, ground missile kill, pause and grid keyboard/touch shop');console.log(errors);ws.close();finish(errors.length?1:0);
 })().catch(e=>{console.error(e);finish(2);});

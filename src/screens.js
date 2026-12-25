@@ -106,10 +106,39 @@ const BOOT_LINES=[[0,'Starting DOS...'],[30,''],[40,'HIMEM is testing extended m
   [110,''],[120,'C:\\>cd games\\spore'],[150,'C:\\GAMES\\SPORE>spore.exe'],[180,''],[185,'<logo>'],[195,'SPORE WARS  (c) 1991 '+BRAND],
   [200,'VGA detected. 256 colours. 590K conventional memory free.'],[230,'']];
 function bootBeep(){for(const [n,s] of BOOT_LINES)if(t===n+1&&s)SFX.boot();}
-function bootScreen(){ctx.fillStyle=C.black;ctx.fillRect(0,0,W,H);const L=BOOT_LINES.filter(([n])=>t>n).map(([,s])=>[s,DOS.grey]);
-  L.forEach((l,i)=>{if(l[0]!=='<logo>')txt(l[0],16,16+i*20,l[1],16);else if(IMG.logo_prompt)ctx.drawImage(IMG.logo_prompt,X(16)-16,X(16+i*20)-12,388,60);else txt('C:\\>'+BRAND+'_',16,16+i*20,l[1],16);});
-  if(t<=230&&Math.floor(blink/16)%2===0){ctx.fillStyle=DOS.grey;ctx.fillRect(X(16),X(16+L.length*20),X(10),X(16));}
-  if(t>60){if(assetsReady||assetsFailed)txt('Press Enter or tap to continue . . .',16,304,DOS.white,16);else txt('Loading graphics'+'.'.repeat(Math.floor(t/15)%4),16,304,DOS.white,16);}}
+function bootScreen(){
+  ctx.save();
+  ctx.fillStyle='#020509';ctx.fillRect(0,0,W,H);
+  ctx.font=X(15)+'px Consolas, "Liberation Mono", monospace';
+  ctx.textBaseline='middle';ctx.textAlign='left';ctx.imageSmoothingEnabled=true;
+  const left=X(28),line=(s,y,col)=>{
+    ctx.fillStyle=col;ctx.fillText(s,left,X(y),X(586));
+  };
+  let cursor=left,row=28;
+  for(const [i,[start,value]] of BOOT_LINES.entries()){
+    if(t<=start)break;
+    row=28+i*21;
+    if(value==='<logo>'&&IMG.logo_prompt){
+      ctx.drawImage(IMG.logo_prompt,left-X(8),X(row-15),X(194),X(30));
+      cursor=left+X(190);continue;
+    }
+    const text=value==='<logo>'?'C:\\>'+BRAND:value;
+    const duration=Math.min(25,(BOOT_LINES[i+1]?.[0]??start+20)-start);
+    const shown=reduceEffects?text:text.slice(0,Math.ceil(text.length*(t-start)/duration));
+    line(shown,row,i===5||i===6?'#a4e4ef':'#c1cdd4');
+    cursor=left+ctx.measureText(shown).width;
+  }
+  if(t>60){
+    const ready=assetsReady||assetsFailed;
+    const prompt=ready?(TOUCH?'Tap to continue':'Press Enter to continue'):'Loading graphics...';
+    line(prompt,311,ready?'#ffda8e':'#b8cbd1');
+    if(t>230){row=311;cursor=left+ctx.measureText(prompt).width+X(8);}
+  }
+  if(reduceEffects||Math.floor(blink/24)%2===0){
+    ctx.fillStyle='#f4f7fb';ctx.fillRect(cursor+X(2),X(row-7),X(8),X(15));
+  }
+  ctx.restore();
+}
 let titleSel=0,paused=false,focusPaused=false,adPlaying=false,exitConfirm=false,exitChoice=0,exitWait=0,pauseSel=0,sectorSel=0,deadSel=0,shopItem=0,shopInstalled=null;
 let rewardPending=null,rewardNotice='',rewardNoticeT=0;
 function setPaused(on,fromFocus=false){pauseSel=0;paused=on;focusPaused=on&&fromFocus;exitConfirm=false;exitChoice=0;tapped=false;ptr.down=false;for(const k in keys)keys[k]=false;}
@@ -249,8 +278,11 @@ function pauseScreen(){
   if(!exitConfirm)menuChoice((TOUCH?'':'R  ')+'REDUCE FLASHES AND SHAKE  '+(reduceEffects?'ON':'OFF'),LW/2-130,256,260,36,reduceEffects,11);
   if(!TOUCH)txt('UP/DOWN choose / ENTER select / ESC resume',LW/2,exitConfirm?264:302,'#a4b8c6',9,'center');
 }
-const SHOP_GRID={x:292,y:43,size:77,gap:5,cols:SHOP_COLUMNS};
-function shopTileBounds(i){const col=i%SHOP_GRID.cols,row=Math.floor(i/SHOP_GRID.cols);return{x:SHOP_GRID.x+col*(SHOP_GRID.size+SHOP_GRID.gap),y:SHOP_GRID.y+row*(SHOP_GRID.size+SHOP_GRID.gap),w:SHOP_GRID.size,h:SHOP_GRID.size};}
+const SHOP_GRID={x:262,y:50,w:87,h:73,gap:6,cols:SHOP_COLUMNS};
+function shopTileBounds(i){
+  const {x,y,w,h,gap,cols}=SHOP_GRID;
+  return {x:x+i%cols*(w+gap),y:y+Math.floor(i/cols)*(h+gap),w,h};
+}
 function shopHitTest(x,y){for(let i=0;i<SHOP.length;i++){const b=shopTileBounds(i);if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return i;}return-1;}
 // Presentation follows the existing 200-tick reward sweep; it never awards cores.
 function drawVictorySweep(){
@@ -365,6 +397,58 @@ function drawShopProduct(id,tier,x,y){
   }else drawEquipmentIcon(id,tier,x,y,SHOP_ICON_SCALE[id]);
   ctx.restore();
 }
+const SHOP_ACTIONS=[{x:262,w:125},{x:393,w:119},{x:518,w:110}];
+function exchangeOffer(it){
+  const life=it.virtual,owned=life?lives:equipmentOwned(it);
+  const receipt=shopInstalled?.id===it.id?shopInstalled:null;
+  const sold=receipt?.action==='sold',cost=equipmentCost(it,owned);
+  const refund=life?(shopFromSector&&lives>1?LIFE_SELL_VALUE:null):equipmentSellValue(it,owned);
+  const buying=cost!==null&&!receipt,selling=!receipt&&!buying&&refund!==null;
+  const before=receipt?owned+(sold?1:-1):owned;
+  const after=owned+(buying?1:selling?-1:0);
+  const change=receipt?0:buying?-cost:selling?refund:0;
+  return {life,owned,receipt,sold,cost,refund,buying,selling,before,after,balance:save.cores+change};
+}
+function shopAction(i){
+  if(i===2){leaveShop();return;}
+  if(shopSel>=SHOP.length)return;
+  if(shopInstalled?.id===SHOP[shopSel].id){
+    if(i===0)shopInstalled=null;
+    return;
+  }
+  if(i===0)buy();else if(i===1)sell();
+}
+function shopTierName(it,tier){
+  if(it.virtual)return tier+' ship'+(tier===1?'':'s');
+  if(it.id==='primary')return GUN[tier].n;
+  if(it.id==='engine')return tier?it.effect(tier):'Base speed';
+  if(it.id==='defence')return tier+' charge'+(tier===1?'':'s');
+  return tier?'Fitted':'Not fitted';
+}
+function drawFitComparison(it,q){
+  const frame=reduceEffects?0:t;
+  const base=savedLoadout();
+  const configs=[q.before,q.after].map(tier=>candidateLoadout(base,it.id,tier));
+  // Keep the scale identical so adding a side pod never makes the hull look smaller.
+  const scale=configs.some(c=>c.sideLaser)?1:configs.some(c=>c.rockets)?1.14:configs.some(c=>c.orb)?1.32:1.54;
+  for(const [i,fit] of configs.entries()){
+    const x=68+i*123,y=it.id==='primary'?261:254;
+    const caption=q.receipt?(i?'NOW':'BEFORE'):i?(q.buying?'UPGRADED':q.selling?'AFTER SALE':'UNCHANGED'):'CURRENT';
+    const colour=i?'#83f1f3':'#c2cfda';
+    hangarText(caption,x,189,10,colour,'center',800);
+    ctx.save();ctx.beginPath();ctx.rect(X(x-60),X(199),X(120),X(108));ctx.clip();
+    ctx.translate(X(x),X(y));ctx.scale(scale,scale);
+    if(it.id==='primary'){
+      const offset=reduceEffects?4:(frame%24)*.55;
+      for(const [dx,dy] of GUN[fit.weapon].shots){
+        ctx.drawImage(BOLT[fit.weapon],dx*K-7,dy*K-offset-10,14,20);
+      }
+    }
+    drawShipAssembly(0,0,fit,frame,0,fit.rockets?24:0);
+    ctx.restore();
+    hangarText(shopTierName(it,i?q.after:q.before),x,315,12,colour,'center',700,110);
+  }
+}
 function shopScreen(){
   ctx.fillStyle='#050a12';ctx.fillRect(0,0,W,H);
   if(IMG.trader_shop){ctx.save();ctx.imageSmoothingEnabled=true;const breath=1.005+Math.sin(t/55)*0.004;ctx.translate(X(145),X(140));ctx.scale(breath,breath);ctx.drawImage(IMG.trader_shop,-X(145),-X(140),W,H);ctx.restore();drawTraderAnimation(true);}
@@ -375,48 +459,68 @@ function shopScreen(){
     ctx.fillStyle='#111b23';ctx.fillRect(X(104),X(135),X(22),X(8));ctx.fillRect(X(148),X(130),X(22),X(8));ctx.fillRect(X(116),X(170),X(47),X(5));
     ctx.fillStyle='#29333c';ctx.fillRect(X(20),X(265),X(250),X(34));drawTraderAnimation(false);
   }
-  const small=(text,x,y,col,size=9,align='left')=>txt(text,x,y,col,size,align);
-  const surface=(x,y,w,h,hot)=>{ctx.fillStyle='rgba(7,16,25,0.88)';ctx.fillRect(X(x),X(y),X(w),X(h));ctx.strokeStyle=hot?'#b4e7ee':'#41505a';ctx.lineWidth=hot?2:1;ctx.strokeRect(X(x),X(y),X(w),X(h));};
-  small('SALVAGE EXCHANGE',24,22,'#e5d4b7',15);small('WEAPONS / SYSTEMS / PARTS',24,43,'#93a4ae',8);
-  small('EQUIPMENT',SHOP_GRID.x,22,'#d3e4ed',15);
-  small('AVAILABLE',470,24,'#a3b6c5',9,'right');
-  txt(save.cores+' cores',614,22,'#b5f1f4',14,'right');
-  const launchFit=savedLoadout();
-  SHOP.forEach((it,i)=>{const b=shopTileBounds(i),isLife=it.id==='life',lvl=isLife?lives:equipmentOwned(it),maxed=!isLife&&lvl>=it.maxOwned&&!it.locked,cost=equipmentCost(it,lvl),hot=shopSel===i,can=cost!==null&&save.cores>=cost;
-    surface(b.x,b.y,b.w,b.h,hot);
-    if(hot){
-      ctx.fillStyle='#164155';ctx.fillRect(X(b.x+1),X(b.y+1),X(b.w-2),X(b.h-2));
-      ctx.fillStyle='#80edff';ctx.fillRect(X(b.x),X(b.y),X(3),X(b.h));
-      small('>',b.x+6,b.y+5,'#e8ffff',8);
-    }
-    const previewTier=isLife?Math.max(1,lvl):it.locked?1:Math.max(1,Math.min(it.maxOwned,lvl+1)),fitted=isLife?shopFromSector&&lives>1:it.id==='primary'||it.id==='engine'||launchFit[it.loadoutKey]>0;
-    ctx.save();ctx.globalAlpha=fitted||hot?1:0.75;drawShopProduct(it.id,previewTier,b.x+b.w/2,b.y+23);ctx.restore();
-    const state=isLife?(shopFromSector?(lives>1?(lives-1)+' SPARE':'FINAL SHIP'):'AT BREAK'):it.locked?'LOCKED':maxed?'MAX FIT':fitted?'FITTED':'NOT FITTED',price=isLife?'+ '+LIFE_SELL_VALUE+' CORES':cost===null?(maxed?'MAX':'---'):cost+' CORES';
-    small(it.label,b.x+b.w/2,b.y+46,hot?'#ffffff':'#e0e8ec',7,'center');
-    small(state,b.x+b.w/2,b.y+56,it.locked?'#a5b7bf':fitted?'#91e4ef':'#a2b4c0',6,'center');
-    small(price,b.x+b.w/2,b.y+66,isLife?(fitted?'#a8e4cf':'#8fa2ac'):cost!==null?(can?'#a8e4cf':'#d4ad91'):'#8fa2ac',6,'center');
-  });
+  const cyan='#94efff',gold='#ffd087',white='#eff7ff',muted='#acbfd0',good='#87ebc1',warn='#ffac86';
+  const panel=(x,y,w,h,fill,stroke)=>{
+    ctx.fillStyle=fill;ctx.fillRect(X(x),X(y),X(w),X(h));
+    if(stroke){ctx.lineWidth=1.5;ctx.strokeStyle=stroke;ctx.strokeRect(X(x)+.5,X(y)+.5,X(w)-1,X(h)-1);}
+  };
+  const text=hangarText;
+  panel(0,0,640,43,'#060f19ed');
+  panel(0,43,640,1,'#365666');
+  text('SALVAGE EXCHANGE',15,21,20,white,'left',800,229);
+  text('EQUIPMENT',263,22,12,muted,'left',700);
+  const bank=save.cores.toLocaleString('en-GB');
+  text('BANKED CORES',610-Math.min(113,bank.length*16),22,12,gold,'right',700);
+  text(bank,626,21,25,gold,'right',800,113);
+  panel(0,175,255,155,'#06131ff5','#375567');
+  panel(130,183,1,138,'#284353');
   if(shopSel<SHOP.length)shopItem=shopSel;
-  const it=SHOP[shopItem],isLife=it.id==='life',lvl=isLife?lives:equipmentOwned(it),maxed=!isLife&&lvl>=it.maxOwned&&!it.locked,cost=equipmentCost(it,lvl),can=cost!==null&&save.cores>=cost,notice=shopInstalled&&shopInstalled.id===it.id?shopInstalled:null,bought=!!(notice&&notice.action!=='sold'),sold=!!(notice&&notice.action==='sold'),candidate=notice||isLife?lvl:it.locked?0:Math.min(it.maxOwned,lvl+1),sellValue=isLife?LIFE_SELL_VALUE:equipmentSellValue(it,lvl),canSell=isLife?shopFromSector&&lives>1:sellValue!==null;
-  surface(292,207,322,84,false);small(shopFromSector?'NEXT LAUNCH':'YOUR SHIP',302,213,'#8faebc',7);drawWorkshopShip(it.id,candidate,352,252,0.8);
-  ctx.fillStyle='#354956';ctx.fillRect(X(407),X(215),X(1),X(68));
-  small(it.name,418,213,'#e4e9e9',10);small(isLife?lives+' SHIP'+(lives===1?'':'S'):it.locked?'RESERVED':'OWNED '+lvl+' / '+it.maxOwned,602,214,'#a6b7c0',7,'right');
-  // At this font size 30 characters fit between the divider and right margin.
-  function detail(text,y,colour){
-    const split=text.length>30?text.lastIndexOf(' ',30):-1;
-    small(split<0?text:text.slice(0,split),418,y,colour,7);
-    if(split>=0)small(text.slice(split+1),418,y+10,colour,7);
-  }
-  detail(it.effect(candidate),226,'#d6e1e6');detail(it.note,247,'#b2c8cc');
-  const installCopy=sold?'SOLD / +'+notice.value+' CORES':bought?'INSTALLED / FULL SHIP UPDATED':isLife?(shopFromSector?'Keep at least one ship.':'Return after clearing a sector.'):it.locked?'Preview leaves the loadout unchanged.':maxed?'Installed / preview and combat match.':can?(shopFromSector&&(it.id==='primary'||it.id==='defence')?'Applies on your next launch.':'Ready to install.'):'Collect '+(cost-save.cores)+' more cores.';
-  detail(installCopy,268,sold||bought?'#a8e4cf':can||canSell?'#9cb7b8':'#d4ad91');
-  const buyLabel=isLife?'NO BUY':sold?'SOLD':bought?'INSTALLED':it.locked?'NOT FOR SALE':maxed?'FULLY EQUIPPED':can?'BUY '+cost:'NEED CORES',sellLabel=notice?(sold?'SOLD +'+notice.value:'INSTALLED'):canSell?'SELL +'+sellValue:isLife?(shopFromSector?'KEEP 1 SHIP':'CHECKPOINT'):'NOTHING TO SELL';
-  surface(292,298,101,32,shopSel<SHOP.length&&!isLife&&!it.locked);small(buyLabel,342.5,310,bought?'#a8e4cf':maxed||!can?'#8fa2ac':'#d9f1ee',7,'center');
-  surface(399,298,103,32,shopSel<SHOP.length&&canSell);small(sellLabel,450.5,310,sold?'#a8e4cf':canSell?'#f0c98a':'#8fa2ac',7,'center');
-  surface(510,298,104,32,shopSel===SHOP.length);small(shopFromSector?'MENU':'BACK',562,310,'#d9e1e4',9,'center');
-  small('"Quality parts. Mostly legal."',146,318,'#ddc8ac',9,'center');
-  if(!TOUCH)small('ARROWS choose / ENTER buy / X sell',453,344,'#8b9fae',8,'center');
+  const it=SHOP[shopItem],q=exchangeOffer(it);
+  drawFitComparison(it,q);
+  SHOP.forEach((item,i)=>{
+    const {x,y,w,h}=shopTileBounds(i),hot=i===shopItem;
+    const tier=equipmentOwned(item),cost=equipmentCost(item),life=item.virtual;
+    const offer=life?(shopFromSector&&lives>1?'+'+LIFE_SELL_VALUE:'At break'):cost===null?'MAX':cost+' cores';
+    panel(x,y,w,h,hot?'#15394b':'#081724ef',hot?cyan:'#314755');
+    if(hot)panel(x,y,3,h,cyan);
+    drawShopProduct(item.id,life?1:Math.min(item.maxOwned,tier+1),x+w/2,y+22);
+    text(item.label,x+w/2,y+50,10,white,'center',750,w-6);
+    text(offer,x+w/2,y+64,11,cost!==null&&save.cores<cost?warn:good,'center',700);
+    if(tier>0)text('✓',x+w-9,y+9,11,good,'center',800);
+  });
+  const key=shopTileBounds(7);
+  text('✓ Fitted',key.x+6,key.y+23,11,good);
+  text('Affordable',key.x+6,key.y+42,10,good);
+  text('Need cores',key.x+6,key.y+56,10,warn);
+  panel(262,206,366,86,'#081724f5','#365265');
+  text(it.name,273,220,14,white,'left',750,157);
+  const status=q.receipt?(q.sold?'Sold  +'+q.receipt.value:'Installed  −'+q.receipt.value):
+    q.life?(shopFromSector?lives+' ships':'Sector breaks only'):'Owned '+q.owned+' / '+it.maxOwned;
+  text(status,617,220,12,q.receipt?good:muted,'right',700,172);
+  const effect=q.receipt&&q.life?'Reserve sold. '+lives+' ships remaining.':q.life?(shopFromSector?it.effect(lives):'Sell a spare ship after clearing a sector.'):
+    q.selling?'Fully fitted. '+it.effect(q.owned):it.effect(q.after);
+  text(effect,273,239,11,white,'left',600,344);
+  text(q.life?'Keep at least one ship.':it.note,273,254,10,muted,'left',500,344);
+  panel(263,264,364,27,'#102638');
+  const short=q.balance<0;
+  const amount=q.receipt?'Was   '+(save.cores+(q.sold?-1:1)*q.receipt.value):q.buying?'Cost   '+q.cost:q.selling?'Sell for   '+q.refund:'No purchase';
+  const result=q.receipt?'Balance':short?'Short by':q.buying?'After purchase':q.selling?'After sale':'Balance';
+  text(amount,273,277,12,gold,'left',700,141);
+  text(result+'   '+Math.abs(q.balance)+' cores',617,277,13,short?warn:good,'right',800,200);
+  const active=shopSel<SHOP.length;
+  const labels=[q.receipt?'CONTINUE':q.life?'SELL ONLY':!q.buying?'MAX LEVEL':short?'NEED '+(-q.balance):'BUY  '+q.cost,
+    q.receipt||q.refund===null?'NO SALE':'SELL  +'+q.refund,shopFromSector?'SECTOR MENU':'BACK'];
+  const enabled=[active&&(q.receipt||q.buying&&!short),active&&!q.receipt&&q.refund!==null,!active];
+  SHOP_ACTIONS.forEach(({x,w},i)=>{
+    panel(x,298,w,32,enabled[i]?(i===1?'#553a20':'#126079'):'#101d2a',enabled[i]?(i===1?gold:cyan):'#384e61');
+    const alternateSale=i===1&&enabled[i]&&q.buying;
+    text(labels[i],x+w/2,alternateSale?308:314,12,enabled[i]||i===2?white:'#9cafbf','center',800,w-8);
+    if(alternateSale)text('After sale: '+(save.cores+q.refund),x+w/2,321,10,gold,'center',600,w-8);
+  });
+  panel(0,335,640,25,'#050d17ef');
+  text('“Quality parts. Mostly legal.”',14,347,10,gold,'left',600);
+  text(TOUCH?'Tap an item to preview, then choose an action':active?'Arrows  Select'+(q.receipt?'     Enter  Continue':(q.buying?'     Enter  Buy':'')+(q.refund!==null?'     X  Sell':''))+'     Esc  Back':'Enter  Back     ↑  Equipment',626,347,11,muted,'right',600,385);
 }
 
-function buy(){const it=SHOP[shopSel];if(!it||it.virtual||it.locked||(shopInstalled&&shopInstalled.id===it.id))return;const lvl=equipmentOwned(it),cost=equipmentCost(it,lvl);if(cost===null)return;if(save.cores<cost){flash=4;SFX.hit();return;}save.cores-=cost;save[it.saveKey]=lvl+1;shopInstalled={id:it.id,tier:lvl+1,action:'bought'};if(it.id==='support'){orbActive=true;resetOrb();}if(it.id==='ordnance')resetRockets();if(it.id==='sideWeapon')resetSideLasers();persist();SFX.power();}
+function buy(){const it=SHOP[shopSel];if(!it||it.virtual||it.locked||(shopInstalled&&shopInstalled.id===it.id))return;const lvl=equipmentOwned(it),cost=equipmentCost(it,lvl);if(cost===null)return;if(save.cores<cost){flash=4;SFX.hit();return;}save.cores-=cost;save[it.saveKey]=lvl+1;shopInstalled={id:it.id,tier:lvl+1,action:'bought',value:cost};if(it.id==='support'){orbActive=true;resetOrb();}if(it.id==='ordnance')resetRockets();if(it.id==='sideWeapon')resetSideLasers();persist();SFX.power();}
 function sell(){const it=SHOP[shopSel];if(!it||(shopInstalled&&shopInstalled.id===it.id))return;if(it.id==='life'){if(!shopFromSector||lives<=1){flash=4;SFX.hit();return;}lives--;save.cores+=LIFE_SELL_VALUE;shopInstalled={id:it.id,tier:lives,action:'sold',value:LIFE_SELL_VALUE};persist();SFX.core();return;}const lvl=equipmentOwned(it),value=equipmentSellValue(it,lvl);if(value===null){flash=4;SFX.hit();return;}save[it.saveKey]=lvl-1;save.cores+=value;shopInstalled={id:it.id,tier:lvl-1,action:'sold',value};if(it.id==='support'){orbActive=false;shots=shots.filter(s=>!s.orb);resetOrb();}if(it.id==='ordnance')resetRockets();if(it.id==='sideWeapon')resetSideLasers();persist();SFX.core();}

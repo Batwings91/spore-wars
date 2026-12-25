@@ -1,5 +1,9 @@
 # Testing
 
+## HD startup and Exchange
+
+Check the timed DOS text and studio wordmark with Enter and tap. In the Exchange, compare both ships, confirm the banked total, price and shortfall, and check the receipt after a purchase and a sale. Ship smoke verifies an 80-core purchase from 125, the 155-core shortfall for the next tier, and a 40-core refund. Check the equipment grid and sector return on a phone.
+
 ## Brood Mother and wall spacing
 
 Campaign smoke checks the painted crest against the warning strip and both intact chamber crops. Inspect Wave 25 with `?wave=24`. Watch the chambers swell before firing and check that split rims mark disabled chambers. World smoke runs the two wall spawners for 1,800 ticks on each of the 16 ordinary waves from 6 to 24, checking clearance and minimum spawn counts. It also blocks both sides and checks retries in each spawn order. During normal play check whether changing which side fires first affects difficulty.

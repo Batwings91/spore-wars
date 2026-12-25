@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — HD DOS startup and Salvage Exchange
+
+- Preserved the timed DOS sequence and studio logo with smooth monospaced text. The Exchange compares saved launch fits, highlights banked cores and shows prices, shortfalls, refunds and transaction receipts. Prices and progression are unchanged.
+- Verified all seven suites and release audit. Added quote and transaction regression checks and tested touch through purchase, sale and exit on an emulated phone.
+
 ## 2026-12-25 — Brood Mother and wall spacing
 
 - Reframed the painted crest and shadow above the original firing spine. Live chambers glow and swell, destroyed chambers leave split shell rims. Aligned phase wings and tendrils.
