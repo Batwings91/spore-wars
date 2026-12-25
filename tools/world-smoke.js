@@ -66,6 +66,23 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});await sleep(250);await shot('phase3-labyrinth-split-small');await send('Emulation.clearDeviceMetricsOverride');await sleep(250);
   await check("worldStage=worldFrom=4;level=21;routeSegment=null;wallFauna=[];let a=spawnWallFauna('snap',-1);a.y=170;a.ct=12;render();");await shot('phase3-brood-fauna');
   await check("for(const kind of ['spitter','snap']){const e={kind,id:0,ct:WALL_FAUNA[kind].tell};if(wallFaunaOpen(e)!==0)throw Error('pose starts closed');e.ct-=9;const mid=wallFaunaOpen(e);if(mid<=0||mid>=1)throw Error('pose must ease');e.ct=1;if(wallFaunaOpen(e)!==1)throw Error('attack pose');e.ct=WALL_FAUNA[kind].cycle-9;if(wallFaunaOpen(e)!==0.5)throw Error('recovery pose');}const anchor=19.35,before=groundRenderY(anchor);worldScroll+=1.1;if(Math.abs(groundRenderY(anchor)-before-1.1)>1e-9)throw Error('subpixel scroll');worldScroll-=1.1;");
+  await check(`
+    newRun();mode='play';level=1;worldStage=worldFrom=0;hint=worldNotice=0;ground=[];
+    groundWrecks=[0,1,2].map(variant=>({x:210+110*variant,y:160,anchor:worldScroll-320.5,stage:0,world:0,variant,seed:29+variant,heat:50,age:40}));
+    const art=IMG.foundry_wrecks,draw=ctx.drawImage,cells=[],before=JSON.stringify(groundWrecks);
+    if(art?.width!==768||art.height!==768)throw Error('Foundry sheet missing');
+    ctx.drawImage=function(img,x,y,...rest){
+      if(img===art)cells.push((x+2*y)/384);
+      return draw.call(this,img,x,y,...rest);
+    };
+    try{
+      drawGround();drawShard({x:200,y:150,vx:1,vy:2,spin:1,life:22,large:true});
+      if(cells.join()!=='0,3,3,1,3,3,2,3,3,3')throw Error('wreck or scrap frames '+cells);
+      delete IMG.foundry_wrecks;drawGround();
+      if(cells.length!==10||before!==JSON.stringify(groundWrecks))throw Error('wreck fallback or drift');
+    }finally{ctx.drawImage=draw;IMG.foundry_wrecks=art;}
+    render();
+  `);await shot('foundry-painted-wrecks');
   await check("if(!IMG.ground_wrecks||!IMG.spore_globule||!IMG.snap_barb)throw Error('organic assets');newRun();mode='play';level=6;worldStage=worldFrom=1;worldNotice=0;hint=0;ground=[];groundWrecks=[0,1,2].map((variant,i)=>({x:PX+95+i*120,y:175,anchor:worldScroll-350,stage:1,world:i===1?2:1,variant,seed:29+i,heat:0,age:120}));wallFauna=[];let a=spawnWallFauna('spitter',-1);a.y=100.25;a.ct=28;a=spawnWallFauna('snap',1);a.y=230.25;a.ct=18;eshots=[{x:230,y:110,vx:1,vy:0,fauna:'spore',radius:6},{x:360,y:240,vx:-1,vy:1,ground:true,bio:true}];const state=JSON.stringify([groundWrecks,wallFauna,eshots,worldScroll,t]);render();if(state!==JSON.stringify([groundWrecks,wallFauna,eshots,worldScroll,t]))throw Error('render mutated state');");await shot('organic-art-salvage');
   await check("const names=['ground_wrecks','spore_globule','snap_barb'],art=names.map(n=>IMG[n]);names.forEach(n=>IMG[n]=null);render();names.forEach((n,i)=>IMG[n]=art[i]);");await shot('organic-art-fallback');
   await send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});await sleep(100);await check('render()');await shot('organic-art-small');await send('Emulation.clearDeviceMetricsOverride');

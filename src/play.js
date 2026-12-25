@@ -151,6 +151,32 @@ const WRECK_SMOKE=(()=>{const c=document.createElement('canvas');c.width=c.heigh
 const GROUND_FALLBACK_GRADIENT=[null,null]; // radial gradients are in user space, so one per variant serves every unit
 // Share fractional scenery scrolling while keeping a fixed world anchor.
 const groundRenderY=anchor=>worldScroll-anchor;
+const FOUNDRY_HEAT=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=64;
+  const g=c.getContext('2d'),h=g.createRadialGradient(32,32,0,32,32,32);
+  h.addColorStop(0,'#ffea9a');h.addColorStop(0.2,'#ff8d25');h.addColorStop(1,'#f3400000');
+  g.fillStyle=h;g.fillRect(0,0,64,64);return c;
+})();
+function drawFoundryWreck(w){
+  const art=IMG.foundry_wrecks,cell=art.width/2,size=(w.variant===2?73:61)*K;
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  // Vent heat from the torn centre. Keep the cold metal darker than a live gun.
+  ctx.globalAlpha=0.86;
+  ctx.drawImage(art,w.variant===1?cell:0,w.variant===2?cell:0,cell,cell,-size/2,-size/2,size,size);
+  for(let i=0;i<2;i++){
+    const angle=w.seed*0.37+i*2.7,r=(i?35:30)*K;
+    ctx.save();ctx.translate(Math.cos(angle)*r,Math.sin(angle)*r*0.82);ctx.rotate(angle);
+    const width=(i?16:22)*K;
+    ctx.drawImage(art,cell,cell,cell,cell,-width/2,-width/2,width,width);
+    ctx.restore();
+  }
+  if(w.heat>0){
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=w.heat/90*(0.8+0.18*Math.sin(w.age*0.36+w.seed));
+    ctx.drawImage(FOUNDRY_HEAT,-13*K,-17*K,26*K,24*K);
+  }
+  ctx.restore();
+}
 function drawGround(){
   for(const m of groundMarks){const bio=m.world>0,fade=Math.min(1,m.age/10,m.life/60);ctx.save();ctx.translate(X(m.x+m.dx),groundRenderY(m.anchor)+X(m.dy));ctx.globalAlpha=fade;
     if(!bio){ctx.fillStyle='rgba(8,10,11,0.72)';ctx.beginPath();ctx.ellipse(0,0,X(3.5),X(2.3),m.seed,0,Math.PI*2);ctx.fill();if(m.age<24)for(let i=0;i<4;i++){const a=m.seed+i*1.7,r=3+m.age*0.55;ctx.strokeStyle=i%2?'#ffd285':'#e98843';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();}}
@@ -165,17 +191,21 @@ function drawGround(){
         ctx.globalAlpha=0.2*Math.sin(Math.PI*f);ctx.drawImage(WRECK_SMOKE,(Math.sin(i*2+w.variant)*8+f*11)*K-puff/2,(-5-f*37)*K-puff/2,puff,puff);}
       ctx.restore();continue;
     }
-    const world=w.world===undefined?(w.stage||0):w.world,bio=world>0,fluids=[null,['#597f38','#9dbb54','#6d4056'],['#6e913f','#c09e49','#593548'],['#75528c','#9db950','#643a61'],['#873e4c','#bd8045','#577e39']],fluid=fluids[Math.min(4,world)],r=w.variant===2?32:27;ctx.fillStyle='rgba(5,8,12,0.4)';ctx.beginPath();ctx.ellipse(0,X(3),X(r),X(r*0.7),0,0,Math.PI*2);ctx.fill();
-    if(bio){ctx.fillStyle=fluid[0];ctx.globalAlpha=0.72;ctx.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2,rr=X((i%2?18:25)+(w.seed+i*7)%8);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr*0.62);}ctx.closePath();ctx.fill();ctx.globalAlpha=1;for(let i=0;i<6;i++){const a=w.seed+i*1.4,rr=12+(i*7%24);ctx.fillStyle=fluid[i%fluid.length];ctx.beginPath();ctx.arc(X(Math.cos(a)*rr),X(Math.sin(a)*rr*0.6),X(2+(i%3)),0,Math.PI*2);ctx.fill();}}
-    // Four dark fragments on the Foundry floor. Keep the full organic fallback.
-    for(let i=0;i<(bio?14:4);i++){const a=i*2.4+w.variant*0.7,dx=Math.cos(a)*(8+(i*7%23)),dy=Math.sin(a)*(5+(i*11%18));
-      ctx.save();ctx.translate(X(dx),X(dy));ctx.rotate(a);const scale=0.7+(i%3)*0.25;ctx.scale(scale,scale);ctx.fillStyle=w.stage?(i%2?'#654651':'#493039'):(i%2?'#34383b':'#282d31');ctx.strokeStyle='#1c2023';ctx.lineWidth=1;
-      ctx.beginPath();ctx.moveTo(X(-7),X(-4));ctx.lineTo(X(5),X(-3));ctx.lineTo(X(2),0);ctx.lineTo(X(7),X(3));ctx.lineTo(X(-4),X(2));ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
-    ctx.fillStyle='#0c0d10';ctx.beginPath();ctx.ellipse(0,0,X(w.variant===2?15:10),X(8),-0.2,0,Math.PI*2);ctx.fill();
-    if(bio){
-      ctx.save();ctx.rotate(0.8+w.variant*0.4);ctx.fillStyle='#49323e';ctx.beginPath();ctx.roundRect(X(5),X(-3),X(15),X(5),X(2));ctx.fill();ctx.fillStyle='#111216';ctx.beginPath();ctx.arc(X(18),X(-0.5),X(2.5),0,Math.PI*2);ctx.fill();ctx.restore();
-      ctx.strokeStyle=fluid[1];ctx.lineCap='round';for(let i=0;i<3;i++){ctx.lineWidth=X(2-i*0.4);ctx.beginPath();ctx.moveTo(X(-8+i*8),X(2));ctx.quadraticCurveTo(X(-14+i*11),X(13),X(-18+i*18),X(20));ctx.stroke();}for(let i=0;i<4;i++){const rise=(w.age+i*31)%120,f=rise/120;ctx.globalAlpha=0.5*(1-f);ctx.fillStyle=fluid[1];ctx.beginPath();ctx.arc(X(-12+i*8+Math.sin(i+w.age*0.03)*2),X(10-f*28),X(1.5+f*1.5),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
-    if(w.heat>0){ctx.globalAlpha=w.heat/90;ctx.fillStyle=w.stage?'#c86786':'#d98b46';for(let i=0;i<3;i++)ctx.fillRect(X(i*5-6),X(i%2?3:-2),X(2),X(2));}
+    const world=w.world===undefined?(w.stage||0):w.world,bio=world>0,fluids=[null,['#597f38','#9dbb54','#6d4056'],['#6e913f','#c09e49','#593548'],['#75528c','#9db950','#643a61'],['#873e4c','#bd8045','#577e39']],fluid=fluids[Math.min(4,world)];
+    if(!bio&&IMG.foundry_wrecks)drawFoundryWreck(w);
+    else{
+      const r=w.variant===2?32:27;ctx.fillStyle='rgba(5,8,12,0.4)';ctx.beginPath();ctx.ellipse(0,X(3),X(r),X(r*0.7),0,0,Math.PI*2);ctx.fill();
+      if(bio){ctx.fillStyle=fluid[0];ctx.globalAlpha=0.72;ctx.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2,rr=X((i%2?18:25)+(w.seed+i*7)%8);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr*0.62);}ctx.closePath();ctx.fill();ctx.globalAlpha=1;for(let i=0;i<6;i++){const a=w.seed+i*1.4,rr=12+(i*7%24);ctx.fillStyle=fluid[i%fluid.length];ctx.beginPath();ctx.arc(X(Math.cos(a)*rr),X(Math.sin(a)*rr*0.6),X(2+(i%3)),0,Math.PI*2);ctx.fill();}}
+      // Four dark fragments on the Foundry floor. Keep the full organic fallback.
+      for(let i=0;i<(bio?14:4);i++){const a=i*2.4+w.variant*0.7,dx=Math.cos(a)*(8+(i*7%23)),dy=Math.sin(a)*(5+(i*11%18));
+        ctx.save();ctx.translate(X(dx),X(dy));ctx.rotate(a);const scale=0.7+(i%3)*0.25;ctx.scale(scale,scale);ctx.fillStyle=w.stage?(i%2?'#654651':'#493039'):(i%2?'#34383b':'#282d31');ctx.strokeStyle='#1c2023';ctx.lineWidth=1;
+        ctx.beginPath();ctx.moveTo(X(-7),X(-4));ctx.lineTo(X(5),X(-3));ctx.lineTo(X(2),0);ctx.lineTo(X(7),X(3));ctx.lineTo(X(-4),X(2));ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+      ctx.fillStyle='#0c0d10';ctx.beginPath();ctx.ellipse(0,0,X(w.variant===2?15:10),X(8),-0.2,0,Math.PI*2);ctx.fill();
+      if(bio){
+        ctx.save();ctx.rotate(0.8+w.variant*0.4);ctx.fillStyle='#49323e';ctx.beginPath();ctx.roundRect(X(5),X(-3),X(15),X(5),X(2));ctx.fill();ctx.fillStyle='#111216';ctx.beginPath();ctx.arc(X(18),X(-0.5),X(2.5),0,Math.PI*2);ctx.fill();ctx.restore();
+        ctx.strokeStyle=fluid[1];ctx.lineCap='round';for(let i=0;i<3;i++){ctx.lineWidth=X(2-i*0.4);ctx.beginPath();ctx.moveTo(X(-8+i*8),X(2));ctx.quadraticCurveTo(X(-14+i*11),X(13),X(-18+i*18),X(20));ctx.stroke();}for(let i=0;i<4;i++){const rise=(w.age+i*31)%120,f=rise/120;ctx.globalAlpha=0.5*(1-f);ctx.fillStyle=fluid[1];ctx.beginPath();ctx.arc(X(-12+i*8+Math.sin(i+w.age*0.03)*2),X(10-f*28),X(1.5+f*1.5),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
+      if(w.heat>0){ctx.globalAlpha=w.heat/90;ctx.fillStyle=w.stage?'#c86786':'#d98b46';for(let i=0;i<3;i++)ctx.fillRect(X(i*5-6),X(i%2?3:-2),X(2),X(2));}
+    }
     // Cached soft puffs: visible smoke without hiding incoming fire; logic age freezes on pause.
     if(world<=1)for(let i=0;i<8;i++){const age=w.age-i*18;if(age<0||age>=300)continue;const f=age/300,size=X(16+f*24);
       ctx.globalAlpha=(world===1?0.2:0.32)*Math.sin(Math.PI*f);ctx.drawImage(WRECK_SMOKE,X(Math.sin(i*2+w.variant)*8+f*11)-size/2,X(-5-f*37)-size/2,size,size);}
@@ -590,6 +620,12 @@ function drawShard(b){
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-b.vx*6,-b.vy*6);ctx.stroke();
   ctx.rotate(b.spin+b.life*(b.large?0.22:-0.36));
   if(b.large)ctx.scale(1.65,1.65);
+  if(worldStage===0&&IMG.foundry_wrecks){
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(IMG.foundry_wrecks,384,384,384,384,-8,-8,16,16);
+    if(b.life>17){ctx.globalCompositeOperation='lighter';ctx.drawImage(FOUNDRY_HEAT,-7,-7,14,14);}
+    ctx.restore();return;
+  }
   ctx.fillStyle=b.life>17?'#ffac40':'#593d35';
   ctx.beginPath();ctx.moveTo(-5,-2);ctx.lineTo(4,-3);ctx.lineTo(2,3);ctx.lineTo(-3,1);ctx.fill();
   ctx.fillStyle=b.life>14?'#fff3bc':'#c68154';ctx.fillRect(-4,-2,7,1.5);

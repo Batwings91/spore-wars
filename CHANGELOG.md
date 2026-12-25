@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Painted Foundry wreckage and debris
+
+- Added distinct ruined gun, twin cannon and bunker sprites with scattered hardware, cooling heat and painted tumbling Foundry scrap. Preserved smoke timing, scrolling and fallback art. See docs/foundry-wrecks.md.
+- Added world rendering checks and reviewed matched hot, smoking and cold captures in tools/smoke-out. All seven suites and the release audit passed. Physical phones untested.
+
 ## 2026-12-24 — Painted fighter wings and weapons
 
 - Integrated painted wings, cannons, pods and laser lances with the existing HD hull in flight and Workshop. Preserved weapon behaviour and procedural fallbacks.

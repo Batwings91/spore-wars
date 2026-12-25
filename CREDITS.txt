@@ -5,7 +5,7 @@ AI-generated content disclosure
 -------------------------------
 Some runtime illustrations are AI-assisted: generated with OpenAI image generation under 640K
 Games' art direction, then selected, edited, encoded and composed by 640K Games. The complete
-runtime list is: armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp,
+runtime list is: foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp,
   ground_bunkers.webp, ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png, lurker_body.webp, matriarch_body.webp,
 mech_body.webp, menu_hangar.webp, mothership_body.webp, needle_body.webp,
   player_hull.png, player_hd.webp, seeder_body.webp, spore_skimmer.webp, trader_shop.webp, wall_fauna.png,
@@ -215,6 +215,9 @@ Carapace Rammer, Tendril Hunter, Spore Ray membrane/projectile and Brood Lattice
   Original procedural Canvas artwork by 640K Games, 2026-09-08. No third-party assets.
   Design and gameplay contract: docs/phase4-creature-design.md.
 
+foundry_wrecks.webp — broken sentries, bunker and scrap
+  OpenAI image generation under 640K Games direction using ground_sentries.webp as reference.
+
 armament.webp — fighter wings, cannon, missile pod and laser lance
   OpenAI image generation under 640K Games direction using player_hd.webp as reference.
 
@@ -247,7 +250,7 @@ LuminousDragonGames / Parallax Space Scene, CC0 derivatives:
   px_stars_near.png.
 
 OpenAI image generation under 640K Games art direction; original AI-assisted assets:
-  armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp, ground_bunkers.webp,
+  foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp, ground_bunkers.webp,
   ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png,
   lurker_body.webp, matriarch_body.webp, mech_body.webp,
   menu_hangar.webp, mothership_body.webp, needle_body.webp, player_hull.png, player_hd.webp,
