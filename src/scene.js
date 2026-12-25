@@ -143,11 +143,42 @@ const EDGE_ART=[
   [40,155,38,170],[260,182,42,166],[492,208,52,155],
   [735,191,47,148],[986,188,44,164]
 ];
+// Recessed machinery moves behind the nearer edge girders. All motion samples
+// worldScroll so pausing freezes both the floor and the working parts.
+function drawFoundryMachinery(){
+  const art=IMG.foundry_spider;
+  if(!art)return;
+  const clock=reduceEffects?0:worldScroll;
+  const offset=worldScroll/K*(reduceEffects?1:1.18);
+  ctx.save();ctx.globalAlpha=(1-worldFade/150)*(worldStage===0 ? .84 : .6);
+  for(const side of [-1,1]){
+    const origin=side<0?PX:PX+PW;
+    const start=(offset+(side<0?62:252))%380;
+    for(const cy of [start-380,start,start+380]){
+      if(cy < -180||cy>LH+45)continue;
+      ctx.save();ctx.translate(origin-side*18,cy);ctx.scale(-side,1);
+      ctx.fillStyle='#0a0b0e';ctx.fillRect(-26,-29,53,58);
+      ctx.save();ctx.rotate(clock*.018);
+      ctx.drawImage(art,19,262,215,210,-19,-19,38,38);ctx.restore();
+      ctx.drawImage(art,262,242,244,242,-29,-29,58,58);
+      const pulse=Math.sin(clock*.036+side);
+      ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.42+pulse*.12;
+      for(const y of [-18,18])ctx.drawImage(FOUNDRY_HEAT,7,y-13,28,26);
+      ctx.restore();
+      ctx.translate(-4,111);
+      ctx.drawImage(art,610,234,61,105,-10,-58+12*pulse,20,49);
+      ctx.drawImage(art,578,328,128,168,-22,-19,44,65);
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
 function drawWorldDepth(){
   const stage=worldStage;
   ctx.save();ctx.scale(K,K);ctx.imageSmoothingEnabled=true;
   // A cool veil separates the distant floor from live turrets and flying targets.
   ctx.fillStyle='rgba(9,16,27,.13)';ctx.fillRect(PX,0,PW,LH);
+  if(stage<2)drawFoundryMachinery();
   if(IMG.foreground){
     const [sx,sw,w,h]=EDGE_ART[stage];
     const period=465,scrollY=worldScroll/K*(reduceEffects?1:1.42);

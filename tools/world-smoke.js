@@ -127,16 +127,52 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     ground.pop();updateWallFauna();
     if(faunaCount!==1||wallFauna[0].x>LW/2)throw Error('flower retry');
   `);
+  await check(`
+    newRun();mode='play';level=1;worldStage=worldFrom=0;groundTimer=240;
+    function advance(n){
+      for(let i=0;i<n;i++){
+        updateWorld();updateGround();updateWallFauna();
+        for(const e of wallFauna)for(const g of ground)
+          if(Math.abs(g.x-e.x)<75&&Math.abs(g.y-e.y)<79)throw Error('spider clearance');
+      }
+    }
+    advance(99);if(wallFauna.length)throw Error('early spider');
+    advance(160);
+    const e=wallFauna[0],art=IMG.foundry_spider;
+    if(!art||art.width!==768||e.kind!=='spider'||e.x!==PX+34||e.age!==SPIDER_LOCK||e.y!==142)throw Error('first lock');
+    const state=JSON.stringify([e,worldScroll]),reduced=reduceEffects;
+    try{
+      paused=true;stepLogic();render();reduceEffects=true;render();delete IMG.foundry_spider;render();
+      if(state!==JSON.stringify([e,worldScroll]))throw Error('spider pause drift');
+    }finally{IMG.foundry_spider=art;reduceEffects=reduced;paused=false;}
+    const a=e.aim;ship.x+=70;advance(59);
+    if(eshots.some(s=>s.fauna==='spider')||e.aim!==a)throw Error('aim drift');
+    advance(1);advance(100);
+    const bolts=eshots.filter(s=>s.fauna==='spider');
+    if(bolts.length!==1||Math.abs(bolts[0].vx-Math.cos(a)*1.35)>.001||wallFauna.length)throw Error('single shot or retreat');
+    resetWorldEncounters();ground=[];groundTimer=500;spiderTimer=1;
+    advance(100);const target=wallFauna[0];
+    if(rocketTarget(target.x,ship.y)!==target)throw Error('spider target');
+    hitWallTarget(target,3);hitWallTarget(target,3);
+    if(drops.length!==1||drops[0].k!=='core'||!booms.some(b=>b.kind==='shard'))throw Error('mechanical salvage');
+    bossWarn=1;advance(1);if(wallFauna.length)throw Error('boss suppression');
+    bossWarn=0;ground=[];spiderTimer=1;groundTimer=500;
+    ground.push({x:PX+45,y:20,anchor:worldScroll-X(20),hp:4,ct:500,flash:0});
+    spiderSide=1;advance(160);
+    if(wallFauna[0].stop<=142)throw Error('short climb');
+    ship.x=wallFauna[0].x;ship.y=wallFauna[0].y+33;
+    advance(60);if(eshots.some(s=>s.fauna==='spider'))throw Error('point blank shot');
+  `);
   if(errors.length)throw Error(errors.join('\n'));
   await check(`
     newRun();mode='play';level=11;worldStage=worldFrom=2;waveT=500;fireT=500;
     const f=spawnWallFauna('spitter',-1);f.anchor=worldScroll-X(140);
-    shots=Array.from({length:5},()=>({x:flowerX(f),y:148,vx:0,vy:-8,dmg:1,g:0}));
+    shots=Array.from({length:5},()=>({x:wallTargetX(f),y:148,vx:0,vy:-8,dmg:1,g:0}));
     update();
     if(wallFauna.includes(f)||drops.length!==1||score!==40)throw Error('spitter destruction');
     const snap=spawnWallFauna('snap',1);snap.y=150;
-    if(rocketTarget(flowerX(snap),300)!==snap)throw Error('flower targeting');
-    ship.x=flowerX(snap)-50;damageWithSideLasers();
+    if(rocketTarget(wallTargetX(snap),300)!==snap)throw Error('flower targeting');
+    ship.x=wallTargetX(snap)-50;damageWithSideLasers();
     if(snap.hp>=4)throw Error('beam missed flower');
     bombs=1;fireBomb();if(wallFauna.length||drops.length!==2)throw Error('bomb flower reward');
   `);

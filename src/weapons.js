@@ -161,7 +161,7 @@ function updateRockets(){
     }
     let angle=Math.atan2(s.vy,s.vx);
     const steer=s.orb?EQUIPMENT.ordnance.tiers[1]:profile||EQUIPMENT.ordnance.tiers[1];
-    if(s.target){const desired=Math.atan2(s.target.y-s.y,(wallFauna.includes(s.target)?flowerX(s.target):s.target.x)-s.x);const delta=Math.atan2(Math.sin(desired-angle),Math.cos(desired-angle));angle+=Math.max(-steer.turn,Math.min(steer.turn,delta));}
+    if(s.target){const desired=Math.atan2(s.target.y-s.y,(wallFauna.includes(s.target)?wallTargetX(s.target):s.target.x)-s.x);const delta=Math.atan2(Math.sin(desired-angle),Math.cos(desired-angle));angle+=Math.max(-steer.turn,Math.min(steer.turn,delta));}
     const speed=Math.min(steer.maxSpeed,Math.hypot(s.vx,s.vy)+steer.accel);s.vx=Math.cos(angle)*speed;s.vy=Math.sin(angle)*speed;
   }
 }
@@ -205,8 +205,8 @@ function damageWithSideLasers(){
       if(e.hp<=0){awardKill(ENEMY_POINTS[e.k]||10,e.x,e.y);boom(e.x,e.y,e.k>=2,e.k>=3);const k=dropFor(e);if(k)drops.push(makeDrop(e.x,e.y,k));}}
     for(const e of ground){if(e.hp<=0||e.y<=0||e.y>top||!sideLaserHitsX(x,e.x,21))continue;e.hp-=p.damage;e.flash=6;sideLaserImpact(x,e.y,e.stage>0);hit=true;if(e.hp<=0)destroyGround(e);else addGroundImpact(e,x,e.y);}
     for(const e of wallFauna){
-      if(e.hp>0&&e.y>0&&e.y<=top&&sideLaserHitsX(x,flowerX(e),24)){
-        hitFlower(e,p.damage);hit=true;
+      if(e.hp>0&&e.y>0&&e.y<=top&&sideLaserHitsX(x,wallTargetX(e),24)){
+        hitWallTarget(e,p.damage);hit=true;
       }
     }
     if(typeof damageBossWithSideLaser==='function'&&damageBossWithSideLaser(x,p.width/2,p.damage)){sideLaserImpact(x,boss?boss.y+30:80,true);hit=true;}

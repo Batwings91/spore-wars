@@ -52,6 +52,7 @@ const WALL_FAUNA=Object.freeze({
   snap:{cycle:220,tell:54,active:28,reach:66}
 });
 const WALL_FAUNA_LIMIT=3;
+let spiderTimer=100,spiderSide=1;
 let wallFauna=[],faunaTimer=180,faunaSide=0,faunaCount=0;
 
 const ROUTE_TEMPLATES=Object.freeze({
@@ -137,6 +138,7 @@ function latticeSurface(){
 let broodLattice=null,latticeLevel=0,latticeTimer=180,latticeSpawnedLevel=0;
 
 function resetWorldEncounters(){
+  spiderTimer=100;spiderSide=1;
   wallFauna=[];faunaTimer=180;faunaSide=0;faunaCount=0;
   routeSegment=null;routeLevel=0;routeTimer=240;routeSpawnedLevel=0;
   broodLattice=null;latticeLevel=0;latticeTimer=180;latticeSpawnedLevel=0;
@@ -164,16 +166,16 @@ function spawnWallFauna(kind=faunaCount%2?'snap':'spitter',edge=faunaSide?1:-1){
   wallFauna.push(e);return e;
 }
 
-// Aim at the flower head, independent of the loaded artwork.
-function flowerX(e){return e.x+e.side*22;}
-function hitFlower(e,damage){
+// Use the same target centre with painted or fallback art.
+function wallTargetX(e){return e.kind==='spider'?e.x:e.x+e.side*22;}
+function hitWallTarget(e,damage){
   if(e.hp<=0)return;
-  const x=flowerX(e);
+  const x=wallTargetX(e),bio=e.kind!=='spider';
   e.hp-=damage;e.flash=6;
-  addDamageFloat(x,e.y,damage,true,e);
-  if(e.hp>0){addHitImpact(x,e.y,true);SFX.hit();return;}
-  awardKill(40,x,e.y);boom(x,e.y,true,true);
-  drops.push(makeDrop(x,e.y,'core'));
+  addDamageFloat(x,e.y,damage,bio,e);
+  if(e.hp>0){addHitImpact(x,e.y,bio);SFX.hit();return;}
+  awardKill(40,x,e.y);boom(x,e.y,true,bio);
+  drops.push(makeDrop(Math.max(PX+34,Math.min(PX+PW-34,x)),e.y,'core'));
 }
 function fireSporeOrgan(e){
   const speed=1.15,a=e.aim;
@@ -181,9 +183,51 @@ function fireSporeOrgan(e){
   SFX.plasma();e.flash=8;
 }
 
+// The Foundry reserves one wall for a climber. Ground guns use the other
+// side until it withdraws. A moving spider never crosses a live fixture.
+const SPIDER_LOCK=160,SPIDER_FIRE=220,SPIDER_RETREAT=260;
+function spiderFreeEdge(preferred){
+  return wallFauna.some(e=>e.kind==='spider'&&e.side===-preferred)?-preferred:preferred;
+}
+function updateSpiders(){
+  if(faunaSuppressed()||level<1||level>4){wallFauna=[];return;}
+  if(--spiderTimer<=0&&!wallFauna.length){
+    for(const side of [spiderSide,-spiderSide]){
+      const x=side===1?PX+34:PX+PW-34;
+      // Include floor travel during the climb and leave 80 units at lock.
+      let stop=142;
+      for(const g of ground)if(Math.abs(g.x-x)<75)stop=Math.max(stop,g.y+80+SPIDER_LOCK*1.1/K);
+      if(stop>240)continue;
+      wallFauna.push({kind:'spider',x,y:LH+30,stop,side,age:0,hp:3,aim:-Math.PI/2,flash:0});
+      spiderTimer=600;spiderSide=-side;break;
+    }
+  }
+  for(const e of wallFauna){
+    e.age++;if(e.flash>0)e.flash--;
+    if(e.age<=SPIDER_LOCK){
+      e.y=LH+30-(LH+30-e.stop)*e.age/SPIDER_LOCK;
+      if(e.age===SPIDER_LOCK){
+        e.anchor=worldScroll-e.y*K;
+        // Lead the scrolling mount, while leaving a full second to dodge.
+        e.aim=Math.atan2(ship.y-e.y-(SPIDER_FIRE-SPIDER_LOCK)*1.1/K,ship.x-e.x);
+      }
+    }else{
+      e.y=(worldScroll-e.anchor)/K;
+      if(e.age===SPIDER_FIRE&&Math.hypot(ship.x-e.x,ship.y-e.y)>85){
+        const dx=Math.cos(e.aim),dy=Math.sin(e.aim);
+        eshots.push({x:e.x+dx*19,y:e.y+dy*19,vx:dx*1.35,vy:dy*1.35,ground:true,fauna:'spider'});
+        SFX.plasma();
+      }
+      if(e.age>SPIDER_RETREAT)e.x-=e.side*1.6;
+    }
+  }
+  wallFauna=wallFauna.filter(e=>e.x>PX-32&&e.x<PX+PW+32);
+}
 function updateWallFauna(){
   const suppress=faunaSuppressed();
-  if(worldStage<1||level<6){wallFauna=[];faunaTimer=180;return;}
+  if(worldStage===0){updateSpiders();return;}
+  if(wallFauna[0]?.kind==='spider')wallFauna=[];
+  if(level<6){wallFauna=[];faunaTimer=180;return;}
   if(!suppress&&--faunaTimer<=0&&wallFauna.length<WALL_FAUNA_LIMIT){
     if(spawnWallFauna())faunaTimer=220+(faunaCount%3)*45;
   }
@@ -340,8 +384,42 @@ function wallFaunaOpen(e){
   const v=e.ct<=p.tell?Math.min(1,(p.tell-e.ct)/(e.kind==='snap'?p.tell-p.active:18)):Math.max(0,1-elapsed/18);
   return v*v*(3-2*v);
 }
+function drawWallSpider(e){
+  const art=IMG.foundry_spider,walk=e.age<SPIDER_LOCK||e.age>SPIDER_RETREAT;
+  const brace=Math.min(1,Math.max(0,(e.age-SPIDER_LOCK)/14));
+  const recoil=Math.max(0,1-Math.abs(e.age-SPIDER_FIRE-2)/6);
+  ctx.save();ctx.scale(K,K);ctx.translate(e.x,e.y);ctx.imageSmoothingEnabled=true;
+  ctx.fillStyle='#09070999';ctx.beginPath();ctx.ellipse(1,4,19,23,0,0,Math.PI*2);ctx.fill();
+  // Alternate diagonal pairs. The toes reach out and plant when the mount locks.
+  for(const side of [-1,1])for(let j=0;j<4;j++){
+    const phase=e.age*.27+j*Math.PI+(side<0?Math.PI:0);
+    const stride=walk?Math.sin(phase):0,lift=walk?Math.max(0,Math.cos(phase)):0;
+    ctx.save();ctx.scale(side,1);ctx.translate(7,(j-1.5)*6);
+    ctx.rotate((j-1.5)*.52+stride*.27);
+    ctx.scale(1+brace*.14-lift*.16,j<2?-1:1);
+    if(art)ctx.drawImage(art,262,34,228,179,-3,-7,23,16);
+    else{
+      ctx.strokeStyle='#e7ad56';ctx.lineWidth=2;ctx.beginPath();
+      ctx.moveTo(0,0);ctx.lineTo(12,-4);ctx.lineTo(18,7);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  if(art)ctx.drawImage(art,46,5,164,214,-12,-16,24,32);
+  else{ctx.fillStyle='#bd8234';ctx.beginPath();ctx.ellipse(0,0,11,15,0,0,Math.PI*2);ctx.fill();}
+  const turn=Math.atan2(Math.sin(e.aim+Math.PI/2),Math.cos(e.aim+Math.PI/2));
+  ctx.rotate(turn*brace);ctx.translate(0,3+recoil*3);
+  if(art)ctx.drawImage(art,576,2,128,221,-8,-20,16,28);
+  else{ctx.fillStyle='#c8d6dd';ctx.fillRect(-2,-20,4,21);}
+  if(e.age>=SPIDER_LOCK&&e.age<SPIDER_FIRE+5){
+    const r=e.age>=SPIDER_FIRE?13:4+8*(e.age-SPIDER_LOCK)/(SPIDER_FIRE-SPIDER_LOCK);
+    ctx.globalCompositeOperation='lighter';ctx.drawImage(FOUNDRY_HEAT,-r,-20-r,r*2,r*2);
+  }
+  if(e.flash){ctx.globalAlpha=e.flash/7;ctx.drawImage(FOUNDRY_HEAT,-18,-18,36,36);}
+  ctx.restore();
+}
 function drawWallFauna(){
   for(const e of wallFauna){
+    if(e.kind==='spider'){drawWallSpider(e);continue;}
     const profile=WALL_FAUNA[e.kind],tell=e.ct<=profile.tell,charge=tell?1-e.ct/profile.tell:0;
     ctx.save();ctx.translate(e.x*K,e.y*K);ctx.scale(e.side,1);ctx.lineCap='round';ctx.lineJoin='round';
     const painted=IMG.wall_fauna;

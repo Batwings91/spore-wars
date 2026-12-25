@@ -1,5 +1,9 @@
 # Testing
 
+## Foundry wall spiders
+
+World smoke checks the first climb, clearance, pause and missing artwork, fixed aim, shot count, withdrawal, rocket targeting, debris, reward, boss suppression and a shorter climb with close-range suppression. Watch the left edge of wave 1 and check that the turret turns and glows before firing. Compare both industrial sectors with reduced effects enabled. Fans, lamps and rams should stop cycling while attacks remain visible.
+
 ## Early progression and combat
 
 Ship smoke checks milestone crossings, early rewards, boss limits and bomb availability. Compare B / X with tap during five incoming shots within 150 units. Check a 20-second reminder cooldown, priority over core notices and paused clocks. World smoke checks flower damage and rewards. On Wave 18 inspect the two illuminated routes and the exposed painted rib tips.

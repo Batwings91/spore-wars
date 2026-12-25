@@ -78,7 +78,7 @@ function fireBomb(){if(paused||sectorPending||bombs<=0||bombFx>0)return;bombHint
   rings.push({x:ship.x,y:ship.y,r:20,col:C.white,life:40,big:true});booms.push({x:ship.x,y:ship.y,f:0,life:24,kind:'exp_ring',sc:1});
   for(const e of enemies){if(e.y>-10){e.hp-=6;if(e.hp<=0){awardKill(ENEMY_POINTS[e.k]||10,e.x,e.y);boom(e.x,e.y,true,e.k>=3);}}}
   for(const e of ground)if(e.y>-10&&e.hp>0){e.hp-=6;if(e.hp<=0)destroyGround(e);}
-  for(const e of wallFauna)if(e.y>0&&e.y<LH)hitFlower(e,6);
+  for(const e of wallFauna)if(e.y>0&&e.y<LH)hitWallTarget(e,6);
   wallFauna=wallFauna.filter(e=>e.hp>0);
   bombLattice(6);
   ground=ground.filter(e=>e.hp>0);
@@ -140,8 +140,8 @@ function update(){t++;scroll=(scroll+1.8)%TH;
   for(const s of shots){
     if(s.y<-50)continue;
     for(const e of wallFauna){
-      if(e.hp>0&&e.y>0&&Math.abs(s.x-flowerX(e))<24&&Math.abs(s.y-e.y)<23){
-        hitFlower(e,shotDamage(s,e));s.y=-99;break;
+      if(e.hp>0&&e.y>0&&e.y<LH&&Math.abs(s.x-wallTargetX(e))<24&&Math.abs(s.y-e.y)<23){
+        hitWallTarget(e,shotDamage(s,e));s.y=-99;break;
       }
     }
   }
@@ -188,7 +188,7 @@ function updateGround(){
   if(!suppress&&--groundTimer<=0&&ground.length<cap){
     const n=groundCount,variant=n%3===2?2:Math.floor(n/3)%2,edge=variant?72:45;
     const anchor=worldScroll+X(28),preferred=groundSide?1:-1;
-    const side=variant===2||worldStage===0?preferred:freeWallEdge(preferred,anchor,false);
+    const side=variant===2?preferred:worldStage===0?spiderFreeEdge(preferred):freeWallEdge(preferred,anchor,false);
     if(side){
       const x=variant===2?PX+PW/2:side<0?PX+edge:PX+PW-edge;
       if(variant!==2)groundSide=side<0?1:0;

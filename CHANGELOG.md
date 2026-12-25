@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Mechanical wall spiders and industrial scenery
+
+- Added a painted eight-legged Foundry climber with a locking cannon, one dodgeable shot, close-range protection and mechanical salvage. Reserved its path against turret spawns.
+- Added layered fans, lamps and working pistons to Foundry and Salvage. Extended world smoke for encounter timing, collision clearance, fallback art and destruction. Captured matched scenes against f7acb8f.
+
 ## 2026-12-25 — Early progression and combat balance
 
 - Raised ordinary pickup values through wave 15 and set the first three boss scatters to 60/60/30 cores. Enlarged run totals, marked crossings of 25 and added contextual keyboard and touch bomb prompts.
