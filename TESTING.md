@@ -1,5 +1,9 @@
 # Testing
 
+## Flight depth
+
+World smoke checks the foreground sheet, reusable shadow mask, paused scenes in all five worlds, reduced movement and missing edge artwork. In motion, check that scenery at the sides passes the floor without obscuring sentries, route arrows or lattice nodes. Reduced effects should remove differential scrolling, sway and light pulses. Compare the fighter and boss shadows against both pale ribs and dark metal.
+
 ## Boss destruction and salvage
 
 Campaign smoke checks the three failure waves, immediate kill credit, pause, delayed scatter and automatic recovery with a moving fighter. Inspect all five bosses during the first 40 simulation ticks after detonation. The score strip appears at tick 40, three upgrades and six cores fan out from tick 60 and home in from tick 88. The sector ends at tick 200. Check that reduced effects removes the brief tinted flash.

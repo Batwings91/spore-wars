@@ -31,6 +31,21 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   const check=async code=>{const r=await evalJs('(()=>{'+code+';return true})()');if(r!==true)throw Error('Check failed: '+code+' | '+errors.join(' | '));};
 
   await check(`
+    if(!IMG.foreground||IMG.foreground.width!==1200)throw Error('edge artwork');
+    const original=IMG.foreground,previous=reduceEffects;
+    const mask=flightMask(FIGHTER_MASK);
+    if(mask!==flightMask(FIGHTER_MASK)||!mask.mask.getContext('2d').getImageData(0,0,mask.mask.width,mask.mask.height).data.some((v,i)=>i%4===3&&v>128))throw Error('empty or uncached shadow');
+    newRun();mode='play';ship.inv=0;
+    try{
+      for(let stage=0;stage<5;stage++){
+        worldStage=worldFrom=stage;level=stage*5+1;worldScroll=170;paused=true;
+        const state=JSON.stringify([ship,worldScroll,ground,enemies,t]);
+        stepLogic();render();render();
+        if(JSON.stringify([ship,worldScroll,ground,enemies,t])!==state)throw Error('paused depth drift '+stage);
+        paused=false;
+      }
+      reduceEffects=true;render();delete IMG.foreground;render();
+    }finally{IMG.foreground=original;reduceEffects=previous;paused=false;}
     const draw=ctx.drawImage,centres=[];
     const e={x:240,y:100,t:30,ct:60,tent:[]};
     ctx.drawImage=function(im,x,y,w,h){

@@ -726,7 +726,7 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   for(const st of STARS){const yy=(st.y+scroll*1.6)%H;ctx.fillStyle=st.c;ctx.fillRect(X(PX)+st.x,Math.floor(yy),st.s,st.s);}
   }
   if(mode==='dead'){ctx.restore();return;}
-  drawFaunaBackground();drawRouteSegments();drawBroodLattice();drawGround();drawWallFauna();
+  drawFaunaBackground();drawWorldDepth();drawFlightDepth();drawRouteSegments();drawBroodLattice();drawGround();drawWallFauna();
   for(const e of enemies){drawAirEnemy(e);if(e.flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(e.flash,4)*0.07;drawAirEnemy(e);ctx.restore();}}
 
   drawBoss();drawSideLaserBeams();

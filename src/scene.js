@@ -137,6 +137,121 @@ function drawWorld(){
   if(worldFade>0){paint(worldFrom);ctx.globalAlpha=1-worldFade/150;}
   paint(worldStage);ctx.restore();
 }
+// Coordinates here are logical flight units. The floor and its colliders keep their
+// original scroll. Only these narrow framing pieces move at a different speed.
+const EDGE_ART=[
+  [40,155,38,170],[260,182,42,166],[492,208,52,155],
+  [735,191,47,148],[986,188,44,164]
+];
+function drawWorldDepth(){
+  const stage=worldStage;
+  ctx.save();ctx.scale(K,K);ctx.imageSmoothingEnabled=true;
+  // A cool veil separates the distant floor from live turrets and flying targets.
+  ctx.fillStyle='rgba(9,16,27,.13)';ctx.fillRect(PX,0,PW,LH);
+  if(IMG.foreground){
+    const [sx,sw,w,h]=EDGE_ART[stage];
+    const period=465,scrollY=worldScroll/K*(reduceEffects?1:1.42);
+    ctx.globalAlpha=(1-worldFade/150)*.94;
+    for(const side of [-1,1]){
+      const phase=stage*39+(side===1?245:28);
+      const y=(scrollY+phase)%period;
+      for(const centre of [y-period,y]){
+        if(centre+h/2<0||centre-h/2>LH)continue;
+        ctx.save();ctx.translate(side===1?PX+PW:PX,centre);ctx.scale(-side,1);
+        const sway=reduceEffects?0:Math.sin(worldScroll*.009+side)*.036;
+        ctx.rotate(stage<2?-.065:stage===3?-.18:-.13+sway);
+        // Local spill on the wall follows the passing fixture, never a projectile.
+        if(stage!==3){
+          ctx.save();ctx.globalCompositeOperation='lighter';
+          const pulse=reduceEffects?0:.045*Math.sin(worldScroll*.024+side);
+          ctx.globalAlpha*=.16+pulse;
+          ctx.drawImage(stage===1?THRUST_LIGHT:FOUNDRY_HEAT,-48,-h*.58,114,h*1.16);
+          ctx.restore();
+        }
+        ctx.drawImage(IMG.foreground,sx,0,sw,600,-w*.52,-h/2,w,h);
+        ctx.restore();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+// Cache one soft alpha silhouette per body, independent of display resolution.
+// Atlas coordinates isolate a single sprite. Missing art uses a soft footprint.
+const AIR_MASKS=[
+  ['foundry_fleet',34.5,51.5,0,0,207,309],
+  ['foundry_fleet',39.5,60.5,272,0,237,363],
+  ['foundry_fleet',45,99,544,0,270,594],
+  ['lurker_body',62,52],['crawler_body',50,36],['spore_skimmer',28,40],
+  ['seeder_body',44,44],['needle_body',0,30],['colony_body',0,52],
+  ['late_creatures',68,44,0,0,768,375],['late_creatures',30,34,180,375,408,465]
+];
+const BOSS_MASKS=[
+  ['battleship_hull',160,120],['mech_body',100,60],['matriarch_body',108,68],
+  ['warden_body',108,70],['mothership_body',200,284]
+];
+const RAY_MASK=['ray_wing',26,36];
+const FIGHTER_MASK=['player_hd',39.5,50];
+const flightMasks=new Map();
+function flightMask(spec){
+  const [id,width,h,sx=0,sy=0,sw,sh]=spec,art=IMG[id];
+  const cached=flightMasks.get(spec);
+  if(cached&&cached.art===art)return cached;
+  const w=width||(art?h*art.width/art.height:h);
+  const blur=Math.min(7,1.6+w*.04),pad=Math.ceil(blur*3);
+  const mask=document.createElement('canvas');
+  mask.width=Math.ceil(w+2*pad);mask.height=h+2*pad;
+  const g=mask.getContext('2d');
+  // Draw the source outside the bitmap so only the feathered shadow is retained.
+  g.shadowColor='#00000a';g.shadowBlur=blur;g.shadowOffsetX=mask.width;
+  g.translate(pad-mask.width,pad);
+  if(!art){
+    g.beginPath();g.ellipse(w/2,h/2,w*.43,h*.36,0,0,Math.PI*2);g.fill();
+  }else if(id==='mothership_body'){
+    const a=MOTHER_ART,cut=h*a.cut/art.height;
+    g.drawImage(art,0,0,art.width,a.cut,0,0,w,cut);
+    g.drawImage(art,a.spineX,a.cut,a.spineW,art.height-a.cut,w*a.spineX/art.width,cut,w*a.spineW/art.width,h-cut);
+  }else g.drawImage(art,sx,sy,sw||art.width,sh||art.height,0,0,w,h);
+  const result={art,mask};
+  flightMasks.set(spec,result);
+  return result;
+}
+function castFlightShadow(spec,x,y,lift,angle=0,opacity=.69){
+  const {mask}=flightMask(spec);
+  ctx.save();ctx.translate(x+lift*.58,y+lift);ctx.rotate(angle);
+  ctx.globalAlpha=opacity;ctx.drawImage(mask,-mask.width/2,-mask.height/2);ctx.restore();
+}
+function drawFlightDepth(){
+  ctx.save();ctx.scale(K,K);ctx.imageSmoothingEnabled=true;
+  if(boss&&boss.y>=boss.ty){
+    const fade=bossDying?Math.min(1,bossDying/55):1;
+    castFlightShadow(BOSS_MASKS[boss.kind],boss.x,boss.y+(boss.kind===1?7:0),22,0,.73*fade);
+  }
+  for(const e of enemies){
+    const spec=AIR_MASKS[e.k];
+    if(!spec||e.y<-60)continue;
+    let angle=0;
+    if(e.k===0||e.k===5)angle=Math.sin(e.t*(e.k===0 ? .05:.045)+(e.ph||0))*(e.k===0?-.14:.16);
+    if(e.k===1)angle=Math.sin(e.t*.3)*.12;
+    if(e.k===9&&e.state===2)angle=Math.atan2(e.vy,e.vx)-Math.PI/2;
+    const lift=e.k===4?4:7+spec[2]*.09;
+    castFlightShadow(spec,e.x,e.y,lift,angle);
+    if(e.k===5&&IMG.ray_wing){
+      for(const side of [-1,1]){
+        ctx.save();ctx.translate(e.x,e.y);ctx.rotate(angle);ctx.scale(side,1);
+        castFlightShadow(RAY_MASK,17+side*lift*.58,lift,0,0,.54);
+        ctx.restore();
+      }
+    }
+  }
+  if(!(ship.inv>0&&Math.floor(ship.inv/4)%2===0&&mode==='play')){
+    castFlightShadow(FIGHTER_MASK,ship.x,ship.y,14,(ship.bank||0)*.055,.8);
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha=reduceEffects ? .12:.22+.025*Math.sin(t*.32);
+    ctx.drawImage(THRUST_LIGHT,ship.x-36,ship.y+6,72,54);
+  }
+  ctx.restore();
+}
 function drawWorldNotice(){
   if(worldNotice<=0||mode!=='play'||boss||bossWarn||paused)return;
   const world=WORLDS[worldStage];ctx.save();ctx.globalAlpha=Math.min(1,worldNotice/40,(300-worldNotice)/30);

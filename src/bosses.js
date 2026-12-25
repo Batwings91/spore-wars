@@ -904,6 +904,8 @@ function drawBossArrival(b){
   }
   ctx.restore();
   ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size,size);
+  // The projected shadow follows the actual entrance pose and meets the flight pass at p=1.
+  castFlightShadow(BOSS_MASKS[k],0,k===1?7:0,22+18*(1-p),0,.73*p);
   ctx.scale(1/K,1/K);ctx.translate(-X(b.x),-X(b.y));drawBossBody(b);ctx.restore();
 }
 function drawBoss(){

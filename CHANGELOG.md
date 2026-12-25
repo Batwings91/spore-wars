@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Flight depth and moving scenery
+
+- Added cached soft shadows, reflected engine light and five painted foreground pieces scrolling at 1.42 times floor speed. Reduced effects locks the layers together and stops sway and pulsing. Collision and scroll anchors are unchanged.
+- All seven suites and release audit passed. World smoke checks mask reuse, pause, reduced movement and missing art. Compared staged desktop scenes and checked the final boss in touch emulation.
+
 ## 2026-12-25 — Heart breakup and colony landing
 
 - Split the painted Heart into eleven moving sections over a persistent nebula. Replaced the spiral fallback stars with a seeded scatter. Added a colony landing, gear compression and engine shutdown within the existing 12 seconds.
