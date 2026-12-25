@@ -213,7 +213,7 @@ function pauseScreen(){
   if(!exitConfirm)menuChoice((TOUCH?'':'R  ')+'REDUCE FLASHES AND SHAKE  '+(reduceEffects?'ON':'OFF'),LW/2-130,256,260,36,reduceEffects,11);
   if(!TOUCH)txt('UP/DOWN choose / ENTER select / ESC resume',LW/2,exitConfirm?264:302,'#a4b8c6',9,'center');
 }
-const SHOP_GRID={x:304,y:60,size:70,gap:6,cols:SHOP_COLUMNS};
+const SHOP_GRID={x:292,y:43,size:77,gap:5,cols:SHOP_COLUMNS};
 function shopTileBounds(i){const col=i%SHOP_GRID.cols,row=Math.floor(i/SHOP_GRID.cols);return{x:SHOP_GRID.x+col*(SHOP_GRID.size+SHOP_GRID.gap),y:SHOP_GRID.y+row*(SHOP_GRID.size+SHOP_GRID.gap),w:SHOP_GRID.size,h:SHOP_GRID.size};}
 function shopHitTest(x,y){for(let i=0;i<SHOP.length;i++){const b=shopTileBounds(i);if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return i;}return-1;}
 // Presentation follows the existing 200-tick reward sweep; it never awards cores.
@@ -292,6 +292,37 @@ function drawTraderAnimation(painted){const blink=t%210<9,eyeY=painted?125:139,e
   ctx.save();ctx.translate(X(painted?188:177),X(painted?139:153));ctx.rotate(swing*0.035);ctx.strokeStyle='#d5a94d';ctx.lineWidth=X(1);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(X(swing),X(12));ctx.stroke();ctx.fillStyle='#f2cf70';ctx.beginPath();ctx.arc(X(swing),X(14),X(2),0,Math.PI*2);ctx.fill();ctx.restore();
   const tap=t%150;if(tap<28){const f=tap/28,x=painted?219:198,y=painted?282:279;ctx.globalAlpha=Math.sin(Math.PI*f);ctx.strokeStyle='#f0c86b';ctx.lineWidth=X(1);for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(X(x),X(y),X(3+i*3+f*4),0.2,1.25);ctx.stroke();}ctx.globalAlpha=1;}}
 
+// Keep product portraits independent of the equipped tier and flight mount spacing.
+const SHOP_PRODUCTS={
+  primary:[1,4,270,238],defence:[284,3,205,247],engine:[493,0,275,249],
+  ordnance:[1,273,249,222],support:[250,258,263,246],sideWeapon:[503,258,265,241]
+};
+const SHOP_ICON_SCALE={primary:0.52,defence:0.72,engine:0.72,ordnance:0.34,support:0.72,sideWeapon:0.29,life:0.34};
+function drawShopProduct(id,tier,x,y){
+  const crop=SHOP_PRODUCTS[id];
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  if(id==='life'&&IMG.player_hd){
+    ctx.translate(X(x),X(y));ctx.rotate(Math.PI/5);
+    drawHull(0,0,34*K,43*K);
+  }else if(crop&&IMG.workshop_parts){
+    const scale=K*Math.min(60/crop[2],42/crop[3]);
+    const w=crop[2]*scale,h=crop[3]*scale;
+    ctx.translate(X(x)-w/2,X(y)-h/2);
+    // The orb fin and laser grip share a narrow strip of the sheet at different heights.
+    if(id==='support'||id==='sideWeapon'){
+      const inset=13*scale;
+      ctx.beginPath();
+      if(id==='support'){
+        ctx.rect(0,0,w,h/2);ctx.rect(0,h/2,w-inset,h/2);
+      }else{
+        ctx.rect(inset,0,w-inset,h/2);ctx.rect(0,h/2,w,h/2);
+      }
+      ctx.clip();
+    }
+    ctx.drawImage(IMG.workshop_parts,...crop,0,0,w,h);
+  }else drawEquipmentIcon(id,tier,x,y,SHOP_ICON_SCALE[id]);
+  ctx.restore();
+}
 function shopScreen(){
   ctx.fillStyle='#050a12';ctx.fillRect(0,0,W,H);
   if(IMG.trader_shop){ctx.save();ctx.imageSmoothingEnabled=true;const breath=1.005+Math.sin(t/55)*0.004;ctx.translate(X(145),X(140));ctx.scale(breath,breath);ctx.drawImage(IMG.trader_shop,-X(145),-X(140),W,H);ctx.restore();drawTraderAnimation(true);}
@@ -305,18 +336,23 @@ function shopScreen(){
   const small=(text,x,y,col,size=9,align='left')=>txt(text,x,y,col,size,align);
   const surface=(x,y,w,h,hot)=>{ctx.fillStyle='rgba(7,16,25,0.88)';ctx.fillRect(X(x),X(y),X(w),X(h));ctx.strokeStyle=hot?'#b4e7ee':'#41505a';ctx.lineWidth=hot?2:1;ctx.strokeRect(X(x),X(y),X(w),X(h));};
   small('SALVAGE EXCHANGE',24,22,'#e5d4b7',15);small('WEAPONS / SYSTEMS / PARTS',24,43,'#93a4ae',8);
-  small('AVAILABLE',614,20,'#91a4af',8,'right');txt(save.cores+' cores',614,34,'#b5f1f4',14,'right');
-  small('EQUIPMENT WALL / 4 x 2',304,50,'#a7b6c0',8);
-  const launchFit=savedLoadout(),iconScale={primary:0.52,defence:0.72,engine:0.72,ordnance:0.34,support:0.72,sideWeapon:0.29,life:0.34};
+  small('EQUIPMENT',SHOP_GRID.x,22,'#d3e4ed',15);
+  small('AVAILABLE',470,24,'#a3b6c5',9,'right');
+  txt(save.cores+' cores',614,22,'#b5f1f4',14,'right');
+  const launchFit=savedLoadout();
   SHOP.forEach((it,i)=>{const b=shopTileBounds(i),isLife=it.id==='life',lvl=isLife?lives:equipmentOwned(it),maxed=!isLife&&lvl>=it.maxOwned&&!it.locked,cost=equipmentCost(it,lvl),hot=shopSel===i,can=cost!==null&&save.cores>=cost;
     surface(b.x,b.y,b.w,b.h,hot);
-    if(hot){small('>',b.x+4,b.y+4,'#e8ffff',8);ctx.strokeStyle='#e8ffff';ctx.strokeRect(X(b.x+3),X(b.y+3),X(b.w-6),X(b.h-6));}
+    if(hot){
+      ctx.fillStyle='#164155';ctx.fillRect(X(b.x+1),X(b.y+1),X(b.w-2),X(b.h-2));
+      ctx.fillStyle='#80edff';ctx.fillRect(X(b.x),X(b.y),X(3),X(b.h));
+      small('>',b.x+6,b.y+5,'#e8ffff',8);
+    }
     const previewTier=isLife?Math.max(1,lvl):it.locked?1:Math.max(1,Math.min(it.maxOwned,lvl+1)),fitted=isLife?shopFromSector&&lives>1:it.id==='primary'||it.id==='engine'||launchFit[it.loadoutKey]>0;
-    ctx.save();ctx.globalAlpha=fitted?1:hot?0.95:0.78;drawEquipmentIcon(it.id,previewTier,b.x+b.w/2,b.y+22,iconScale[it.id]);ctx.restore();
+    ctx.save();ctx.globalAlpha=fitted||hot?1:0.75;drawShopProduct(it.id,previewTier,b.x+b.w/2,b.y+23);ctx.restore();
     const state=isLife?(shopFromSector?(lives>1?(lives-1)+' SPARE':'FINAL SHIP'):'AT BREAK'):it.locked?'LOCKED':maxed?'MAX FIT':fitted?'FITTED':'NOT FITTED',price=isLife?'+ '+LIFE_SELL_VALUE+' CORES':cost===null?(maxed?'MAX':'---'):cost+' CORES';
-    small(it.label,b.x+b.w/2,b.y+41,hot?'#f0fbfc':'#c2ced3',7,'center');
-    small(state,b.x+b.w/2,b.y+51,it.locked?'#8fa2ac':fitted?'#a8d3d8':'#71818a',6,'center');
-    small(price,b.x+b.w/2,b.y+61,isLife?(fitted?'#a8e4cf':'#8fa2ac'):cost!==null?(can?'#a8e4cf':'#d4ad91'):'#8fa2ac',6,'center');
+    small(it.label,b.x+b.w/2,b.y+46,hot?'#ffffff':'#e0e8ec',7,'center');
+    small(state,b.x+b.w/2,b.y+56,it.locked?'#a5b7bf':fitted?'#91e4ef':'#a2b4c0',6,'center');
+    small(price,b.x+b.w/2,b.y+66,isLife?(fitted?'#a8e4cf':'#8fa2ac'):cost!==null?(can?'#a8e4cf':'#d4ad91'):'#8fa2ac',6,'center');
   });
   if(shopSel<SHOP.length)shopItem=shopSel;
   const it=SHOP[shopItem],isLife=it.id==='life',lvl=isLife?lives:equipmentOwned(it),maxed=!isLife&&lvl>=it.maxOwned&&!it.locked,cost=equipmentCost(it,lvl),can=cost!==null&&save.cores>=cost,notice=shopInstalled&&shopInstalled.id===it.id?shopInstalled:null,bought=!!(notice&&notice.action!=='sold'),sold=!!(notice&&notice.action==='sold'),candidate=notice||isLife?lvl:it.locked?0:Math.min(it.maxOwned,lvl+1),sellValue=isLife?LIFE_SELL_VALUE:equipmentSellValue(it,lvl),canSell=isLife?shopFromSector&&lives>1:sellValue!==null;

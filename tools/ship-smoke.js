@@ -77,6 +77,32 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     await check("wpn="+gun+";save.engine=2;save.rockets=1;shield=2;podOpen=24;rocketFlash=0;render()");await shot('ship-tier-'+gun);
     await check("const before=JSON.stringify([save,wpn,shield,podOpen,rocketT,rocketSide]);drawEquipmentPreview('weapon',"+gun+",343,120);if(JSON.stringify([save,wpn,shield,podOpen,rocketT,rocketSide])!==before)throw Error('preview mutation');");
   }
+  await check(`
+    const art=IMG.workshop_parts,draw=ctx.drawImage,seen=new Set();
+    if(art?.width!==768||art.height!==512||!IMG.player_hd)throw Error('Workshop art missing');
+    const before=JSON.stringify([save,wpn,shield,lives,shopSel]);
+    ctx.drawImage=function(img,...args){
+      if(img===art||img===IMG.player_hd){
+        if(args.at(-1)<40*K)throw Error('small portrait');
+        seen.add(img===art?args.slice(0,2).join(): 'ship');
+      }
+      return draw.call(this,img,...args);
+    };
+    try{
+      SHOP.forEach(({id},i)=>{
+        const {x,y,w,h}=shopTileBounds(i);
+        for(const [dx,dy] of [[1,1],[w-1,h-1],[w/2,h/2]]){
+          if(shopHitTest(x+dx,y+dy)!==i)throw Error('tile bounds '+id);
+        }
+        if(shopHitTest(x+w+2,y+h/2)!==-1||shopHitTest(x+w/2,y+h+2)!==-1)throw Error('gap '+id);
+        drawShopProduct(id,1,x+w/2,y+23);
+      });
+      if(seen.size!==7||shopHitTest(240,100)!==-1)throw Error('portrait coverage or merchant');
+      delete IMG.workshop_parts;ctx.drawImage=draw;
+      for(const it of SHOP)drawShopProduct(it.id,1,350,100);
+      if(before!==JSON.stringify([save,wpn,shield,lives,shopSel]))throw Error('portrait mutation');
+    }finally{IMG.workshop_parts=art;ctx.drawImage=draw;}
+  `);
   await check("save.weapon=2;save.engine=2;save.shield=2;save.rockets=1;save.orb=1;save.sideLaser=1;save.cores=300;mode='shop';shopSel=0;render()");await shot('ship-workshop');
   await send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});await sleep(250);await shot('ship-workshop-small');await send('Emulation.clearDeviceMetricsOverride');await sleep(250);
   await check("shopFromSector=false;const old=drawShipAssembly;let got;drawShipAssembly=(x,y,loadout)=>{got=loadout;};drawEquipmentPreview('primary',4,0,0);drawShipAssembly=old;if(got.weapon!==4||got.engine!==2||got.shield!==2||got.rockets!==1||got.orb!==1||got.sideLaser!==1)throw Error('preview lost equipment');");

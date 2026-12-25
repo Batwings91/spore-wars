@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Painted Workshop products
+
+- Added six equipment portraits and a larger painted spare ship. Enlarged all seven tiles and their hit areas, improved selection contrast and preserved the live ship preview and legacy artwork fallback.
+- Ship tests cover portraits, tile edges, gaps and fallback. All seven suites and the release audit passed. Reviewed matched desktop and phone-sized captures in tools/smoke-out. Physical phones untested.
+
 ## 2026-12-24 — Combat warnings and interface clarity
 
 - Moved boss health, urgent instructions and upgrade notices into a fixed strip. Improved gap and touch cues, grouped nearby hits by target and cleared combat overlays from defeat. Attack clocks and touch bounds are unchanged.
