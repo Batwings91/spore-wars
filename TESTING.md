@@ -1,5 +1,9 @@
 # Testing
 
+## Campaign ending
+
+Campaign smoke checks final banking, the three scenes with and without artwork, natural completion, initials, skip input and replay. From Wave 25, watch the Heart rupture, the fighter bank across the horizon and the colony appear. Check the captions on a phone and listen for the blast, flight and arrival cues. Repeat with reduced effects and mute enabled. A single tap or Enter should skip to results without starting a new run.
+
 ## Combat clarity on the HD branch
 
 During boss fights check the fixed strip for name, percentage and attack instruction. Trigger an upgrade during a warning and check that both lines fit at 844 × 390. The Warden lane must match the unmarked lane. The Brood Mother gap takes priority over the sac objective until the volley fires. Confirm that hits on separate targets stay separate, and that defeat shows the dim world without guidance or combat numbers. Campaign smoke covers warning thresholds, priority, damage grouping and defeat. Ship smoke covers touch controls.

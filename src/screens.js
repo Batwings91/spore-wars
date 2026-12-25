@@ -222,8 +222,8 @@ function drawVictorySweep(){
   ctx.save();ctx.globalAlpha=fade;
   const y=92+Math.max(0,1-age/30)*10;
   glassPanel(PX+44,y-12,PW-88,76,'#d6b36c');
-  txt('LEVEL '+Math.floor(level/5)+' COMPLETE',LW/2,y,'#f0d59c',24,'center');
-  txt('Salvage secured. Take a breath.',LW/2,y+29,'#c3d3d9',10,'center');
+  txt(level===CAMPAIGN_WAVES?'BROOD MOTHER DEFEATED':'LEVEL '+Math.floor(level/5)+' COMPLETE',LW/2,y,'#f0d59c',24,'center');
+  txt(level===CAMPAIGN_WAVES?'Recovering salvage. Prepare to evacuate.':'Salvage secured. Take a breath.',LW/2,y+29,'#c3d3d9',10,'center');
   const w=PW-128;ctx.fillStyle='#283842';ctx.fillRect(X(PX+64),X(y+48),X(w),X(2));
   ctx.fillStyle='#d6b36c';ctx.fillRect(X(PX+64),X(y+48),X(w*Math.min(1,age/200)),X(2));
   ctx.restore();
@@ -232,7 +232,7 @@ function completeSector(){
   if(!sectorPending)return;
   resetGround();resetWorldEncounters(); // travel resets worldScroll to 0, so anchored scenery encounters must clear too
   sectorBanked=bankRunProgress();sectorDoubled=false;
-  sectorPending=false;mode=level>=CAMPAIGN_WAVES?'victory':'sector';if(mode==='victory')considerHighScore(score);sectorSel=0;t=0;setPaused(false);shots=[];eshots=[];resetRockets();resetSideLasers();
+  sectorPending=false;mode=level>=CAMPAIGN_WAVES?'finale':'sector';sectorSel=0;t=0;setPaused(false);shots=[];eshots=[];resetRockets();resetSideLasers();
 }
 let travelOrigin={x:0,y:0};
 function nextSector(){
@@ -267,8 +267,12 @@ function chooseSector(i){
 }
 function sectorScreen(){
   const won=mode==='victory';
-  playScene();ctx.save();const reveal=Math.min(1,t/30);ctx.globalAlpha=reveal;
-  ctx.fillStyle='rgba(5,10,18,0.66)';ctx.fillRect(X(PX),0,X(PW),H);
+  if(won){
+    ctx.save();ctx.scale(K,K);ctx.imageSmoothingEnabled=true;colonyDawn(280);ctx.restore();
+  }else playScene();
+  ctx.save();const reveal=Math.min(1,t/30);ctx.globalAlpha=reveal;
+  ctx.fillStyle=won?'rgba(5,10,18,0.78)':'rgba(5,10,18,0.66)';
+  ctx.fillRect(X(PX),0,X(PW),H);
   glassPanel(PX+14,16,PW-28,334,'#d6b36c');
   txt(won?'THE BROOD HAS FALLEN':'SECTOR SECURED',LW/2,34,'#d6b36c',11,'center');
   txt(won?'CAMPAIGN COMPLETE':'LEVEL '+Math.floor(level/5)+' COMPLETE',LW/2,57,'#f0d59c',26,'center');

@@ -175,12 +175,41 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   for(let stage=0;stage<5;stage++){
     await check("newRun();mode='play';level="+(stage*5+1)+";worldStage=worldFrom="+stage+";worldFade=0;worldNotice=0;formationGroup=0;spawnFormationGroup();groundTimer=0;updateGround();render()");await shot('campaign-world-'+(stage+1));
     await check("level="+((stage+1)*5)+";bossWarn=0;spawnBoss();boss.y=boss.ty;if(boss.kind!=="+stage+")throw Error('boss order');const b=boss;for(let i=0;i<240;i++){if(b.kind===2||b.kind===3)updateCampaignBoss(b);else if(b.mother)updateMothership(b);else if(b.mech)updateMech(b);}if(eshots.some(s=>!Number.isFinite(s.x+s.y+s.vx+s.vy)))throw Error('bad projectile');render()");await shot('campaign-boss-'+(stage+1));
-    await check("cores=10;bankedCores=0;save.cores=0;"+(stage===4?"score=500;":"")+"bossDying=1;updateBoss();if(!sectorPending)throw Error('boss reward');completeSector();if(save.cores!==10||mode!=="+JSON.stringify(stage===4?'victory':'sector')+")throw Error('completion');completeSector();if(save.cores!==10)throw Error('double bank');t=80;render()");
+    await check("cores=10;bankedCores=0;save.cores=0;"+(stage===4?"score=500;":"")+"bossDying=1;updateBoss();if(!sectorPending)throw Error('boss reward');completeSector();if(save.cores!==10||mode!=="+JSON.stringify(stage===4?'finale':'sector')+")throw Error('completion');completeSector();if(save.cores!==10)throw Error('double bank');t=80;render()");
     if(stage===0)await check("const before=save.cores;return requestDoubleCores().then(()=>{if(!sectorDoubled||save.cores!==before+sectorBanked)throw Error('double cores reward');return true})");
     if(stage<4)await check("chooseSector(0);if(mode!=='shop')throw Error('shop');leaveShop();nextSector();for(let i=0;i<180;i++)stepLogic();if(mode!=='play'||worldStage!=="+(stage+1)+")throw Error('travel');");
   }
+  await check(`
+    if(!IMG.epilogue||!IMG.homebound||!IMG.orbit||highScoreEntry)throw Error('finale assets or early initials');
+    const before=JSON.stringify([score,save,cores,sectorBanked,bankedCores]);
+    for(const frame of [120,300,540]){
+      while(t<frame)stepLogic();
+      render();render();
+      if(mode!=='finale'||JSON.stringify([score,save,cores,sectorBanked,bankedCores])!==before)throw Error('finale drift');
+    }
+    const backup={};
+    try{
+      for(const id of ['epilogue','homebound','orbit','detonation']){backup[id]=IMG[id];delete IMG[id];}
+      for(const frame of [115,300,540]){t=frame;render();}
+    }finally{Object.assign(IMG,backup);}
+    while(t<FINALE_END-1&&mode==='finale')stepLogic();
+    if(mode!=='finale')throw Error('short finale');
+    stepLogic();
+    if(mode!=='victory'||save.cores!==10)throw Error('natural finish');
+  `);
   await check("if(!highScoreEntry)throw Error('victory high-score entry');highScoreEntry.letters=['T','S','T'];submitHighScore();render()");await shot('campaign-victory');
   await check("const w=level;for(let i=0;i<200;i++)stepLogic();if(level!==w||mode!=='victory')throw Error('end must wait');chooseSector(0);if(mode!=='play'||level!==0||worldStage!==0||campaignLoop!==1||bankedCores!==0)throw Error('hard replay reset');spawnWave();if(enemies[0].hp!==2)throw Error('harder HP');mode='victory';chooseSector(1);if(mode!=='title')throw Error('victory menu');newRun();if(campaignLoop)throw Error('normal launch resets challenge');");
+  await check("newRun();mode='play';level=25;sectorPending=true;completeSector();t=120");
+  await key('Enter');
+  await check(`
+    stepLogic();stepLogic();
+    if(mode!=='victory'||campaignLoop||tapped)throw Error('keyboard skip selected replay');
+    newRun();mode='play';level=25;sectorPending=true;completeSector();t=320;
+    const rect=cv.getBoundingClientRect();
+    pressPoint({identifier:8,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height*.52});
+    stepLogic();stepLogic();
+    if(mode!=='victory'||ptr.down||tapped||campaignLoop)throw Error('touch skip selected replay');
+  `);
   await go(BASE+'?wave=24');await evalJs('requestAnimationFrame=()=>0');await sleep(100);await check("newRun();mode='play';stepLogic();if(level!==25||!bossWarn||worldStage!==4)throw Error('debug finale');newRun(1);if(level!==0||worldStage!==0)throw Error('debug harder replay must start at beginning');");
 
   await check("newRun();mode='play';level=11;worldStage=worldFrom=2;worldFade=0;worldNotice=0;ship.inv=0;hint=0;const art=IMG.world_wilds;if(!art||WORLDS[2].asset!=='world_wilds')throw Error('Wilds image');const h=Math.round(art.height*X(PW)/art.width);worldScroll=h-1;render()");await shot('wilds-seam-before');

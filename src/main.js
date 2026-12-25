@@ -34,6 +34,7 @@ function stepLogic(){const gameplay=(mode==='play'||mode==='travel')&&(!paused||
   if(mode==='boot'){bootBeep();if(tapped&&t>60&&(assetsReady||assetsFailed)){SFX.unlock();SFX.preload();mode='title';t=0;}}
   else if(mode==='title'){if(tapped&&t>10){const i=tapSrc==='ptr'?TITLE_BUTTONS.findIndex(b=>ptr.x>=b.x&&ptr.x<=b.x+b.w&&ptr.y>=b.y&&ptr.y<=b.y+b.h):titleSel;if(i===1){shopInstalled=null;mode='shop';}else if(i===2||i===3)titleAudioAction(i,tapSrc==='ptr'?ptr.x:undefined);else if(i===0){newRun();mode='play';t=0;}}}
   else if(mode==='play'){if(!paused){if(slow>0){slow--;if(blink%2===0)update();}else update();}}
+  else if(mode==='finale')updateFinale();
   else if(mode==='travel'){if(!paused)updateSectorTravel();}
   else if(mode==='dead'){if(tapped){if(tapSrc==='key')chooseDead(deadSel);else if(ptr.x>=130&&ptr.x<=330){const i=Math.floor((ptr.y-170)/25);if(i>=0&&i<deadOptions().length&&ptr.y<=170+i*25+23)chooseDead(i);}}}
   else if(mode==='sector'||mode==='victory'){if(tapped&&t>15){if(t<60)t=60;else if(tapSrc==='key')chooseSector(sectorSel);else if(ptr.x>=LW/2-130&&ptr.x<=LW/2+130){const i=Math.floor((ptr.y-174)/42);if(i>=0&&i<sectorOptions().length&&ptr.y<=174+i*42+30)chooseSector(i);}}}
@@ -48,6 +49,7 @@ function render(){
   if(mode==='boot')bootScreen();
   else if(mode==='title')titleScreen();
   else if(mode==='play'){playScene();if(paused)pauseScreen();}
+  else if(mode==='finale')finaleScreen();
   else if(mode==='dead')deadScreen();
   else if(mode==='sector'||mode==='victory')sectorScreen();
   else if(mode==='travel'){sectorTravelScreen();if(paused)pauseScreen();}

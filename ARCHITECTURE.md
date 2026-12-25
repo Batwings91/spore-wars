@@ -17,6 +17,7 @@ No framework, no bundler. The game code is plain classic scripts in `src/`, load
 | `src/bosses.js` | Battleship, Mech and Brood Mother: update, bombs, illustrated and fallback drawing, health bar. |
 | `src/play.js` | Gameplay update(): collisions, drops, pickups, bombs; enemy/ship drawing and drawField(). |
 | `src/screens.js` | HUD panels, play scene, boot, title, pause, game over, sector complete and Workshop screens. |
+| `src/finale.js` | Wave 25 ending, three timed scenes, skip handling and handover to victory and initials. |
 | `src/main.js` | Run transitions (clearScene/quitRun/continueRun), the fixed-step loop, stepLogic() and render(). |
 
 Dev needs no build step. `tools/build.js` inlines the files into `dist/index.html`, copies deferred assets, and ships `CREDITS.txt`; `tools/release-audit.js` verifies the package. Add new code to the file whose topic fits; add a new file only by appending a `<script src>` tag after the files it depends on. `.gitattributes` keeps all detected text at LF in the repository on every development platform.
