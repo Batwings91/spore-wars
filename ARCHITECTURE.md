@@ -159,3 +159,7 @@ Wall fauna, world art, decoration and ground anchors use fractional render coord
 ## Industrial machinery
 
 In sectors 1 and 2, scene.js scrolls eight fan and ram instances on four tracks. Each keeps its six hit points until recycled off screen. play.js handles passing projectiles, bombs and deterministic two-core caches. weapons.js applies lance pulses. The first three eligible destructions per sector can pay out. Reduced effects suppress sparks and flying fragments.
+
+## Enemy audio
+
+audio.js decodes contact.wav on audio unlock. The effects bus plays at most one enemy call every 520 ms, with a 1.35 s cooldown on consecutive repeats. Boss warnings lower the siren under the spoken name at tick 30. Missing audio leaves the original warning intact. Pause cancels active calls.

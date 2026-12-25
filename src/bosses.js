@@ -32,7 +32,7 @@ function finishBoss(b){
   resetRockets();resetSideLasers();SFX.bossTheme(false);
 }
 function updateBoss(){
-  if(bossWarn>0){bossWarn--;if(bossWarn===0)spawnBoss();return;}
+  if(bossWarn>0){bossWarn--;if(bossWarn===120)SFX.announce(campaignBossKind());if(bossWarn===0)spawnBoss();return;}
   if(!boss)return;const b=boss;b.t++;if(b.flash>0)b.flash--;
   // Visual springs advance only with simulation ticks, including during hit flashes.
   if(b.kick>0)b.kick--;

@@ -190,7 +190,7 @@ function bootScreen(){
 let titleSel=0,paused=false,focusPaused=false,adPlaying=false,exitConfirm=false,exitChoice=0,exitWait=0,pauseSel=0,sectorSel=0,deadSel=0,shopItem=0,shopInstalled=null;
 let rewardPending=null,rewardNotice='',rewardNoticeT=0;
 function setPaused(on,fromFocus=false){
-  if(on)SFX.stopLance();
+  if(on){SFX.stopLance();SFX.stopContacts();}
   else if(paused&&mode==='play'&&sideLaserOwned()&&sideLaserPhase){
     const firing=sideLaserPhase===2;
     SFX.lanceSound(firing,firing?lanceBurst:EQUIPMENT.sideWeapon.tiers[1].windup,sideLaserT);

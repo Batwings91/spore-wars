@@ -8,7 +8,34 @@ const SFX=(function(){
   const volume={sound:1,music:1};
   try{for(const k of ['sound','music']){const v=localStorage.getItem('640k.volume.'+k);if(v!==null&&Number.isFinite(Number(v)))volume[k]=Math.max(0,Math.min(1,Number(v)));}}catch(e){}
   const samples={impact:null,burst:null};let sampleLoading=false,lastImpact=-1,lastBurst=-1;
-  function loadSamples(a){if(sampleLoading||!a)return;sampleLoading=true;for(const [k,file] of [['impact','impact.wav'],['burst','enemy-burst.wav']])fetch('assets/'+file).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(b=>a.decodeAudioData(b)).then(b=>samples[k]=b).catch(()=>{});}
+  function loadSamples(a){if(sampleLoading||!a)return;sampleLoading=true;for(const [k,file] of [['impact','impact.wav'],['burst','enemy-burst.wav'],['contact','contact.wav']])fetch('assets/'+file).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(b=>a.decodeAudioData(b)).then(b=>samples[k]=b).catch(()=>{});}
+  // contact.wav: five 1.6 s names in campaign order, then five 1.1 s calls.
+  const calls={chirp:0,gulp:1,hiss:2,servo:3,ratchet:4};
+  const contacts=new Set();
+  let nextCall=0,lastCall='',repeatAt=0;
+  function stopContacts(){
+    for(const source of contacts)source.stop();
+    contacts.clear();nextCall=repeatAt=0;
+  }
+  function contact(offset,length,level,rate){
+    const s=ac.createBufferSource(),gain=ac.createGain();
+    s.buffer=samples.contact;s.playbackRate.value=rate;
+    gain.gain.value=level;s.connect(gain);gain.connect(pcmBus);
+    contacts.add(s);s.onended=()=>{contacts.delete(s);gain.disconnect();};
+    s.start(ac.currentTime,offset,length);
+  }
+  function creature(call,rate=1){
+    if(!samples.contact||muted||!volume.sound||!ctx())return;
+    const now=ac.currentTime;
+    if(now<nextCall||(call===lastCall&&now<repeatAt))return;
+    nextCall=now+.52;repeatAt=now+1.35;lastCall=call;
+    contact(8+calls[call]*1.1,1.1,call==='ratchet'?.17:.25,rate);
+  }
+  function announce(kind){
+    if(!samples.contact||muted||!volume.sound||!ctx())return;
+    stopContacts();nextCall=ac.currentTime+1.85;
+    contact(kind*1.6,1.6,1,.96);
+  }
   function sample(k,rate=1){const a=ctx();if(!a||!samples[k])return false;if(k==='impact'&&a.currentTime-lastImpact<0.045)return true;if(k==='impact')lastImpact=a.currentTime;if(k==='burst'&&a.currentTime-lastBurst<0.06)return true;if(k==='burst')lastBurst=a.currentTime;
     const src=a.createBufferSource();src.buffer=samples[k];src.playbackRate.value=rate;src.connect(pcmBus);src.start();return true;}
   function setVolume(k,v){if(!(k in volume))return;volume[k]=Math.max(0,Math.min(1,Math.round(v*10)/10));try{localStorage.setItem('640k.volume.'+k,String(volume[k]));}catch(e){}
@@ -109,7 +136,7 @@ const SFX=(function(){
     lanceSource.connect(pcmBus);lanceSource.start(0,Math.max(0,ticks-remaining)/60);
   }
   const S={
-    lanceSound,stopLance,
+    lanceSound,stopLance,creature,announce,stopContacts,
     shot:(w)=>{const f=[900,1250,700][w];pcm('shot'+w,0.12,(t)=>Math.sign(Math.sin(2*Math.PI*f*Math.pow(0.35,t/0.12)*t))*0.5*env(t,0.002,0.03)+rnd()*0.15*env(t,0.001,0.015));},
     hit:()=>{if(!sample('impact'))pcm('hit',0.1,(t)=>rnd()*0.7*env(t,0.002,0.03));},
     boom:(big)=>{if(sample('burst',big?0.9:1.15))return;const v=Math.floor(Math.random()*3);pcm('boom'+(big?'B':'S')+v,big?1.1:0.55,explosion(big?1:0.55,v));},
@@ -118,7 +145,11 @@ const SFX=(function(){
     shield:()=>pcm('shield',0.5,(t)=>Math.sin(2*Math.PI*(300+t*1800)*t)*0.5*env(t,0.02,0.25)),
     shieldHit:()=>pcm('shieldHit',0.3,(t,i,st)=>{st.l=(st.l||0)*0.6+rnd()*0.4;return (st.l*2+Math.sin(2*Math.PI*1800*Math.exp(-t*4)*t))*0.5*env(t,0.002,0.09);}),
     die:()=>pcm('die',1.8,explosion(1.6,7)),
-    siren:(bio)=>pcm(bio?'broodArrival':'bossArrival',2.2,arrival(bio,2.2),22050,32767),
+    siren:(bio)=>{
+      const gen=arrival(bio,2.2),voice=!!samples.contact;
+      pcm((bio?'broodArrival':'bossArrival')+voice,2.2,
+        (t,i,st)=>gen(t,i,st)*(voice?1-.72*Math.min(1,Math.max(0,(t-.28)*5)):1),22050,32767);
+    },
     bomb:()=>{pcm('bomb',2.2,explosion(2.4,11));const a=ctx();if(a){const t0=a.currentTime;[220,330,440,660,880].forEach((f,i)=>opl(f,t0+i*0.04,0.5,{mod:2,idx:400,idxDecay:0.1,vol:0.2,a:0.005,d:0.2,s:0.4,r:0.4,bus:pcmBus}));}},
     wave:()=>pcm('waveArrival',0.45,arrival(false,0.45),22050,32767),
     plasma:()=>pcm('plasma',0.2,(t)=>Math.sin(2*Math.PI*(700-t*2500)*t)*0.4*env(t,0.005,0.08)),
@@ -181,7 +212,7 @@ const SFX=(function(){
   // Only the most recently opened/focused game copy may produce audio.
   const AUDIO_KEY='640k.sporewars.audio-owner',audioId=Date.now()+'-'+Math.random();
   let audioChannel=null;
-  function silenceAudio(){stopLance();stopPreview();music(false);if(master)master.gain.value=0;if(ac&&ac.state==='running')ac.suspend().catch(()=>{});}
+  function silenceAudio(){stopLance();stopContacts();stopPreview();music(false);if(master)master.gain.value=0;if(ac&&ac.state==='running')ac.suspend().catch(()=>{});}
   function takeAudio(){if(document.hidden)return;audioBlocked=false;if(master)master.gain.value=externalMuted?0:0.6;
     if(audioChannel)audioChannel.postMessage(audioId);
     try{localStorage.setItem(AUDIO_KEY,audioId);}catch(e){}
@@ -200,7 +231,7 @@ const SFX=(function(){
   function bossTheme(on){/* boss track removed: main theme plays throughout */}
   function loadBoss(){loadTrack('main');}
   function setExternalMute(on){externalMuted=!!on;if(externalMuted)silenceAudio();else if(!document.hidden&&!audioBlocked){if(master)master.gain.value=0.6;if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});}}
-  function toggleMute(){muted=!muted;if(muted)stopLance();if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;try{localStorage.setItem('640k.mute',muted?'1':'0');}catch(e){}return muted;}
+  function toggleMute(){muted=!muted;if(muted){stopLance();stopContacts();}if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;try{localStorage.setItem('640k.mute',muted?'1':'0');}catch(e){}return muted;}
   // Only the off side is handled here: stepLogic() calls music() every step, so switching back on takes effect
   // on the next step for whichever mode is current.
   function toggleMusic(){musicMuted=!musicMuted;if(musicMuted)music(false);try{localStorage.setItem('640k.musicMute',musicMuted?'1':'0');}catch(e){}return musicMuted;}

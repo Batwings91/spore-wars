@@ -140,32 +140,33 @@ function update(){t++;scroll=(scroll+1.8)%TH;
   else if(!sectorPending&&!AUTHORED_WAVES[level-1]&&waveT<=0&&enemies.length<4&&(level+1)%5!==0){spawnWave();}
   updateBoss();updateWorld();updateGround();updateWorldEncounters();
   for(const e of enemies){e.t++;if(e.recoil>0)e.recoil--;
+    if(e.k<2&&e.y>=20&&!e.heard){e.heard=true;SFX.creature('servo',e.k?1.18:.83);}
     if(e.k===0){e.y+=1.1+level*0.04;e.x+=Math.sin(e.t*0.05+e.ph)*1.8;}
     if(e.k===1){e.y+=2.8+level*0.06;}
     if(e.k===9){
       if(e.state===2){e.x+=e.vx;e.y+=e.vy;if(--e.ct<=0){e.state=0;e.ct=150;}}
       else if(e.state===1){e.y+=0.28;if(--e.ct<=0){e.state=2;e.ct=34;e.vx=Math.max(-3.2,Math.min(3.2,(e.aimX-e.x)/26));e.vy=3.7;}}
-      else{e.y+=0.62;e.x+=Math.sin(e.t*0.025+e.ph)*0.28;if(e.y>24&&--e.ct<=45){e.state=1;e.ct=45;e.aimX=ship.x;}}
+      else{e.y+=0.62;e.x+=Math.sin(e.t*0.025+e.ph)*0.28;if(e.y>24&&--e.ct<=45){SFX.creature('hiss',.72);e.state=1;e.ct=45;e.aimX=ship.x;}}
     }
     else if(e.k===10){
       if(e.state===2){e.x+=e.vx;e.y+=e.vy;if(--e.ct<=0){e.state=0;e.ct=140;}}
       else if(e.state===1){e.y+=0.2;if(--e.ct<=0){const dx=e.aimX-e.x,dy=e.aimY-e.y,len=Math.hypot(dx,dy)||1;e.state=2;e.ct=24;e.vx=dx/len*4.1;e.vy=dy/len*4.1;}}
-      else{e.y+=0.78;e.x=Math.max(PX+28,Math.min(PX+PW-28,e.x+Math.sin(e.t*0.055+e.ph)*1.25));if(e.y>20&&--e.ct<=36){e.state=1;e.ct=36;e.aimX=ship.x;e.aimY=ship.y;}}
+      else{e.y+=0.78;e.x=Math.max(PX+28,Math.min(PX+PW-28,e.x+Math.sin(e.t*0.055+e.ph)*1.25));if(e.y>20&&--e.ct<=36){SFX.creature('gulp',.86);e.state=1;e.ct=36;e.aimX=ship.x;e.aimY=ship.y;}}
       if(e.state===2)for(const tip of hunterTipPoints(e))if(Math.hypot(tip.x-ship.x,tip.y-ship.y)<12)hitShip();
     }
     else if(e.k>=6){
       if(e.k===7){e.y+=2.6;e.x=Math.max(PX+20,Math.min(PX+PW-20,e.x+Math.sin(e.t*0.08+e.ph)*2));}
       else{e.y+=e.k===8?0.65:0.9;e.x+=Math.sin(e.t*0.035+e.ph)*0.45;}
-      if(e.y>20&&e.y<LH-100&&--e.ct<=0){const a=Math.atan2(ship.y-e.y,ship.x-e.x),fan=e.k===8?[-0.45,0,0.45]:e.k===6?[-0.18,0.18]:[0];for(const d of fan)eshots.push({x:e.x,y:e.y+12,vx:Math.cos(a+d)*1.8,vy:Math.sin(a+d)*1.8,ground:true,bio:true});e.recoil=10;e.ct=e.k===8?210:e.k===6?180:999;SFX.plasma();}
+      if(e.y>20&&e.y<LH-100&&--e.ct<=0){const a=Math.atan2(ship.y-e.y,ship.x-e.x),fan=e.k===8?[-0.45,0,0.45]:e.k===6?[-0.18,0.18]:[0];for(const d of fan)eshots.push({x:e.x,y:e.y+12,vx:Math.cos(a+d)*1.8,vy:Math.sin(a+d)*1.8,ground:true,bio:true});e.recoil=10;e.ct=e.k===8?210:e.k===6?180:999;SFX.creature('gulp',e.k===8?.82:1.12);SFX.plasma();}
     }
     if(e.k===5){e.y+=1.28+Math.sin(e.t*0.09+e.ph)*0.22;e.x=Math.max(PX+30,Math.min(PX+PW-30,e.x+Math.sin(e.t*0.045+e.ph)*2.15));
-      if(e.y>24&&e.y<LH-105){if(e.ct===36)e.aim=Math.atan2(ship.y-e.y,ship.x-e.x);if(--e.ct<=0){for(const d of [-0.24,0,0.24])eshots.push({x:e.x,y:e.y+13,vx:Math.cos(e.aim+d)*1.65,vy:Math.sin(e.aim+d)*1.65,ground:true,bio:true,family:'ray'});e.recoil=10;e.ct=168+(Math.floor(e.ph*10)&15);SFX.plasma();}}}
+      if(e.y>24&&e.y<LH-105){if(e.ct===36)e.aim=Math.atan2(ship.y-e.y,ship.x-e.x);if(--e.ct<=0){for(const d of [-0.24,0,0.24])eshots.push({x:e.x,y:e.y+13,vx:Math.cos(e.aim+d)*1.65,vy:Math.sin(e.aim+d)*1.65,ground:true,bio:true,family:'ray'});e.recoil=10;e.ct=168+(Math.floor(e.ph*10)&15);SFX.creature('hiss');SFX.plasma();}}}
     if(e.k===3){if(e.y<e.ty)e.y+=0.8;else e.x+=Math.sin(e.t*0.02)*1.2;e.ct--;
-      if(e.ct<=0&&e.y>0){e.recoil=10;e.ct=110;for(let j=-1;j<=1;j++){const a=Math.atan2(ship.y-e.y,ship.x-e.x)+j*0.35;eshots.push({x:e.x,y:e.y+20,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
+      if(e.ct<=0&&e.y>0){e.recoil=10;e.ct=110;for(let j=-1;j<=1;j++){const a=Math.atan2(ship.y-e.y,ship.x-e.x)+j*0.35;eshots.push({x:e.x,y:e.y+20,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.creature('chirp');SFX.plasma();}
       for(const tn of e.tent){const tipx=e.x+Math.sin(e.t*0.05+tn.ph)*tn.len*1.2,tipy=e.y+18+tn.len*1.6;if(ship.inv<=0&&!GOD&&Math.abs(tipx-ship.x)<14&&Math.abs(tipy-ship.y)<16){boom(tipx,tipy,false);hitShip();}}}
-    if(e.k===4){e.y+=0.9;if(e.lunge>0){e.lunge--;e.x+=e.dir*5;}else{e.x+=e.dir*0.6;if(Math.abs(e.y-ship.y)<30&&Math.random()<0.03){e.lunge=22;e.dir=ship.x>e.x?1:-1;}}
+    if(e.k===4){e.y+=0.9;if(e.lunge>0){e.lunge--;e.x+=e.dir*5;}else{e.x+=e.dir*0.6;if(Math.abs(e.y-ship.y)<30&&Math.random()<0.03){SFX.creature('chirp',1.14);e.lunge=22;e.dir=ship.x>e.x?1:-1;}}
       if(e.x<PX+16){e.x=PX+16;e.dir=1;}if(e.x>PX+PW-16){e.x=PX+PW-16;e.dir=-1;}}
-    if(e.k===2){e.y+=0.6;e.ct--;if(e.ct<=0&&e.y>0){e.ct=90;const a=Math.atan2(ship.y-e.y,ship.x-e.x);eshots.push({x:e.x,y:e.y+8,vx:Math.cos(a)*2.4,vy:Math.sin(a)*2.4});SFX.plasma();}}
+    if(e.k===2){e.y+=0.6;e.ct--;if(e.ct<=0&&e.y>0){e.ct=90;const a=Math.atan2(ship.y-e.y,ship.x-e.x);eshots.push({x:e.x,y:e.y+8,vx:Math.cos(a)*2.4,vy:Math.sin(a)*2.4});SFX.creature('ratchet',1.2);SFX.plasma();}}
     if(Math.abs(e.x-ship.x)<R[e.k]+6&&Math.abs(e.y-ship.y)<R[e.k]+10){e.hp=0;boom(e.x,e.y,false,e.k>=3);hitShip();}}
   if(!sectorPending)updateSideLasers();
   // One hit per shot per tick; spent shots (y=-99) must not test enemies still queued above the screen.
@@ -236,7 +237,7 @@ function updateGround(){
     if(suppress||e.y<24||e.y>LH-90)continue;
     e.ct--;
     if(e.ct===45)e.aim=Math.atan2(ship.y-e.y,ship.x-e.x);
-    if(e.ct<=0){if(Math.hypot(ship.x-e.x,ship.y-e.y)>90){for(const spread of (e.variant===1?[-0.12,0.12]:[0])){const a=e.aim+spread,side=spread?Math.sign(spread)*7:0;eshots.push({x:e.x+Math.cos(e.aim)*18-Math.sin(e.aim)*side,y:e.y+Math.sin(e.aim)*18+Math.cos(e.aim)*side,vx:Math.cos(a)*1.7,vy:Math.sin(a)*1.7,ground:true,bio:e.stage>0});}SFX.plasma();}e.ct=e.variant?300:240;}
+    if(e.ct<=0){if(Math.hypot(ship.x-e.x,ship.y-e.y)>90){for(const spread of (e.variant===1?[-0.12,0.12]:[0])){const a=e.aim+spread,side=spread?Math.sign(spread)*7:0;eshots.push({x:e.x+Math.cos(e.aim)*18-Math.sin(e.aim)*side,y:e.y+Math.sin(e.aim)*18+Math.cos(e.aim)*side,vx:Math.cos(a)*1.7,vy:Math.sin(a)*1.7,ground:true,bio:e.stage>0});}SFX.creature(e.stage?'gulp':'ratchet',.92);SFX.plasma();}e.ct=e.variant?300:240;}
   }
   ground=ground.filter(e=>e.y<LH+35&&e.hp>0);
 }

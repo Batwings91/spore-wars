@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Creature sounds and boss announcements
+
+- Added rate-limited organic calls and mechanical movement and attack sounds. Each boss warning identifies the approaching enemy by name.
+- Credited the new Sound recordings and checked the five names, repeat suppression and mute handling with an offline Chrome audio render.
+
 ## 2026-12-25 — Destructible industrial machinery
 
 - Fans and hydraulic rams slow, spark, break apart and leave painted wrecks. Passing shots, bombs and Twin Ion Lances can damage them.

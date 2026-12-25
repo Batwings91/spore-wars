@@ -1,5 +1,9 @@
 # Testing
 
+## Enemy audio
+
+Check waves 5, 10, 15, 20 and 25 for one spoken name per warning. Compare the spider ratchet with a spitter gulp. Check dense formations, pause during speech, sound mute, music-only mute, external mute and a blocked contact.wav request. Existing plasma and siren cues should survive a missing file.
+
 ## Industrial machinery
 
 World smoke checks shot pass-through, one hit per passing shot, lance and bomb damage, the missing damage atlas, fixture recycling and the six-core ceiling in each industrial sector. Check waves 1 and 6 visually for slowing, sparks, broken blades and grounded ram wrecks.

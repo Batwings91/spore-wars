@@ -180,7 +180,7 @@ function hitWallTarget(e,damage){
 function fireSporeOrgan(e){
   const speed=1.15,a=e.aim;
   eshots.push({x:e.x+e.side*(IMG.wall_fauna?38:18),y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,ground:true,bio:true,fauna:'spore',radius:6});
-  SFX.plasma();e.flash=8;
+  SFX.creature('gulp');SFX.plasma();e.flash=8;
 }
 
 // The Foundry reserves one wall for a climber. Ground guns use the other
@@ -216,7 +216,7 @@ function updateSpiders(){
       if(e.age===SPIDER_FIRE&&Math.hypot(ship.x-e.x,ship.y-e.y)>85){
         const dx=Math.cos(e.aim),dy=Math.sin(e.aim);
         eshots.push({x:e.x+dx*19,y:e.y+dy*19,vx:dx*1.35,vy:dy*1.35,ground:true,fauna:'spider'});
-        SFX.plasma();
+        SFX.creature('ratchet');SFX.plasma();
       }
       if(e.age>SPIDER_RETREAT)e.x-=e.side*1.6;
     }
