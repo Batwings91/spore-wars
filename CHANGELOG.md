@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Painted power-ups, turret fire and Seed Matriarch
+
+- Added a deferred atlas for gold B, green W and blue S pickups, directional yellow ground shots, a swelling flower muzzle, five warning streaks and barbed seeds. Preserved fallback drawing, timings, rewards and collision points.
+- Added campaign coverage for the new sprites and missing sheet. Compared staged pickups, charge and volley frames on the HD review branch.
+
 ## 2026-12-25 — HD DOS startup and Salvage Exchange
 
 - Preserved the timed DOS sequence and studio logo with smooth monospaced text. The Exchange compares saved launch fits, highlights banked cores and shows prices, shortfalls, refunds and transaction receipts. Prices and progression are unchanged.

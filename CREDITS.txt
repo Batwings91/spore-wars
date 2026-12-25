@@ -5,7 +5,7 @@ AI-generated content disclosure
 -------------------------------
 Some runtime illustrations are AI-assisted: generated with OpenAI image generation under 640K
 Games' art direction, then selected, edited, encoded and composed by 640K Games. The complete
-runtime list is: foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp,
+runtime list is: ordnance.webp, foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp,
   ground_bunkers.webp, ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png, lurker_body.webp, matriarch_body.webp,
 mech_body.webp, menu_hangar.webp, mothership_body.webp, needle_body.webp,
   player_hull.png, player_hd.webp, seeder_body.webp, spore_skimmer.webp, trader_shop.webp, wall_fauna.png,
@@ -57,6 +57,10 @@ Wave-six lurker body (assets/lurker_body.webp):
   Animated tentacles, charge effect and breathing are drawn by the game code.
   Encoded as quality-90 WebP at original dimensions; transparency preserved exactly.
   Colour encoding is lossy; original lossless versions remain in Git history.
+
+Pickup badges, turret bolt, Seed Matriarch thorn and bloom (assets/ordnance.webp)
+  Original OpenAI ImageGen artwork under 640K Games direction. Source exec-7a55082a-1af4-4ae0-869d-c6efbaa2bb49.png.
+  Transparent six-piece atlas reduced to 768 x 512, WebP quality 94.
 
 World edge artwork (assets/foreground.webp)
   Five original painted foreground pieces. OpenAI ImageGen under 640K Games direction.
@@ -277,7 +281,7 @@ LuminousDragonGames / Parallax Space Scene, CC0 derivatives:
   px_stars_near.png.
 
 OpenAI image generation under 640K Games art direction; original AI-assisted assets:
-  foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp, ground_bunkers.webp,
+  ordnance.webp, foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp, ground_bunkers.webp,
   ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png,
   lurker_body.webp, matriarch_body.webp, mech_body.webp,
   menu_hangar.webp, mothership_body.webp, needle_body.webp, player_hull.png, player_hd.webp,

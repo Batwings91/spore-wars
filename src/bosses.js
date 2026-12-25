@@ -629,6 +629,11 @@ function drawBossShot(s){
   const d=Math.hypot(s.x-s.ox,s.y-s.oy),pulse=Math.sin(t*.28+s.ox);
   ctx.save();ctx.translate(s.x*K,s.y*K);ctx.scale(K,K);ctx.rotate(a);
   ctx.lineJoin='round';ctx.lineCap='round';
+  if(w==='seed'&&IMG.ordnance){
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(IMG.ordnance,305,242,148,261,-6,-9,12,19);
+    ctx.restore();return;
+  }
   // Short-lived muzzle effects stay at the actual launch point.
   if(d<23){
     ctx.save();ctx.translate(0,-d);ctx.globalAlpha=(1-d/23)*.85;
@@ -703,6 +708,7 @@ function drawBossGuides(b){
     }
   }else if(b.kind===2&&b.fireT<=45&&b.aimX!==undefined){
     const a=Math.atan2(b.aimY-b.y,b.aimX-b.x),q=1-b.fireT/45;
+    if(IMG.ordnance)return; // Painted buds below mark the same five bearings.
     for(let j=-2;j<=2;j++)bossGuide(b.x,b.y+26,a+j*.25,31+22*q,q,BOSS_INK.seed);
   }else if(b.mother&&b.volT<=45&&b.gap!==undefined){
     const q=1-b.volT/45;
@@ -983,7 +989,14 @@ function drawBossWarning(b,charge){
     if(b.aimX!==undefined)ctx.rotate(Math.atan2(b.aimY-b.y,b.aimX-b.x)-Math.PI/2);
     for(let j=-2;j<=2;j++){
       const r=8+charge*15;
-      organLight(-Math.sin(j*.25)*r,Math.cos(j*.25)*r,charge);
+      if(IMG.ordnance){
+        ctx.save();ctx.rotate(j*.25);ctx.scale(K,K);ctx.imageSmoothingEnabled=true;
+        // Ghost thorns extend outwards along each firing line before release.
+        ctx.globalCompositeOperation='lighter';
+        ctx.globalAlpha*=.38+.4*charge;
+        ctx.drawImage(IMG.ordnance,305,242,148,261,-3,8,6,23+22*charge);
+        ctx.restore();
+      }else organLight(-Math.sin(j*.25)*r,Math.cos(j*.25)*r,charge);
     }
   }else{
     for(let lane=0;lane<3;lane++){
@@ -1032,7 +1045,11 @@ function drawCampaignBoss(b,notice=true){ctx.save();ctx.translate(X(b.x),X(b.y))
     if(!bossDying&&(b.fireT<=45||b.phase===2)){ctx.globalAlpha*=b.fireT<=45?0.25*(1-b.fireT/45):0.12;ctx.fillStyle='#ffd99a';ctx.beginPath();ctx.ellipse(0,X(-3),X(3),X(7),0,0,Math.PI*2);ctx.fill();}}
   else if(b.kind===3){ctx.fillStyle='#776477';ctx.beginPath();ctx.moveTo(X(-48),X(-9));ctx.lineTo(X(-25),X(-27));ctx.lineTo(0,X(-15));ctx.lineTo(X(25),X(-27));ctx.lineTo(X(48),X(-9));ctx.lineTo(X(18),X(27));ctx.lineTo(0,X(16));ctx.lineTo(X(-18),X(27));ctx.closePath();ctx.fill();ctx.fillStyle='#342535';ctx.fillRect(X(-14),X(-12),X(28),X(28));ctx.fillStyle=b.fireT<=45?'#ffcd86':'#b18484';ctx.beginPath();ctx.ellipse(0,X(3),X(8),X(13),0,0,Math.PI*2);ctx.fill();}
   else if(IMG.matriarch_body){const breath=1+Math.sin(b.t*0.045)*0.012;ctx.scale(breath,breath);ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG.matriarch_body,X(-54),X(-34),X(108),X(68));
-    if(!bossDying&&(b.fireT<=45||b.phase===2)){ctx.globalAlpha*=b.fireT<=45?0.25*(1-b.fireT/45):0.12;ctx.fillStyle='#ffd99a';ctx.beginPath();ctx.ellipse(0,X(23),X(5),X(8),0,0,Math.PI*2);ctx.fill();}}
+    if(!bossDying&&IMG.ordnance){
+      const r=(7+charge*8+kick*3)*K;
+      ctx.translate(0,23*K);ctx.rotate(charge*.8);
+      ctx.drawImage(IMG.ordnance,505,242,242,242,-r,-r,r*2,r*2);
+    }else if(!bossDying&&(b.fireT<=45||b.phase===2)){ctx.globalAlpha*=b.fireT<=45?0.25*(1-b.fireT/45):0.12;ctx.fillStyle='#ffd99a';ctx.beginPath();ctx.ellipse(0,X(23),X(5),X(8),0,0,Math.PI*2);ctx.fill();}}
   else for(let j=-1;j<=1;j++){ctx.fillStyle='#706247';ctx.beginPath();ctx.ellipse(X(j*25),0,X(22),X(28),j*0.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#201724';ctx.lineWidth=X(2);ctx.stroke();ctx.fillStyle=b.fireT<=45?'#ffcd86':'#af7650';ctx.beginPath();ctx.ellipse(X(j*25),X(9),X(7),X(10),0,0,Math.PI*2);ctx.fill();}
   ctx.restore();
   if(!hasPaintedFace(b))drawBossJaws(b,charge,hit,kick);

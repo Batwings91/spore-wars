@@ -610,6 +610,12 @@ function drawCapsule(d,y,p){
   const key=d.k==='w'?'icon_w':d.k==='b'?'icon_b':'icon_s';
   const colour=d.k==='w'?'#75ffce':d.k==='b'?'#ffdf80':'#8acfff';
   ctx.save();ctx.translate(d.x*K,y*K);
+  if(IMG.ordnance){
+    const cx=d.k==='b'?137:d.k==='w'?384:629,r=35*p;
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(IMG.ordnance,cx-116,4,232,232,-r,-r,2*r,2*r);
+    ctx.restore();return;
+  }
   if(IMG[key]){
     ctx.scale(p,p);ctx.beginPath();
     for(let j=0;j<6;j++){const a=j*Math.PI/3;ctx.lineTo(Math.cos(a)*33,Math.sin(a)*33);}
@@ -765,7 +771,15 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
     else drawCapsule(d,d.y+bob,p);}
   for(const s of eshots){
     if(s.weapon){drawBossShot(s);continue;}
-    if(s.fauna==='spore'){drawFaunaProjectile(s);continue;}if(s.family==='ray'){drawRayProjectile(s);continue;}if(s.ground){if(s.bio&&drawOrganicProjectile(s,4.5))continue;ctx.fillStyle=s.bio?'#e58cbd':'#efb65d';ctx.beginPath();ctx.arc(X(s.x),X(s.y),X(4.5),0,Math.PI*2);ctx.fill();ctx.fillStyle=s.bio?'#67334e':'#784b28';ctx.beginPath();ctx.arc(X(s.x-1),X(s.y+1),X(2),0,Math.PI*2);ctx.fill();continue;}
+    if(s.fauna==='spore'){drawFaunaProjectile(s);continue;}if(s.family==='ray'){drawRayProjectile(s);continue;}
+    if(s.ground&&!s.bio&&IMG.ordnance){
+      // Keep the hot head on the collision point, with the tail behind it.
+      ctx.save();ctx.translate(s.x*K,s.y*K);ctx.rotate(Math.atan2(s.vy,s.vx)-Math.PI/2);
+      ctx.imageSmoothingEnabled=true;
+      ctx.drawImage(IMG.ordnance,100,240,73,250,-7*K,-16*K,14*K,21*K);
+      ctx.restore();continue;
+    }
+    if(s.ground){if(s.bio&&drawOrganicProjectile(s,4.5))continue;ctx.fillStyle=s.bio?'#e58cbd':'#efb65d';ctx.beginPath();ctx.arc(X(s.x),X(s.y),X(4.5),0,Math.PI*2);ctx.fill();ctx.fillStyle=s.bio?'#67334e':'#784b28';ctx.beginPath();ctx.arc(X(s.x-1),X(s.y+1),X(2),0,Math.PI*2);ctx.fill();continue;}
     if(IMG.alien_parts){drawAlienPlasma(s);continue;}
     const nm=s.blue?'plasma_blue':'plasma_red';for(let k=1;k<=3;k++){if(!img(nm,s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,1-k*0.2,0.35-k*0.1))blit(PLASMA[1],s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,3-k*0.6);}ctx.globalAlpha=1;if(!img(nm,s.x,s.y,1+(t%8<4?0.1:0)))blit(PLASMA[t%8<4?0:1],s.x,s.y,3);}
   for(const r of rings){if(r.big&&IMG.arrival){drawMegaWave(r);continue;}ctx.globalAlpha=r.life/(r.big?46:30);ctx.strokeStyle=r.col;ctx.lineWidth=r.big?6:3;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r),0,6.283);ctx.stroke();if(r.big){ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r*0.7),0,6.283);ctx.stroke();}}ctx.globalAlpha=1;

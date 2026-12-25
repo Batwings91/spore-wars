@@ -89,6 +89,20 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     }finally{txt=original;}
   `);
   await check(`
+    newRun();mode='play';
+    const sheet=IMG.ordnance,original=ctx.drawImage,seen=[];
+    if(!sheet||sheet.width!==768||sheet.height!==512)throw Error('pickup and seed sheet');
+    drops=['b','w','s'].map((k,i)=>({k,x:220+60*i,y:200}));
+    eshots=[{ground:true,x:230,y:142,vx:0,vy:1}];
+    launchBossShot('seed',{x:300,y:120,vx:0,vy:1,ground:true,bio:true});
+    try{
+      ctx.drawImage=function(image,...args){if(image===sheet)seen.push(args[0]);return original.call(this,image,...args)};
+      render();
+      for(const x of [21,268,513,100,305])if(!seen.includes(x))throw Error('missing painted cell '+x);
+      delete IMG.ordnance;render();
+    }finally{IMG.ordnance=sheet;ctx.drawImage=original;}
+  `);
+  await check(`
     newRun();mode='play';bombs=2;fireBomb();
     const art=IMG.arrival,draw=ctx.drawImage,reduced=reduceEffects;
     let waves=0;
