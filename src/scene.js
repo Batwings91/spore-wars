@@ -112,12 +112,13 @@ function worldArt(stage){const art=IMG[WORLDS[stage].asset];if(!art||stage!==1)r
   return WORLD_ART[stage]=c;}
 let worldStage=0,worldFrom=0,worldFade=0,worldNotice=0,worldScroll=0;
 const worldForWave=wave=>Math.min(4,Math.floor(Math.max(0,wave-1)/5));
-function resetWorld(wave=STARTWAVE+1){worldStage=worldFrom=worldForWave(wave);worldFade=0;worldNotice=240;worldScroll=0;}
+function resetWorld(wave=STARTWAVE+1){worldStage=worldFrom=worldForWave(wave);worldFade=0;worldNotice=240;worldScroll=0;resetMachinery();}
 function updateWorld(){
   worldScroll+=1.1;
   if(worldFade>0)worldFade--;if(worldNotice>0)worldNotice--;
   const next=worldForWave(level);
-  if(next!==worldStage){worldFrom=worldStage;worldStage=next;worldFade=150;worldNotice=300;}
+  if(next!==worldStage){worldFrom=worldStage;worldStage=next;worldFade=150;worldNotice=300;resetMachinery();}
+  advanceMachinery(1.1);
 }
 function drawWorld(){
   const paint=stage=>{
@@ -143,35 +144,88 @@ const EDGE_ART=[
   [40,155,38,170],[260,182,42,166],[492,208,52,155],
   [735,191,47,148],[986,188,44,164]
 ];
-// Recessed machinery moves behind the nearer edge girders. All motion samples
-// worldScroll so pausing freezes both the floor and the working parts.
-function drawFoundryMachinery(){
-  const art=IMG.foundry_spider;
-  if(!art)return;
-  const clock=reduceEffects?0:worldScroll;
-  const offset=worldScroll/K*(reduceEffects?1:1.18);
-  ctx.save();ctx.globalAlpha=(1-worldFade/150)*(worldStage===0 ? .84 : .6);
-  for(const side of [-1,1]){
-    const origin=side<0?PX:PX+PW;
-    const start=(offset+(side<0?62:252))%380;
-    for(const cy of [start-380,start,start+380]){
-      if(cy < -180||cy>LH+45)continue;
-      ctx.save();ctx.translate(origin-side*18,cy);ctx.scale(-side,1);
+// Two copies per track cover the viewport plus both partially visible ends.
+// Keep damage on the moving instance, including across a life loss or Continue.
+let machinery=[],hiddenCaches=0;
+function resetMachinery(){
+  machinery=[];hiddenCaches=0;
+  if(worldStage>1)return;
+  for(const side of [-1,1])for(const ram of [false,true])for(const row of [0,1]){
+    const x=(side<0?PX:PX+PW)-side*(ram?14:18);
+    const y=(side<0?62:252)+(ram?111:0)-380*row;
+    machinery.push({side,ram,x,y,id:row*4+(side>0?2:0)+Number(ram),hp:6,angle:0,heat:0});
+  }
+}
+function advanceMachinery(scrollStep){
+  for(const m of machinery){
+    m.y+=scrollStep/K*(reduceEffects?1:1.18);
+    if(m.y>LH+74){
+      m.y-=760;m.id+=8;m.hp=6;m.heat=0;m.angle=0;
+    }
+    if(m.heat>0)m.heat--;
+    if(!reduceEffects&&m.hp>3)m.angle+=scrollStep*.018*(m.hp===6?1:.48);
+  }
+}
+function drawMachine(m){
+  const art=IMG.foundry_spider,damage=IMG.industrial_damage;
+  const pulse=reduceEffects?0:Math.sin(worldScroll*.036+m.side);
+  if(m.hp<=3&&damage){
+    // Anchor the sheared ram at its foot rather than floating it in the socket.
+    if(m.ram){
+      if(m.hp)ctx.drawImage(damage,110,388,192,355,-22,-54,49,100);
+      else ctx.drawImage(damage,464,464,212,280,-27,-30,54,76);
+    }else ctx.drawImage(damage,m.hp?42:424,24,302,300,-29,-29,58,58);
+  }else if(art&&m.hp){
+    if(m.ram){
+      const stroke=m.hp<=3?8:m.hp<6?6*pulse:12*pulse;
+      ctx.drawImage(art,610,234,61,105,-10,-58+stroke,20,49);
+      ctx.drawImage(art,578,328,128,168,-22,-19,44,65);
+    }else{
       ctx.fillStyle='#0a0b0e';ctx.fillRect(-26,-29,53,58);
-      ctx.save();ctx.rotate(clock*.018);
+      ctx.save();ctx.rotate(m.angle);
       ctx.drawImage(art,19,262,215,210,-19,-19,38,38);ctx.restore();
       ctx.drawImage(art,262,242,244,242,-29,-29,58,58);
-      const pulse=Math.sin(clock*.036+side);
       ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.42+pulse*.12;
       for(const y of [-18,18])ctx.drawImage(FOUNDRY_HEAT,7,y-13,28,26);
       ctx.restore();
-      ctx.translate(-4,111);
-      ctx.drawImage(art,610,234,61,105,-10,-58+12*pulse,20,49);
-      ctx.drawImage(art,578,328,128,168,-22,-19,44,65);
+    }
+  }else{
+    // Keep targets visible even when deferred art is unavailable.
+    ctx.fillStyle='#171c21';ctx.fillRect(-21,-26,42,52);
+    ctx.strokeStyle=m.hp?'#99764c':'#493e39';ctx.lineWidth=3;ctx.strokeRect(-21,-26,42,52);
+    if(m.hp&&m.ram){
+      ctx.fillStyle='#adb4b5';ctx.fillRect(-5,-45+8*pulse,10,48);
+      ctx.fillStyle='#9f5d29';ctx.fillRect(-13,-8,26,47);
+    }else if(m.hp){
+      ctx.save();ctx.rotate(m.angle);ctx.fillStyle='#82878a';
+      for(let i=0;i<6;i++){ctx.rotate(Math.PI/3);ctx.fillRect(0,-3,18,6);}
       ctx.restore();
     }
   }
+  if(m.hp===6||(!m.hp&&!m.heat))return;
+  ctx.save();ctx.translate(m.ram?8:14,m.ram?5:-6);
+  ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha*=m.heat?Math.min(1,m.heat/12):.4;
+  ctx.drawImage(FOUNDRY_HEAT,-16,-16,32,32);
+  if(!reduceEffects&&(m.heat>0||m.hp<=3)){
+    for(let j=0;j<6;j++){
+      const age=(t+j*13+m.id*7)%31;
+      if(age>14)continue;
+      const dx=1.2+Math.sin(j*9),dy=Math.cos(j*5)*2;
+      ctx.strokeStyle=j%2?'#ff943b':'#fff5ab';ctx.lineWidth=.85;
+      ctx.beginPath();ctx.moveTo(age*dx,age*dy+age*age*.064);
+      ctx.lineTo((age+3)*dx,(age+3)*dy+age*age*.064);ctx.stroke();
+    }
+  }
   ctx.restore();
+}
+function drawFoundryMachinery(){
+  for(const m of machinery){
+    if(m.y< -50||m.y>LH+74)continue;
+    ctx.save();ctx.globalAlpha=(1-worldFade/150)*(worldStage===0 ? .84 : .6);
+    ctx.translate(m.x,m.y);ctx.scale(-m.side,1);
+    drawMachine(m);ctx.restore();
+  }
 }
 function drawWorldDepth(){
   const stage=worldStage;

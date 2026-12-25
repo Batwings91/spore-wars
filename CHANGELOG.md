@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Destructible industrial machinery
+
+- Fans and hydraulic rams slow, spark, break apart and leave painted wrecks. Passing shots, bombs and Twin Ion Lances can damage them.
+- Added hidden two-core caches capped at six cores per industrial sector, credited the new damage atlas and extended world smoke coverage.
+
 ## 2026-12-25 — Twin Ion Lances
 
 - Added a live charge meter, countdown and manual discharge by L or tap at 40% charge. Early bursts deliver two, three or five pulses per beam. The full six-pulse automatic cycle and 240-core price are unchanged.

@@ -155,3 +155,7 @@ Asset provenance and processing are recorded in the dated art documents under do
 
 ### Organic effects (2026-09-19)
 Wall fauna, world art, decoration and ground anchors use fractional render coordinates to avoid whole-pixel scroll judder; simulation speed and direction are unchanged. Painted organic wrecks use the three-cell `ground_wrecks.webp` atlas, retaining age-driven Salvage smoke. `spore_globule.png` replaces wall-spitter and biological ground ammunition, with its bright head centred on the unchanged damage circle; `snap_barb.png` ends at the existing snap reach. Every new image has the previous procedural fallback. Full prompts: `docs/organic-effects-20260919.md`.
+
+## Industrial machinery
+
+In sectors 1 and 2, scene.js scrolls eight fan and ram instances on four tracks. Each keeps its six hit points until recycled off screen. play.js handles passing projectiles, bombs and deterministic two-core caches. weapons.js applies lance pulses. The first three eligible destructions per sector can pay out. Reduced effects suppress sparks and flying fragments.

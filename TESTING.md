@@ -1,5 +1,9 @@
 # Testing
 
+## Industrial machinery
+
+World smoke checks shot pass-through, one hit per passing shot, lance and bomb damage, the missing damage atlas, fixture recycling and the six-core ceiling in each industrial sector. Check waves 1 and 6 visually for slowing, sparks, broken blades and grounded ram wrecks.
+
 ## Pass 17 balance comparison
 
 Run `node tools/balance.js example 30` against the served game with Playwright on NODE_PATH. The JSON in tools/smoke-out uses 30 seeds per policy. It records one row per reached sector. Normal damage covers a simple collector, predictive steering with no purchases, pre-equipped pods and two purchase orders. Two invulnerable controls isolate income and affordability across all 25 waves. Only compare completion rates under normal damage. Ticks count active combat, excluding descent and death. No Continue, sale, retained currency or Double Cores. Check natural difficulty and whether new equipment feels rewarding in human play separately.

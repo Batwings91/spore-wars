@@ -229,6 +229,9 @@ function damageWithSideLasers(){
         hitWallTarget(e,p.damage);hit=true;
       }
     }
+    for(const m of machinery){
+      if(m.hp>0&&m.y>=0&&m.y<top&&sideLaserHitsX(x,m.x,m.ram?21:28))hitMachine(m,p.damage);
+    }
     if(typeof damageBossWithSideLaser==='function'&&damageBossWithSideLaser(x,p.width/2,p.damage)){sideLaserImpact(x,boss?boss.y+30:80,true);hit=true;}
     if(typeof damageLatticeWithSideLaser==='function'&&damageLatticeWithSideLaser(x,p.width/2,p.damage)){sideLaserImpact(x,80,true);hit=true;}
   }

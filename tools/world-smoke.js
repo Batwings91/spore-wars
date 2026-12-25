@@ -23,7 +23,11 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(m.method==='Log.entryAdded'&&m.params.entry.level==='error'&&!/favicon|sdk\.crazygames\.com/.test(m.params.entry.text+m.params.entry.url))errors.push('LOG: '+m.params.entry.text+' '+(m.params.entry.url||''));};
   if(typeof ws.on==='function')ws.on('message',onMessage);else ws.addEventListener('message',onMessage);
   const send=(method,params={})=>new Promise((resolve,reject)=>{const i=++id,timer=setTimeout(()=>{delete pending[i];reject(Error('CDP timeout: '+method));},10000);pending[i]={resolve,timer};ws.send(JSON.stringify({id:i,method,params}));});
-  const evalJs=async expr=>(await send('Runtime.evaluate',{expression:expr,returnByValue:true,awaitPromise:true})).result?.value;
+  const evalJs=async expr=>{
+    const r=await send('Runtime.evaluate',{expression:expr,returnByValue:true,awaitPromise:true});
+    if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
+    return r.result?.value;
+  };
   const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(OUT,name+'.png'),Buffer.from(r.data,'base64'));console.log('shot',name);};
   await send('Page.enable');await send('Runtime.enable');await send('Log.enable');await send('Page.navigate',{url:BASE});
   let ready=false;for(let i=0;i<120;i++){await sleep(250);ready=await evalJs("typeof assetsReady!=='undefined'&&(assetsReady||assetsFailed)&&typeof t!=='undefined'&&t>60");if(ready)break;}if(!ready)throw Error('boot timeout');
@@ -162,6 +166,27 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(wallFauna[0].stop<=142)throw Error('short climb');
     ship.x=wallFauna[0].x;ship.y=wallFauna[0].y+33;
     advance(60);if(eshots.some(s=>s.fauna==='spider'))throw Error('point blank shot');
+  `);
+  await check(`
+    newRun();mode='play';level=1;paused=false;resetWorld(1);
+    const fan=machinery[0];
+    shots=[{x:fan.x,y:fan.y,dmg:3,vx:0,vy:-8,g:0}];shootMachinery();shootMachinery();
+    if(fan.hp!==3||shots.length!==1)throw Error('machine shot repeat or absorption');
+    ship.x=fan.x+50;ship.y=300;damageWithSideLasers();
+    if(fan.hp>=3)throw Error('lances missed fan');
+    bombs=1;fireBomb();hitMachine(fan,6);
+    if(fan.hp||drops.filter(d=>d.cache).length!==1)throw Error('bomb or repeated cache');
+    const art=IMG.industrial_damage;IMG.industrial_damage=null;render();IMG.industrial_damage=art;
+    for(const stage of [0,1]){
+      worldStage=stage;resetMachinery();drops=[];
+      let destroyed=0;
+      for(let i=0;i<600;i++){
+        advanceMachinery(10);booms=[];
+        for(const m of machinery)if(m.hp&&m.y>0&&m.y<LH){hitMachine(m,6);destroyed++;}
+      }
+      if(destroyed<30||drops.length!==3||drops.some(d=>!d.cache||d.value!==2))throw Error('machine recycling or cache cap '+stage);
+    }
+    resetWorld(11);if(machinery.length||hiddenCaches)throw Error('industrial state leaked');
   `);
   if(errors.length)throw Error(errors.join('\n'));
   await check(`

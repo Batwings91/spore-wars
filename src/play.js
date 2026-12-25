@@ -77,12 +77,44 @@ function addDamageFloat(x,y,damage,bio=false,target){
 }
 function pickupEvent(text,col){evt=50;evtText=text;evtCol=col;slow=10;rings.push({x:ship.x,y:ship.y,r:10,col,life:30});
   for(let i=0;i<14;i++)booms.push({x:ship.x,y:ship.y,vx:Math.cos(i/14*6.283)*4,vy:Math.sin(i/14*6.283)*4,life:18,col});}
+// Recessed machinery never absorbs a shot meant for a live enemy.
+// Stashes are authored per passing fixture, independent of enemy drop RNG.
+function hitMachine(m,damage){
+  if(!m.hp||m.y<0||m.y>LH||worldStage>1||sectorPending)return;
+  m.hp=Math.max(0,m.hp-damage);m.heat=m.hp?9:38;
+  const x=m.x-m.side*9,y=m.y;
+  if(m.hp){addHitImpact(x,y,false);SFX.hit();return;}
+  SFX.boom(false);
+  booms.push({x,y,life:24,kind:'exp_small',sc:1});
+  if(!reduceEffects)for(let i=0;i<7;i++){
+    const a=(i-3)*.42,speed=1.4+(i*7%5)*.57;
+    booms.push({kind:'shard',industrial:true,blade:!m.ram&&i%2===0,x,y,
+      vx:-m.side*Math.cos(a)*speed,vy:Math.sin(a)*speed,life:22+i*2,spin:i*5,large:i%2===0});
+  }
+  if(hiddenCaches<3&&(m.id+worldStage*2)%5===0){
+    hiddenCaches++;
+    drops.push({k:'core',value:2,x:m.x-m.side*52,y:Math.min(y,LH-100),cache:true});
+  }
+}
+function shootMachinery(){
+  if(worldStage>1||sectorPending)return;
+  for(const s of shots){
+    if(s.y<0||s.y>LH||s.rocket&&s.target)continue;
+    for(const m of machinery){
+      if(!m.hp||m.y<0||m.y>LH||s.lastMachine===m||Math.abs(s.x-m.x)>(m.ram?21:28))continue;
+      const dy=s.y-m.y;
+      if(m.ram?(dy< -19&&!(dy>=-49&&Math.abs(s.x-m.x)<=9)||dy>42):Math.abs(dy)>27)continue;
+      hitMachine(m,shotDamage(s,m));s.lastMachine=m;
+    }
+  }
+}
 function fireBomb(){if(paused||sectorPending||bombs<=0||bombFx>0)return;bombHint=0;bombs--;bombFx=40;shake=18;flash=10;slow=14;SFX.bomb();
   rings.push({x:ship.x,y:ship.y,r:20,col:C.white,life:40,big:true});booms.push({x:ship.x,y:ship.y,f:0,life:24,kind:'exp_ring',sc:1});
   for(const e of enemies){if(e.y>-10){e.hp-=6;if(e.hp<=0){awardKill(ENEMY_POINTS[e.k]||10,e.x,e.y);boom(e.x,e.y,true,e.k>=3);}}}
   for(const e of ground)if(e.y>-10&&e.hp>0){e.hp-=6;if(e.hp<=0)destroyGround(e);}
   for(const e of wallFauna)if(e.y>0&&e.y<LH)hitWallTarget(e,6);
   wallFauna=wallFauna.filter(e=>e.hp>0);
+  for(const m of machinery)hitMachine(m,6);
   bombLattice(6);
   ground=ground.filter(e=>e.hp>0);
   enemies=enemies.filter(e=>e.hp>0);eshots=[];bombBoss();}
@@ -149,7 +181,7 @@ function update(){t++;scroll=(scroll+1.8)%TH;
     }
   }
   wallFauna=wallFauna.filter(e=>e.hp>0);
-  damageLatticeWithShots();
+  damageLatticeWithShots();shootMachinery();
   ground=ground.filter(e=>e.hp>0);
   enemies=enemies.filter(e=>e.hp>0&&e.y<LH+30);if(enemies.some(e=>e.k===3)&&enemies.length>12)enemies=enemies.filter(e=>e.k!==0||e.y>-100);
   for(const s of eshots){s.x+=s.vx;s.y+=s.vy;const radius=s.radius||0;if(Math.abs(s.x-ship.x)<16+radius&&Math.abs(s.y-ship.y)<20+radius){s.y=999;hitShip();}}
@@ -757,7 +789,12 @@ function drawShard(b){
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-b.vx*6,-b.vy*6);ctx.stroke();
   ctx.rotate(b.spin+b.life*(b.large?0.22:-0.36));
   if(b.large)ctx.scale(1.65,1.65);
-  if(worldStage===0&&IMG.foundry_wrecks){
+  if(b.blade&&IMG.foundry_spider){
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(IMG.foundry_spider,106,264,65,74,-5,-10,10,20);
+    ctx.restore();return;
+  }
+  if((worldStage===0||b.industrial)&&IMG.foundry_wrecks){
     ctx.imageSmoothingEnabled=true;
     ctx.drawImage(IMG.foundry_wrecks,384,384,384,384,-8,-8,16,16);
     if(b.life>17){ctx.globalCompositeOperation='lighter';ctx.drawImage(FOUNDRY_HEAT,-7,-7,14,14);}

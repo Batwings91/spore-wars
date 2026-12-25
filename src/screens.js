@@ -368,9 +368,9 @@ function nextSector(){
   shots=[];eshots=[];booms=[];floats=[];rings=[];evt=0;flash=0;shake=0;slow=0;muzz=0;
 }
 function updateSectorTravel(){
-  worldScroll+=t<60?5:2;
+  worldScroll+=t<60?5:2;advanceMachinery(t<60?5:2);
   if(t<60){const p=t/60;ship.x=travelOrigin.x+(LW/2-travelOrigin.x)*p;ship.y=travelOrigin.y-(travelOrigin.y+90)*p*p;}
-  else if(t===60){worldStage=worldFrom=worldForWave(level+1);worldFade=0;worldNotice=0;worldScroll=0;ship.x=LW/2;ship.y=LH+80;}
+  else if(t===60){worldStage=worldFrom=worldForWave(level+1);worldFade=0;worldNotice=0;worldScroll=0;resetMachinery();ship.x=LW/2;ship.y=LH+80;}
   else if(t>=90){const p=Math.min(1,(t-90)/60);ship.y=LH+80-140*(1-(1-p)*(1-p));}
   if(t>=180){mode='play';t=0;waveT=0;tapped=false;ptr.down=false;for(const k in keys)keys[k]=false;}
 }
