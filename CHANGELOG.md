@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Painted fighter wings and weapons
+
+- Integrated painted wings, cannons, pods and laser lances with the existing HD hull in flight and Workshop. Preserved weapon behaviour and procedural fallbacks.
+- Added six-tier firing point and hardware checks. All seven suites and release audit passed. Reviewed paired loadouts, banked firing, workshop and small-screen captures in tools/smoke-out. Physical phone play untested.
+
 ## 2026-12-24 — Painted Rammer and Tendril Hunter
 
 - Added painted shells, articulated fang sections and charge warnings in src/play.js. Kept the procedural fallbacks and attack geometry. Enabled painted Warden blades and cores by default with artTrial=0 for comparison.

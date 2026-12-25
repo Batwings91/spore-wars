@@ -85,6 +85,32 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("for(let i=0;i<GUN.length;i++)if(JSON.stringify(GUN_PORTS[i])!==JSON.stringify(GUN[i].shots.map(s=>s.slice(0,2))))throw Error('gun mount drift');if(EQUIPMENT.ordnance.tiers[1].reload!==180||EQUIPMENT.sideWeapon.tiers[1].width!==14||SHOP[3]!==EQUIPMENT.ordnance||SHOP[5]!==EQUIPMENT.sideWeapon)throw Error('equipment catalogue drift');");
   await check("wpn=MAXW;level=1;kills=lastW=0;bombDrought=0;const random=Math.random;Math.random=()=>0.99;for(let i=0;i<BOMB_DROUGHT_LIMIT-1;i++)if(dropFor({})==='b')throw Error('early forced bomb');if(dropFor({})!=='b'||bombDrought!==0)throw Error('bomb drought');Math.random=()=>0.31;if(dropFor({})!=='b'||bombDrought!==0)throw Error('random bomb');Math.random=random;");
   await check("if(rollCoreValue(0.1)!==1||rollCoreValue(0.91)!==2||rollCoreValue(0.981)!==5||rollCoreValue(0.999)!==10)throw Error('core tiers');newRun();mode='play';cores=0;drops=[{k:'core',value:10,x:ship.x,y:ship.y}];update();if(cores!==10||!floats.some(f=>f.txt==='+10 CORES'&&f.y<LH))throw Error('core value/visible text');");
+  await check(`
+    const sheet=IMG.armament,draw=ctx.drawImage;
+    if(sheet?.width!==560||sheet.height!==709)throw Error('armament atlas missing');
+    const ports=[],parts=[];
+    ctx.save();ctx.resetTransform();
+    try{
+      ctx.drawImage=function(img,x,y,...args){
+        if(img===sheet){
+          if(y===230&&x===45){const m=ctx.getTransform();ports.push([m.e/K,m.f/K]);}
+          parts.push(x);
+        }
+        return draw.call(this,img,x,y,...args);
+      };
+      for(let weapon=0;weapon<GUN.length;weapon++){
+        const fit={weapon,rockets:1,sideLaser:1,shield:0,orb:0,engine:0};
+        ports.length=parts.length=0;
+        drawShipAssembly(0,0,fit,20,4,24,6,1,0,1,10);
+        if(JSON.stringify(ports)!==JSON.stringify(GUN_PORTS[weapon]))throw Error('painted port drift '+weapon);
+        for(const x of [0,195,405])if(parts.filter(n=>n===x).length!==(x===0?1:2))throw Error('missing wing or pod '+x);
+        delete IMG.armament;parts.length=0;
+        drawShipAssembly(0,0,fit,20,4,24,6,1,0,1,10);
+        if(parts.length)throw Error('unexpected atlas draw');
+        IMG.armament=sheet;
+      }
+    }finally{ctx.restore();ctx.drawImage=draw;IMG.armament=sheet;}
+  `);
   await check("mode='play';const old=IMG.player_hull,hd=IMG.player_hd;if(hd?.width!==316)throw Error('HD hull missing');delete IMG.player_hd;render();delete IMG.player_hull;render();IMG.player_hull=old;IMG.player_hd=hd;");await shot('ship-fallback');
 
   await check("if(GUN.length!==6||MAXW!==5||BOLT.length!==6||GUN_PORTS.length!==6)throw Error('tier tables');save.orb=0;newRun();mode='play';ship.inv=0;wpn=5;fireT=0;waveT=999;level=1;formationGroup=AUTHORED_WAVES[0].length;update();if(shots.filter(s=>!s.rocket).length!==6||shots.some(s=>s.dmg!==3))throw Error('Siege fire');render()");await shot('ship-siege');

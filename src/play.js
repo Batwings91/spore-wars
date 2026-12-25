@@ -414,7 +414,19 @@ function drawShieldLayers(count,sx,sy,frame=t,hit=shieldHit){
   ctx.restore();
 }
 // One layered assembly for live flight and previews; structural braces disappear beneath the hull.
-function drawShipConnectors(x,y,loadout){ctx.save();ctx.lineCap='round';
+function drawShipConnectors(x,y,loadout){
+  if(IMG.armament){
+    // The wing runs under the fuselage and ends inside the outermost socket.
+    const span=loadout.sideLaser?51:loadout.rockets?41:[0,17,19,25,29,36][loadout.weapon];
+    if(span){
+      const depth=span>30?25:19;
+      ctx.save();ctx.imageSmoothingEnabled=true;
+      ctx.drawImage(IMG.armament,0,0,560,210,(x-span)*K,(y+6-depth)*K,span*2*K,depth*K);
+      ctx.restore();
+    }
+    return;
+  }
+  ctx.save();ctx.lineCap='round';
   if(loadout.rockets)for(const side of [-1,1]){ctx.strokeStyle='#0e1820';ctx.lineWidth=X(7);ctx.beginPath();ctx.moveTo(X(x+side*5),X(y+4));ctx.lineTo(X(x+side*35),X(y-5));ctx.stroke();ctx.strokeStyle='#78888d';ctx.lineWidth=X(1);ctx.stroke();}
   if(loadout.sideLaser)for(const side of [-1,1]){ctx.strokeStyle='#0d171f';ctx.lineWidth=X(9);ctx.beginPath();ctx.moveTo(X(x+side*5),X(y+4));ctx.lineTo(X(x+side*45),X(y-5));ctx.stroke();ctx.strokeStyle='#64777f';ctx.lineWidth=X(1);ctx.stroke();}
   ctx.restore();}
@@ -436,7 +448,10 @@ function drawShipAssembly(x,y,loadout,frame=t,gunFlash=0,pods=0,podFlash=0,podSi
   ctx.rotate(bank*0.055);ctx.scale(1-bank*bank*0.105,1);
   drawEquipmentModule('engine',loadout.engine,0,0,{frame,bank});
   ctx.restore();
+  ctx.save();ctx.translate(x*K,y*K);ctx.rotate(bank*.035);ctx.translate(-x*K,-y*K);
   drawShipConnectors(x,y,loadout);
+  if(IMG.armament)drawEquipmentModule('primary',loadout.weapon,x,y,{frame,flash:gunFlash});
+  ctx.restore();
   ctx.save();ctx.translate(x*K,y*K);ctx.rotate(bank*0.055);ctx.scale(1-bank*bank*0.105,1);
   drawHull(0,0);
   if(IMG.player_hd&&Math.abs(bank)>0.04){
@@ -447,7 +462,7 @@ function drawShipAssembly(x,y,loadout,frame=t,gunFlash=0,pods=0,podFlash=0,podSi
   }
   ctx.restore();
   ctx.save();ctx.translate(x*K,y*K);ctx.rotate(bank*.035);ctx.translate(-x*K,-y*K);
-  drawEquipmentModule('primary',loadout.weapon,x,y,{frame,flash:gunFlash});
+  if(!IMG.armament)drawEquipmentModule('primary',loadout.weapon,x,y,{frame,flash:gunFlash});
   drawEquipmentModule('ordnance',loadout.rockets,x,y,{frame,open:pods,flash:podFlash,side:podSide});
   drawEquipmentModule('defence',loadout.shield,x,y,{frame,flash:shieldFlash});
   drawEquipmentModule('support',loadout.orb,x,y,{frame});
