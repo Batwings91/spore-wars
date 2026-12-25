@@ -98,6 +98,22 @@ const BATTLESHIP_MOUNT=(()=>{
   return o;
 })();
 function bossFlinch(part){return ((part.hurt||0)/10)**2;}
+// Atlas coordinates in pixels. Destination units follow the current boss transform.
+const BOSS_PARTS={
+  turret:[34,20,442,465],vent:[520,117,508,280],vane:[1190,0,184,481],
+  petal:[76,505,210,506],wing:[350,525,682,456],blade:[1038,570,490,404],
+  piston:[1190,177,184,304],barrel:[212,260,84,220]
+};
+function bossPart(name,x,y,w,h){
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(IMG.boss_parts,...BOSS_PARTS[name],x,y,w,h);
+}
+function mechLink(x,y,tx,ty,width){
+  ctx.save();ctx.translate(x*K,y*K);ctx.rotate(Math.atan2(ty-y,tx-x)+Math.PI/2);
+  const length=Math.hypot(tx-x,ty-y);
+  bossPart('piston',-width*K/2,(-length-2)*K,width*K,(length+5)*K);
+  ctx.restore();
+}
 function drawBattleshipHull(b){
   ctx.save();ctx.imageSmoothingEnabled=true;
   const hit=bossFlinch(b),kick=(b.kick||0)/12;
@@ -110,6 +126,11 @@ function drawBattleshipHull(b){
     for(let i=0;i<4;i++){
       const power=Math.min(1,Math.max(0,charge*5-i));
       const y=i*9,slide=power*5+kick*2+Math.sin(b.t*.09+i)*.6;
+      if(IMG.boss_parts){
+        bossPart('vent',(-7+slide)*K,y*K,14*K,8*K);
+        if(power)organLight(0,y+4,power);
+        continue;
+      }
       ctx.fillStyle='#17242e';ctx.fillRect(X(-6),X(y),X(13),X(8));
       ctx.fillStyle=hit>.2?'#ff985b':power?'#85ecff':'#436777';
       ctx.fillRect(X(-5),X(y+2),X(10),X(3));
@@ -127,6 +148,18 @@ function drawBattleshipHull(b){
 function drawBattleshipTurret(b,tu){
   const x=b.x+tu.dx,y=b.y+tu.dy;ctx.save();ctx.translate(X(x),X(y));
   ctx.rotate(.28*bossFlinch(tu));
+  if(IMG.boss_parts&&tu.hp>0){
+    ctx.rotate(Math.atan2(ship.y-y,ship.x-x)-Math.PI/2);
+    const recoil=(tu.kick||0)*.45+bossFlinch(tu)*3;
+    bossPart('turret',-14*K,(-14-recoil)*K,28*K,29*K);
+    if(!bossDying&&b.y>=b.ty&&tu.ct<25)organLight(0,0,1-tu.ct/25);
+    ctx.restore();return;
+  }
+  if(IMG.foundry_wrecks&&tu.hp<=0){
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(IMG.foundry_wrecks,0,0,384,384,-15*K,-14*K,30*K,30*K);
+    ctx.restore();return;
+  }
   ctx.drawImage(BATTLESHIP_MOUNT,X(-14),X(-14));
   if(tu.hp<=0){
     ctx.fillStyle='#080d12';ctx.beginPath();ctx.ellipse(0,0,X(8),X(7),0,0,Math.PI*2);ctx.fill();
@@ -158,6 +191,11 @@ function drawMechArt(b){
     const fold=bossFlinch(b),brace=1-stride;
     const kneeY=row*(22-7*fold)+gait*5,footY=row*(31+4*brace-6*fold)-gait*4;
     const knee=44+brace*4-6*fold,foot=51+brace*8-9*fold+gait*b.dir*5;
+    if(IMG.boss_parts){
+      mechLink(side*20,row*8,side*knee,kneeY,12);
+      mechLink(side*knee,kneeY,side*foot,footY,9);
+      continue;
+    }
     ctx.beginPath();ctx.moveTo(X(side*20),X(row*8));ctx.lineTo(X(side*knee),X(kneeY));ctx.lineTo(X(side*foot),X(footY));
     for(const [w,col] of [[9,'#141b22'],[6,'#667073'],[2,'#bab5a5']]){ctx.strokeStyle=col;ctx.lineWidth=X(w);ctx.stroke();}
     ctx.fillStyle='#252e35';ctx.beginPath();ctx.arc(X(side*knee),X(kneeY),X(4),0,Math.PI*2);ctx.fill();
@@ -180,10 +218,13 @@ function drawMechArt(b){
         ctx.beginPath();ctx.arc(0,0,X(13-8*charge),start,start+2.2);ctx.stroke();
       }
     }
-    ctx.fillStyle='#19242c';ctx.fillRect(X(-4),X(-11-recoil),X(8),X(12));
-    ctx.fillStyle='#bbb7a8';ctx.fillRect(X(-4),X(-11-recoil),X(1.5),X(10));
-    ctx.fillStyle='#63696a';ctx.fillRect(X(2.5),X(-11-recoil),X(1.5),X(10));
-    ctx.fillStyle=charge>0||fire>0?'#f4ad67':'#713f38';ctx.fillRect(X(-3),X(-1),X(6),X(2));
+    if(IMG.boss_parts)bossPart('barrel',-4*K,(-12-recoil)*K,8*K,14*K);
+    else{
+      ctx.fillStyle='#19242c';ctx.fillRect(X(-4),X(-11-recoil),X(8),X(12));
+      ctx.fillStyle='#bbb7a8';ctx.fillRect(X(-4),X(-11-recoil),X(1.5),X(10));
+      ctx.fillStyle='#63696a';ctx.fillRect(X(2.5),X(-11-recoil),X(1.5),X(10));
+      ctx.fillStyle=charge>0||fire>0?'#f4ad67':'#713f38';ctx.fillRect(X(-3),X(-1),X(6),X(2));
+    }
     if(charge>0||fire>0){ctx.globalAlpha*=Math.max(charge*0.5,fire);ctx.fillStyle=fire>0?'#ffe1b5':'#ed8c57';ctx.beginPath();ctx.ellipse(0,0,X(2+fire*3),X(2+fire*6),0,0,Math.PI*2);ctx.fill();}
     ctx.restore();
   }
@@ -389,6 +430,10 @@ function drawPhaseForm(b,front){
       for(let i=0;i<12;i++){
         const p=ramp(i*2,34),len=26+p*(i%2?31:42)+beat*2;
         ctx.save();ctx.rotate(i*Math.PI/6+.65*(1-p)+.06*Math.sin(b.t*.055));
+        if(IMG.boss_parts){
+          bossPart('petal',-13,13,26,len-13);
+          ctx.restore();continue;
+        }
         const silk=ctx.createLinearGradient(0,18,0,len);
         silk.addColorStop(0,'#411336');silk.addColorStop(.69,'#ae3158');silk.addColorStop(1,'#ffc178');
         ctx.beginPath();ctx.moveTo(-7,16);ctx.quadraticCurveTo(-20,len*.74,4,len);
@@ -403,6 +448,10 @@ function drawPhaseForm(b,front){
         // Retract the hull covers and telescope three banks of hot radiators.
         for(let j=0;j<3;j++){
           const p=ramp(j*8,29),x=62+p*(35-j*4),y=-43+21*j;
+          if(IMG.boss_parts){
+            bossPart('vent',52,y-5,x-52,20);
+            continue;
+          }
           ctx.beginPath();ctx.moveTo(52,y);ctx.lineTo(x,y-6);ctx.lineTo(x-3,y+12);ctx.lineTo(52,y+16);outline('#4c565f');
           ctx.fillStyle='#b7b7aa';ctx.fillRect(x-4,y-4,2,14);
           for(let h=0;h<3;h++){ctx.fillStyle=h===1?'#ffdf7c':'#ff732b';ctx.fillRect(x-22,y+h*4,16,2);}
@@ -414,6 +463,10 @@ function drawPhaseForm(b,front){
           const p=ramp(j*13,32);
           ctx.save();ctx.rotate(1.8-p*(1.46-j*.55)+beat*.04);
           const h=12+p*(43-7*j);
+          if(IMG.boss_parts){
+            bossPart('vane',-10,-h,20,h+6);glow(0,-h+4,5+beat);
+            ctx.restore();continue;
+          }
           ctx.beginPath();ctx.moveTo(-8,0);ctx.lineTo(-5,-h+9);ctx.lineTo(4,-h);ctx.lineTo(9,-9);ctx.lineTo(5,0);outline('#516175');
           ctx.fillStyle='#afc5cb';ctx.fillRect(-5,-h+10,2,h-10);
           ctx.fillStyle='#111b30';ctx.fillRect(-2,-h+9,6,h-9);
@@ -430,7 +483,8 @@ function drawPhaseForm(b,front){
             const width=h+8,height=width*.5;
             ctx.imageSmoothingEnabled=true;
             ctx.rotate(.08*Math.sin(b.t*.07+j));
-            ctx.drawImage(IMG.trial_parts,0,0,512,256,-8,-height*.43,width,height);
+            if(IMG.boss_parts&&j===1)bossPart('blade',-8,-height*.4,width+6,height*1.45);
+            else ctx.drawImage(IMG.trial_parts,0,0,512,256,-8,-height*.43,width,height);
             const shadow=ctx.createRadialGradient(7,0,1,7,0,14);
             shadow.addColorStop(0,'#170d20c9');shadow.addColorStop(1,'#170d2000');
             ctx.fillStyle=shadow;ctx.fillRect(-7,-14,28,28);
@@ -452,6 +506,13 @@ function drawPhaseForm(b,front){
         // Wing membranes open in sequence from the top of the spine down.
         for(let j=0;j<5;j++){
           const p=ramp(j*7,34),x=40+p*(78-j*3),y=-55+j*22;
+          if(IMG.boss_parts){
+            const span=x-22;
+            ctx.save();ctx.translate(22,y);ctx.rotate(.04*Math.sin(b.t*.12-j));
+            bossPart('wing',0,-19,span,64);
+            glow(span*.84,1,5+beat);
+            ctx.restore();continue;
+          }
           const wing=ctx.createLinearGradient(35,y,x,y);
           wing.addColorStop(0,'#280e23');wing.addColorStop(.76,'#862e45');wing.addColorStop(1,'#f5aa76');
           ctx.beginPath();ctx.moveTo(22,y);ctx.quadraticCurveTo(x-8,y-40,x,y+10+beat*3);
@@ -469,12 +530,20 @@ function drawPhaseForm(b,front){
     if(k===0){
       const gap=5+open*6;
       for(const side of [-1,1]){
+        if(IMG.boss_parts){
+          ctx.save();ctx.translate(side*gap,0);ctx.rotate(Math.PI/2);
+          bossPart('vent',-22,-4,43,8);ctx.restore();continue;
+        }
         ctx.fillStyle='#352324';ctx.fillRect(side*gap-3,-23,6,43);
         for(let i=0;i<7;i++){ctx.fillStyle=i%2?'#ffc651':ink;ctx.fillRect(side*gap-2,-22+6*i,4,4);}
       }
       glow(0,0,14+beat*3);
     }else if(k===1){
       for(const s of [-1,1]){
+        if(IMG.boss_parts){
+          ctx.save();ctx.scale(s,1);ctx.translate(0,5);ctx.rotate(1.12);
+          bossPart('vane',-4,-27,8,29);ctx.restore();continue;
+        }
         ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,5);ctx.lineTo(15*s,-7);ctx.lineTo(24*s,-7);ctx.stroke();
       }
       glow(0,4,9+beat);

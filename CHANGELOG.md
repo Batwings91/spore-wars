@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Painted boss transformations
+
+- Added painted armour and biological parts for all five transformations, with articulated Mech hardware and rotating Battleship mounts. See docs/boss-parts.md. The final boss warning still crosses the wings.
+- All seven suites and asset audit passed. Matched 42 frames per boss in tools/smoke-out with identical recorded positions, HP, firing timers and projectile data. Physical phones untested.
+
 ## 2026-12-24 — Painted island and Brood Lattice
 
 - Painted the Wave 18 island inside its existing solid boundary and replaced Wave 23 vessels, resting buds, active organs and ruptured husks. Preserved lane markers, target rings, timings and fallbacks.

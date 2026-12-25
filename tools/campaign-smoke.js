@@ -86,6 +86,22 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       }
     }
     if(boss.phaseStart!==start||boss.phase!==2)throw Error('phase restarted '+k);
+    {
+      const sheet=IMG.boss_parts,draw=ctx.drawImage,seen=[];
+      if(sheet?.width!==1536||sheet.height!==1024)throw Error('boss sheet missing');
+      const before=JSON.stringify([boss,eshots]);
+      ctx.drawImage=function(im,x,...args){
+        if(im===sheet)seen.push(x);
+        return draw.call(this,im,x,...args);
+      };
+      try{
+        drawPhaseForm(boss,false);
+        const name=['vent','vane','petal','blade','wing'][k];
+        if(seen.length!==[6,4,12,2,10][k]||seen.some(x=>x!==BOSS_PARTS[name][0]))throw Error('phase parts '+name);
+        seen.length=0;delete IMG.boss_parts;render();
+        if(seen.length||before!==JSON.stringify([boss,eshots]))throw Error('phase fallback '+k);
+      }finally{ctx.drawImage=draw;IMG.boss_parts=sheet;}
+    }
     newRun();mode='play';level=5*(k+1);spawnBoss();const b=boss;b.y=b.ty;
     b.fireT=b.volT=46;for(const part of b.turrets)part.ct=80;
     shots=[{x:b.x,y:b.y,dmg:1}];updateBoss();shots=[];
@@ -187,7 +203,7 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     };
     try{render();delete IMG.trial_parts;render();}
     finally{ctx.drawImage=draw;IMG.trial_parts=sheet;}
-    if(blades!==6||coresDrawn!==4||JSON.stringify([boss,drops])!==state)throw Error('trial paint or fallback');
+    if(blades!==4||coresDrawn!==4||JSON.stringify([boss,drops])!==state)throw Error('trial paint or fallback');
     render();
   `);
   await shot('painted-trial');
