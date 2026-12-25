@@ -155,10 +155,34 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     finger('start',0,280,240);tap(590,340);
     if(!paused||ptr.down)throw Error('touch pause');
     finger('end',0,280,240);const frozen=t;stepLogic();if(t!==frozen)throw Error('pause advanced');
+    tap(320,273);if(!paused||!reduceEffects)throw Error('touch comfort toggle');
     tap(320,188);if(paused)throw Error('resume');
     newRun();mode='play';setPaused(false);render();
   `);
   await shot('touch-controls');
+  await check("setPaused(true);render()");await shot('touch-pause');
+  await go(BASE);await evalJs('requestAnimationFrame=()=>0');await sleep(100);
+  await check(`
+    if(!reduceEffects)throw Error('comfort preference lost');
+    newRun();mode='play';setPaused(false);
+    pickupEvent('SHIELD',C.cyan);if(flash!==0||!rings.length)throw Error('pickup flash');
+    flash=14;shake=20;bombFx=40;
+    const draw=drawField,fill=ctx.fillRect,transforms=[],flashes=[];
+    try{
+      drawField=()=>{const m=ctx.getTransform();transforms.push([m.e,m.f]);};
+      ctx.fillRect=function(x,y,w,h){
+        if(x===X(PX)&&y===0&&w===X(PW)&&h===H)flashes.push(this.globalAlpha);
+        return fill.call(this,x,y,w,h);
+      };
+      playScene();
+      if(flashes.length||transforms[0].some(Boolean))throw Error('comfort overlay or shake');
+      setPaused(true);window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR'}));
+      if(reduceEffects||!paused)throw Error('keyboard comfort toggle');
+      setPaused(false);playScene();
+      if(flashes.length!==1||flashes[0]>.25)throw Error('combined flash');
+    }finally{drawField=draw;ctx.fillRect=fill;}
+    newRun();mode='play';
+  `);
   await check(`
     const r=cv.getBoundingClientRect();
     function tap(x,y){

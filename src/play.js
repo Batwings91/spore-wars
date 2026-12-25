@@ -43,7 +43,7 @@ function addFloat(x,y,txt,col,big,life=60){
   floats.push({x,y,txt,col,life,big});
 }
 function addDamageFloat(x,y,damage,bio=false){addFloat(x+16,y+8,'-'+damage,bio?'#ffb69f':'#ffd07c',false,28);}
-function pickupEvent(text,col){evt=50;evtText=text;evtCol=col;flash=6;slow=10;rings.push({x:ship.x,y:ship.y,r:10,col,life:30});
+function pickupEvent(text,col){evt=50;evtText=text;evtCol=col;slow=10;rings.push({x:ship.x,y:ship.y,r:10,col,life:30});
   for(let i=0;i<14;i++)booms.push({x:ship.x,y:ship.y,vx:Math.cos(i/14*6.283)*4,vy:Math.sin(i/14*6.283)*4,life:18,col});}
 function fireBomb(){if(paused||bombs<=0||bombFx>0)return;bombs--;bombFx=40;shake=18;flash=10;slow=14;SFX.bomb();
   rings.push({x:ship.x,y:ship.y,r:20,col:C.white,life:40,big:true});booms.push({x:ship.x,y:ship.y,f:0,life:24,kind:'exp_ring',sc:1});
@@ -217,6 +217,8 @@ function seg(x,y,r,fill,edge){ctx.fillStyle=edge;ctx.fillRect(Math.round(x-r-1),
 // The endpoint expression matches the existing tip collision in update().
 const LURKER_BANDS=[[1,5],[6,10],[11,14]]; // segment ranges sharing one stroke width, base to tip
 function drawLurkerArt(e){
+  // Keep moving joints and the breathing shell on the same fractional grid.
+  const px=v=>v*K;
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
   for(let j=0;j<e.tent.length;j++){
     const tn=e.tent[j],sw=Math.sin(e.t*0.05+tn.ph);
@@ -230,21 +232,21 @@ function drawLurkerArt(e){
     // and this was the single largest draw cost on levels 2-3 (~170 strokes per lurker per frame).
     for(let pass=0;pass<3;pass++){const offset=pass===2?0.8:0;ctx.strokeStyle=['#130e20','#70445f','#a77586'][pass];
       for(const [a,b] of LURKER_BANDS){const r=points[(a+b)>>1].r;ctx.lineWidth=X(pass===0?r*2+2:pass===1?r*2:Math.max(0.6,r*0.45));
-        ctx.beginPath();ctx.moveTo(X(points[a-1].x-offset),X(points[a-1].y-offset));for(let i=a;i<=b;i++)ctx.lineTo(X(points[i].x-offset),X(points[i].y-offset));ctx.stroke();}}
+        ctx.beginPath();ctx.moveTo(px(points[a-1].x-offset),px(points[a-1].y-offset));for(let i=a;i<=b;i++)ctx.lineTo(px(points[i].x-offset),px(points[i].y-offset));ctx.stroke();}}
     // Pale tapered hook keeps the existing harmful tip easy to locate.
-    ctx.beginPath();ctx.moveTo(X(tx-2),X(ty-4));ctx.quadraticCurveTo(X(tx),X(ty+3),X(tx+3),X(ty-3));ctx.strokeStyle='#d1b4c8';ctx.lineWidth=X(1);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(px(tx-2),px(ty-4));ctx.quadraticCurveTo(px(tx),px(ty+3),px(tx+3),px(ty-3));ctx.strokeStyle='#d1b4c8';ctx.lineWidth=X(1);ctx.stroke();
   }
   const breath=1+Math.sin(e.t*0.07)*0.018;
   ctx.imageSmoothingEnabled=true;
-  if(IMG.lurker_body)ctx.drawImage(IMG.lurker_body,X(e.x-31*breath),X(e.y-26*breath),X(62*breath),X(52*breath));
-  else{ctx.fillStyle='#321e38';ctx.beginPath();ctx.ellipse(X(e.x),X(e.y),X(29),X(24),0,0,Math.PI*2);ctx.fill();
-    for(let j=-1;j<=1;j++){ctx.fillStyle=j===0?'#805270':'#59364f';ctx.beginPath();ctx.ellipse(X(e.x+j*15),X(e.y-5),X(11),X(18),j*0.3,0,Math.PI*2);ctx.fill();
-      ctx.fillStyle='#d7a34e';ctx.beginPath();ctx.ellipse(X(e.x+j*14),X(e.y+4),X(2),X(4),0,0,Math.PI*2);ctx.fill();}}
+  if(IMG.lurker_body)ctx.drawImage(IMG.lurker_body,px(e.x-31*breath),px(e.y-26*breath),px(62*breath),px(52*breath));
+  else{ctx.fillStyle='#321e38';ctx.beginPath();ctx.ellipse(px(e.x),px(e.y),X(29),X(24),0,0,Math.PI*2);ctx.fill();
+    for(let j=-1;j<=1;j++){ctx.fillStyle=j===0?'#805270':'#59364f';ctx.beginPath();ctx.ellipse(px(e.x+j*15),px(e.y-5),X(11),X(18),j*0.3,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#d7a34e';ctx.beginPath();ctx.ellipse(px(e.x+j*14),px(e.y+4),X(2),X(4),0,0,Math.PI*2);ctx.fill();}}
 
   // Firing organ swells and brightens during the existing 25-tick charge.
   const charge=e.ct<25?1-e.ct/25:0,glow=0.28+charge*0.65;
-  const opacity=ctx.globalAlpha;ctx.globalAlpha=opacity*glow;ctx.fillStyle='#fa459a';ctx.beginPath();ctx.ellipse(X(e.x),X(e.y+20),X(2.2+charge*1.2),X(3.2+charge),0,0,Math.PI*2);ctx.fill();
-  if(charge>0){ctx.globalAlpha=opacity*charge;ctx.strokeStyle='#ff9ed0';ctx.lineWidth=X(0.7);ctx.beginPath();ctx.arc(X(e.x),X(e.y+20),X(6-charge*2),0,Math.PI*2);ctx.stroke();}
+  const opacity=ctx.globalAlpha;ctx.globalAlpha=opacity*glow;ctx.fillStyle='#fa459a';ctx.beginPath();ctx.ellipse(px(e.x),px(e.y+20),X(2.2+charge*1.2),X(3.2+charge),0,0,Math.PI*2);ctx.fill();
+  if(charge>0){ctx.globalAlpha=opacity*charge;ctx.strokeStyle='#ff9ed0';ctx.lineWidth=X(0.7);ctx.beginPath();ctx.arc(px(e.x),px(e.y+20),X(6-charge*2),0,Math.PI*2);ctx.stroke();}
   ctx.restore();
 }
 
@@ -252,7 +254,7 @@ function drawLurkerArt(e){
 // The original skimmer core now sits inside a broad membrane so the Spore Ray reads wide even at gameplay scale.
 function drawSporeSkimmer(e){
   const bank=Math.sin(e.t*0.045+e.ph),charge=e.y>24&&e.y<LH-105&&e.ct<=36?1-e.ct/36:0;
-  ctx.save();ctx.translate(X(e.x),X(e.y));ctx.rotate(bank*0.16);ctx.imageSmoothingEnabled=true;
+  ctx.save();ctx.translate(e.x*K,e.y*K);ctx.rotate(bank*0.16);ctx.imageSmoothingEnabled=true;
   const hit=creatureFlinch(e),kick=(e.recoil||0)/10;
   for(const side of [-1,1]){
     const beat=Math.sin(e.t*0.13+side*0.44)*(1-charge);
@@ -280,7 +282,7 @@ function drawSporeSkimmer(e){
 
 function drawCarapaceRammer(e){
   const tell=e.state===1,charging=e.state===2,open=tell?1-e.ct/45:charging?1:0,tilt=charging?Math.atan2(e.vy,e.vx)+Math.PI/2:Math.sin(e.t*0.025+e.ph)*0.08;
-  ctx.save();ctx.translate(X(e.x),X(e.y));ctx.rotate(tilt);
+  ctx.save();ctx.translate(e.x*K,e.y*K);ctx.rotate(tilt);
   if(charging){ctx.globalAlpha=0.3;ctx.fillStyle='#c96767';for(const side of [-1,1])ctx.fillRect(X(side*15-3),X(-31),X(6),X(18));ctx.globalAlpha=1;}
   ctx.fillStyle='#251824';ctx.strokeStyle='#d1b8a5';ctx.lineWidth=X(2);ctx.beginPath();ctx.moveTo(0,X(-23));ctx.quadraticCurveTo(X(-24),X(-25),X(-34),X(-5));ctx.lineTo(X(-24),X(14));ctx.quadraticCurveTo(X(-11),X(7),0,X(20));ctx.quadraticCurveTo(X(11),X(7),X(24),X(14));ctx.lineTo(X(34),X(-5));ctx.quadraticCurveTo(X(24),X(-25),0,X(-23));ctx.fill();ctx.stroke();
   ctx.fillStyle='#6c5361';for(const side of [-1,1]){ctx.beginPath();ctx.ellipse(X(side*18),X(-5),X(12),X(16),side*0.25,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#9d8790';ctx.lineWidth=X(1);ctx.stroke();}
@@ -297,13 +299,13 @@ function hunterTipPoints(e){return hunterTendrils(e).map(t=>t.tip);}
 function drawTendrilHunter(e){
   const tell=e.state===1,lunging=e.state===2;
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';for(const [i,tn] of hunterTendrils(e).entries()){
-    ctx.strokeStyle='#170f1c';ctx.lineWidth=X(lunging?7:6);ctx.beginPath();ctx.moveTo(X(tn.root.x),X(tn.root.y));ctx.quadraticCurveTo(X(tn.cp.x),X(tn.cp.y),X(tn.tip.x),X(tn.tip.y));ctx.stroke();
-    ctx.strokeStyle=i===1?'#96657d':'#6e475e';ctx.lineWidth=X(lunging?3.5:2.5);ctx.stroke();ctx.fillStyle=lunging?'#f1c39a':'#b090a0';ctx.beginPath();ctx.arc(X(tn.tip.x),X(tn.tip.y),X(2.5),0,Math.PI*2);ctx.fill();
-  }ctx.translate(X(e.x),X(e.y));ctx.fillStyle='#2a192b';ctx.strokeStyle=tell?'#e9b07d':'#987688';ctx.lineWidth=X(tell?2:1);ctx.beginPath();ctx.moveTo(0,X(-13));ctx.lineTo(X(11),X(-3));ctx.lineTo(X(7),X(11));ctx.lineTo(X(-5),X(14));ctx.lineTo(X(-13),0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=tell||lunging?'#ffac68':'#7d465b';ctx.beginPath();ctx.ellipse(0,X(3),X(tell?5:3),X(tell?6:4),0,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.strokeStyle='#170f1c';ctx.lineWidth=X(lunging?7:6);ctx.beginPath();ctx.moveTo(tn.root.x*K,tn.root.y*K);ctx.quadraticCurveTo(tn.cp.x*K,tn.cp.y*K,tn.tip.x*K,tn.tip.y*K);ctx.stroke();
+    ctx.strokeStyle=i===1?'#96657d':'#6e475e';ctx.lineWidth=X(lunging?3.5:2.5);ctx.stroke();ctx.fillStyle=lunging?'#f1c39a':'#b090a0';ctx.beginPath();ctx.arc(tn.tip.x*K,tn.tip.y*K,X(2.5),0,Math.PI*2);ctx.fill();
+  }ctx.translate(e.x*K,e.y*K);ctx.fillStyle='#2a192b';ctx.strokeStyle=tell?'#e9b07d':'#987688';ctx.lineWidth=X(tell?2:1);ctx.beginPath();ctx.moveTo(0,X(-13));ctx.lineTo(X(11),X(-3));ctx.lineTo(X(7),X(11));ctx.lineTo(X(-5),X(14));ctx.lineTo(X(-13),0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle=tell||lunging?'#ffac68':'#7d465b';ctx.beginPath();ctx.ellipse(0,X(3),X(tell?5:3),X(tell?6:4),0,0,Math.PI*2);ctx.fill();ctx.restore();
 }
 // Crawler legs and amber organ animate from the existing gait/lunge state.
 function drawCrawlerArt(e){
-  ctx.save();ctx.translate(X(e.x),X(e.y));ctx.scale(e.dir,1);ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.save();ctx.translate(e.x*K,e.y*K);ctx.scale(e.dir,1);ctx.lineCap='round';ctx.lineJoin='round';
   for(const side of [-1,1])for(let j=0;j<3;j++){
     const root=-13+j*10,step=Math.sin(e.t*0.25+j*1.8+side)*3;
     const tuck=creatureFlinch(e);
@@ -323,7 +325,7 @@ function drawCrawlerArt(e){
 }
 
 
-function drawCrawler(e){const cx=X(e.x),cy=X(e.y),d=e.dir;
+function drawCrawler(e){const cx=e.x*K,cy=e.y*K,d=e.dir;
   // spiky segmented body
   for(let i=0;i<5;i++){seg(cx-d*i*10,cy+i*3,10-i,i%2?'#4a7a20':'#6aa030','#1c3808');}
   for(let i=0;i<6;i++){ctx.fillStyle='#d0f060';ctx.fillRect(cx-24+i*10,cy-18-(i%2)*4,3,10);}
@@ -573,7 +575,6 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
     if(s.fauna==='spore'){drawFaunaProjectile(s);continue;}if(s.family==='ray'){drawRayProjectile(s);continue;}if(s.ground){if(s.bio&&drawOrganicProjectile(s,4.5))continue;ctx.fillStyle=s.bio?'#e58cbd':'#efb65d';ctx.beginPath();ctx.arc(X(s.x),X(s.y),X(4.5),0,Math.PI*2);ctx.fill();ctx.fillStyle=s.bio?'#67334e':'#784b28';ctx.beginPath();ctx.arc(X(s.x-1),X(s.y+1),X(2),0,Math.PI*2);ctx.fill();continue;}const nm=s.blue?'plasma_blue':'plasma_red';for(let k=1;k<=3;k++){if(!img(nm,s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,1-k*0.2,0.35-k*0.1))blit(PLASMA[1],s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,3-k*0.6);}ctx.globalAlpha=1;if(!img(nm,s.x,s.y,1+(t%8<4?0.1:0)))blit(PLASMA[t%8<4?0:1],s.x,s.y,3);}
   for(const r of rings){ctx.globalAlpha=r.life/(r.big?46:30);ctx.strokeStyle=r.col;ctx.lineWidth=r.big?6:3;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r),0,6.283);ctx.stroke();if(r.big){ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r*0.7),0,6.283);ctx.stroke();}}ctx.globalAlpha=1;
   for(const f of floats){ctx.globalAlpha=Math.min(1,f.life/20);txt(f.txt,f.x+1,f.y+1,C.s0,f.big?22:13,'center');txt(f.txt,f.x,f.y,f.col,f.big?22:13,'center');}ctx.globalAlpha=1;
-  if(bombFx>0){ctx.globalAlpha=bombFx/40*0.6;ctx.fillStyle=C.G;ctx.fillRect(X(PX),0,X(PW),H);ctx.globalAlpha=1;}
   drawShip();ctx.restore();}
 
 // Decorative appendages only. All poses sample fixed-step clocks, including while paused.
@@ -626,7 +627,7 @@ function drawFeedingLimbs(e,charge,hit,kick){
     }
   }
 }
-function drawCampaignCreature(e){ctx.save();ctx.translate(X(e.x),X(e.y));const needle=e.k===7,colony=e.k===8;
+function drawCampaignCreature(e){ctx.save();ctx.translate(e.x*K,e.y*K);const needle=e.k===7,colony=e.k===8;
   const charge=e.y>20&&e.y<LH-100?Math.max(0,1-e.ct/45):0;
   const hit=creatureFlinch(e),kick=(e.recoil||0)/10;
   ctx.translate(0,-K*(hit*2.5+kick*3));
@@ -673,7 +674,7 @@ function drawFoundryShip(e){
 function drawAirEnemy(e){
     if(e.k<=2&&IMG.foundry_fleet){drawFoundryShip(e);return;}
     if(e.k===0){if(!img('scout',e.x,e.y,1+Math.sin(e.t*0.15)*0.04)){const p=1.5+Math.sin(e.t*0.15)*0.12;blit(E1,e.x,e.y,p);}}
-    else if(e.k===1){const wob=Math.sin(e.t*0.3);ctx.save();ctx.translate(X(e.x),X(e.y));ctx.rotate(wob*0.12);const b=IMG.bomber;if(b)ctx.drawImage(b,-b.width/2,-b.height/2);else ctx.drawImage(E2,-E2.width*0.75,-E2.height*0.75,E2.width*1.5,E2.height*1.5);ctx.restore();}
+    else if(e.k===1){const wob=Math.sin(e.t*0.3);ctx.save();ctx.translate(e.x*K,e.y*K);ctx.rotate(wob*0.12);const b=IMG.bomber;if(b)ctx.drawImage(b,-b.width/2,-b.height/2);else ctx.drawImage(E2,-E2.width*0.75,-E2.height*0.75,E2.width*1.5,E2.height*1.5);ctx.restore();}
     else if(e.k===2){if(!img('frigate',e.x,e.y))blit(E3,e.x,e.y,1.5);if(e.ct<30&&Math.floor(e.ct/4)%2===0){ctx.fillStyle=C.magenta;ctx.fillRect(X(e.x)-9,X(e.y)+8,18,6);}}
     else if(e.k===3){drawLurkerArt(e);}
     else if(e.k===5){drawSporeSkimmer(e);}
@@ -681,6 +682,6 @@ function drawAirEnemy(e){
     else if(e.k===10){drawTendrilHunter(e);}
     else if(e.k>=6){drawCampaignCreature(e);}
     else if(e.k===4&&IMG.crawler_body){drawCrawlerArt(e);}
-    else{const sc=K/1.5,cx=X(e.x),cy=X(e.y);ctx.save();ctx.translate(cx*(1-sc),cy*(1-sc));ctx.scale(sc,sc);drawCrawler(e);ctx.restore();}
+    else{const sc=K/1.5,cx=e.x*K,cy=e.y*K;ctx.save();ctx.translate(cx*(1-sc),cy*(1-sc));ctx.scale(sc,sc);drawCrawler(e);ctx.restore();}
 
 }

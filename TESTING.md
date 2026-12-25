@@ -2,6 +2,9 @@
 
 ## Stability regressions
 
+- During play, pause and press R or tap Reduce flashes and shake. Resume and fire a bomb. Confirm that the ring and enemy reactions remain, with no playfield tint or camera movement. Reload and confirm the setting persists. With reduction off, check that bomb and hit overlays share a 25% opacity ceiling. Ordinary pickups should never flash the field.
+- World smoke checks the centre of a painted Lurker moving in 0.1-unit increments. Check motion on a high-refresh display separately. The simulation still advances at 60 ticks per second.
+
 - Ship smoke emulates an 844×390 touch screen. Keep steering with one finger through five bomb activations, including cancellation. Check pause, resume and the confirmed exit during travel. Repeat on a real landscape phone for reach and comfort.
 
 - In world-smoke, test wave 18 island contact on one hull point with three lives and with one. Check that the island clears, exactly one life is lost and the clock advances in play or Fleet Lost.

@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Combat visibility and smoother creature motion
+
+- Added a persistent Reduce flashes and shake option in the pause menu (R or tap). Removed pickup flashes, capped combined combat overlays at 25% and kept local warnings and effects. Existing saves and the two trial switches are unchanged.
+- Preserved fractional positions for moving creatures, including articulated tips. Added regressions for the Lurker, pause controls, persistence and the flash cap. Physical phones and high-refresh hardware still need evaluation.
+
 ## 2026-12-24 — Rocket pod balance trial
 
 - Kept Decision 24 as the default. Added ?podTrial=1 to compare 5% hull damage and eight damage to boss mounts. The Workshop explains the cap when the trial is active.

@@ -46,9 +46,14 @@ function drawPanels(){
   }else if(IMG.logo_icon)ctx.drawImage(IMG.logo_icon,X(rx+rw/2)-24,X(328),48,48);else label('640K GAMES',rx+rw/2,337,'center');
   for(let i=0;i<2;i++){const off=i?SFX.isMusicMuted():SFX.isMuted(),y=268+i*28;panel(rx,y,rw,24);txt((i?'MUSIC ':'SOUND ')+(off?'OFF':'ON'),rx+rw/2-(TOUCH?0:5),y+8,off?'#91a7b5':C.cyan,8,'center');if(!TOUCH)key(i?'N':'M',rx+rw-15,y+7);}if(TOUCH)label('TAP TO USE',rx+rw/2,254,'center');ctx.restore();}
 function playScene(){const sx=shake?Math.round((Math.random()-0.5)*shake):0,sy=shake?Math.round((Math.random()-0.5)*shake):0;
-  ctx.save();ctx.translate(sx,sy);drawField();ctx.restore();drawPanels();
+  // Keep the same random draws for both settings so gameplay randomness is unaffected.
+  ctx.save();if(!reduceEffects&&!paused)ctx.translate(sx,sy);drawField();ctx.restore();drawPanels();
   drawWorldNotice();
-  if(flash>0){ctx.fillStyle='rgba(255,255,255,'+(flash/12)+')';ctx.fillRect(X(PX),0,X(PW),H);}
+  // A bomb and a hit can coincide. Use a single overlay with a shared opacity cap.
+  if(!reduceEffects&&!paused&&(flash>0||bombFx>0)){
+    ctx.save();ctx.globalAlpha=Math.min(.25,Math.max(flash/48,bombFx/200));
+    ctx.fillStyle=bombFx>0?C.G:'#fff';ctx.fillRect(X(PX),0,X(PW),H);ctx.restore();
+  }
   if(evt>0&&mode==='play'&&!sectorPending){ctx.save();ctx.globalAlpha=Math.min(1,evt/12);glassPanel(PX+50,48,PW-100,25,evtCol);txt(evtText,LW/2,54,evtCol,12,'center');ctx.restore();}
   if(sectorPending&&!paused)drawVictorySweep();
   if(hint>0&&mode==='play'&&!paused){glassPanel(PX+32,LH-30,PW-64,23,'#55c5d8');txt(TOUCH?'DRAG TO MOVE / AUTO-FIRE':'ARROWS / WASD TO MOVE / AUTO-FIRE',LW/2,LH-24,'#d2e8ef',11,'center');}}
@@ -67,6 +72,7 @@ function pauseTap(p){
   if(exitConfirm&&exitWait>0)return;
   const y=exitConfirm?190:174;
   if(p.x<LW/2-130||p.x>LW/2+130)return;
+  if(!exitConfirm&&p.y>=256&&p.y<=292){toggleEffects();return;}
   if(p.y>=y&&p.y<=y+30)setPaused(false);
   else if(p.y>=y+44&&p.y<=y+74){if(exitConfirm)quitRun();else{exitConfirm=true;exitChoice=0;exitWait=15;}}
 }
@@ -150,14 +156,15 @@ function deadScreen(){playScene();glassPanel(PX+8,50,PW-16,292,'#b86a72');
   txt(rewardNotice|| (TOUCH?'Tap an option':'UP/DOWN choose / ENTER select'),230,315,rewardNotice?'#e6b27f':'#a4b8c6',8,'center');}
 
 function pauseScreen(){
-  glassPanel(PX+40,90,PW-80,190,'#55c5d8');
+  glassPanel(PX+40,90,PW-80,exitConfirm?190:232,'#55c5d8');
   txt(exitConfirm?'RETURN TO MAIN MENU?':'PAUSED',LW/2,108,'#d2e8ef',exitConfirm?20:28,'center');
   if(exitConfirm){txt('Your cores will be saved.',LW/2,145,'#a4b8c6',12,'center');txt('This run will end.',LW/2,163,'#a4b8c6',12,'center');}
   else txt('Shields absorb hits. Empty hull costs a life.',LW/2,145,'#a4b8c6',10,'center');
   const y=exitConfirm?190:174,labels=exitConfirm?['KEEP PLAYING','RETURN TO MAIN MENU']:['RESUME','MAIN MENU'];
   labels.forEach((label,i)=>{const hot=exitConfirm?exitChoice===i:pauseSel===i;
     menuChoice(label,LW/2-130,y+i*44,260,30,hot);});
-  if(!TOUCH)txt(exitConfirm?'UP/DOWN choose / ENTER select / ESC resume':'UP/DOWN choose / ENTER select / ESC resume',LW/2,264,'#a4b8c6',9,'center');
+  if(!exitConfirm)menuChoice((TOUCH?'':'R  ')+'REDUCE FLASHES AND SHAKE  '+(reduceEffects?'ON':'OFF'),LW/2-130,256,260,36,reduceEffects,11);
+  if(!TOUCH)txt('UP/DOWN choose / ENTER select / ESC resume',LW/2,exitConfirm?264:302,'#a4b8c6',9,'center');
 }
 const SHOP_GRID={x:304,y:60,size:70,gap:6,cols:SHOP_COLUMNS};
 function shopTileBounds(i){const col=i%SHOP_GRID.cols,row=Math.floor(i/SHOP_GRID.cols);return{x:SHOP_GRID.x+col*(SHOP_GRID.size+SHOP_GRID.gap),y:SHOP_GRID.y+row*(SHOP_GRID.size+SHOP_GRID.gap),w:SHOP_GRID.size,h:SHOP_GRID.size};}

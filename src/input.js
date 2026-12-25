@@ -15,6 +15,14 @@ let save=migrateSaveData(storedSave,hadStoredSave);
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
 if(hadStoredSave&&(!Object.prototype.hasOwnProperty.call(storedSave,'rockets')||!Object.prototype.hasOwnProperty.call(storedSave,'sideLaser')))persist();
 
+// Store presentation preferences separately from the run and score tables.
+const COMFORT_KEY='640k.sporewars.reduceEffects';
+let reduceEffects=false;
+try{reduceEffects=localStorage.getItem(COMFORT_KEY)==='1';}catch(e){}
+function toggleEffects(){
+  reduceEffects=!reduceEffects;
+  try{localStorage.setItem(COMFORT_KEY,reduceEffects?'1':'0');}catch(e){}
+}
 const keys={};let tapped=false,tapSrc='key';
 const KEYMAP={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d'};
 addEventListener('keydown',e=>{
@@ -26,6 +34,7 @@ addEventListener('keydown',e=>{
     if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(!e.repeat)setPaused(!paused);return;}
     if(paused){
       e.preventDefault();if(e.repeat)return;
+      if(e.code==='KeyR'&&!exitConfirm){toggleEffects();return;}
       if(e.code==='ArrowUp'||e.code==='ArrowDown'||e.code==='KeyW'||e.code==='KeyS'){if(exitConfirm)exitChoice=1-exitChoice;else pauseSel=1-pauseSel;}
       else if(e.code==='Enter'){if(!exitConfirm){if(pauseSel===0)setPaused(false);else{exitConfirm=true;exitChoice=0;exitWait=15;}}else if(exitChoice===1)quitRun();else setPaused(false);}
       else if(e.code==='Space')setPaused(false);
