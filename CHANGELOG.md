@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Heart breakup and colony landing
+
+- Split the painted Heart into eleven moving sections over a persistent nebula. Replaced the spiral fallback stars with a seeded scatter. Added a colony landing, gear compression and engine shutdown within the existing 12 seconds.
+- Verified natural finish, missing artwork, banking, parked pose and skip during landing. All seven suites and the release audit passed.
+
 ## 2026-12-25 — Boss destruction and salvage timing
 
 - Separated the final blast, score strip and salvage fan within the existing 200-tick recovery. Added tinted flashes and painted shockwaves, petals and fragments. Suppressed firing and bomb use during recovery.

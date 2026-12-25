@@ -10,7 +10,7 @@ Campaign smoke checks each entrance against its existing attack clock, renders w
 
 ## Campaign ending
 
-Campaign smoke checks final banking, the three scenes with and without artwork, natural completion, initials, skip input and replay. From Wave 25, watch the Heart rupture, the fighter bank across the horizon and the colony appear. Check the captions on a phone and listen for the blast, flight and arrival cues. Repeat with reduced effects and mute enabled. A single tap or Enter should skip to results without starting a new run.
+Campaign smoke checks final banking, the four scenes with and without artwork, the parked pose, natural completion, initials, skip input and replay. From Wave 25, watch the Heart rupture, the fighter bank across the horizon and the colony appear. Check the shell separates against a continuous starfield and the landing gear extends, compresses and settles on the deck. Check the captions on a phone and listen for the blast, flight and arrival cues. Repeat with reduced effects and mute enabled. A single tap or Enter should skip to results without starting a new run.
 
 ## Combat clarity on the HD branch
 

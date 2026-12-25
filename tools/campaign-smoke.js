@@ -221,17 +221,19 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(stage<4)await check("chooseSector(0);if(mode!=='shop')throw Error('shop');leaveShop();nextSector();for(let i=0;i<180;i++)stepLogic();if(mode!=='play'||worldStage!=="+(stage+1)+")throw Error('travel');");
   }
   await check(`
-    if(!IMG.epilogue||!IMG.homebound||!IMG.orbit||highScoreEntry)throw Error('finale assets or early initials');
+    if(!IMG.touchdown||!IMG.epilogue||!IMG.homebound||!IMG.orbit||highScoreEntry)throw Error('finale assets or early initials');
     const before=JSON.stringify([score,save,cores,sectorBanked,bankedCores]);
-    for(const frame of [120,300,540]){
-      while(t<frame)stepLogic();
+    const landed=landingPose(CONTACT-DECK_CUT),parked=landingPose(690-DECK_CUT);
+    if(landed.gear!==1||landed.y!==parked.y||parked.thrust!==0||parked.bank!==0)throw Error('landing pose');
+    for(const frame of [120,170,300,540,610,CONTACT,690]){
+      while(t<frame&&mode==='finale')stepLogic();
       render();render();
       if(mode!=='finale'||JSON.stringify([score,save,cores,sectorBanked,bankedCores])!==before)throw Error('finale drift');
     }
     const backup={};
     try{
-      for(const id of ['epilogue','homebound','orbit','detonation']){backup[id]=IMG[id];delete IMG[id];}
-      for(const frame of [115,300,540]){t=frame;render();}
+      for(const id of ['epilogue','homebound','orbit','detonation','touchdown']){backup[id]=IMG[id];delete IMG[id];}
+      for(const frame of [115,300,540,680]){t=frame;render();}
     }finally{Object.assign(IMG,backup);}
     while(t<FINALE_END-1&&mode==='finale')stepLogic();
     if(mode!=='finale')throw Error('short finale');
@@ -245,7 +247,7 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check(`
     stepLogic();stepLogic();
     if(mode!=='victory'||campaignLoop||tapped)throw Error('keyboard skip selected replay');
-    newRun();mode='play';level=25;sectorPending=true;completeSector();t=320;
+    newRun();mode='play';level=25;sectorPending=true;completeSector();t=670;
     const rect=cv.getBoundingClientRect();
     pressPoint({identifier:8,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height*.52});
     stepLogic();stepLogic();
