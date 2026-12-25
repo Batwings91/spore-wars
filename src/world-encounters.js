@@ -342,6 +342,11 @@ function drawOrganicProjectile(s,radius){
 function drawRayProjectile(s){
   const a=Math.atan2(s.vy,s.vx);ctx.save();ctx.translate(X(s.x),X(s.y));ctx.rotate(a);
   ctx.strokeStyle='rgba(226,126,92,0.45)';ctx.lineWidth=X(2);ctx.beginPath();ctx.moveTo(X(-12),0);ctx.lineTo(X(-3),0);ctx.stroke();
+  if(IMG.alien_parts){
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(IMG.alien_parts,250,443,250,250,-6*K,-4*K,12*K,8*K);
+    ctx.restore();return;
+  }
   ctx.fillStyle='#8c3f4c';ctx.strokeStyle='#ffc17f';ctx.lineWidth=X(1);ctx.beginPath();ctx.moveTo(X(6),0);ctx.lineTo(X(-3),X(-4));ctx.lineTo(X(-1),0);ctx.lineTo(X(-3),X(4));ctx.closePath();ctx.fill();ctx.stroke();
   ctx.fillStyle='#ffe0a3';ctx.beginPath();ctx.arc(X(2),0,X(1.5),0,Math.PI*2);ctx.fill();ctx.restore();
 }

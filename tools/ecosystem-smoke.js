@@ -52,6 +52,40 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     }finally{ctx.drawImage=draw;IMG.late_creatures=sheet;}
     return true;
   `);
+  await check(`
+    const sheet=IMG.alien_parts,wing=IMG.ray_wing,draw=ctx.drawImage;
+    if(sheet?.width!==750||sheet.height!==750||!wing)throw Error('alien artwork missing');
+    const e={k:3,x:225,y:90,t:34,ct:8,ph:1,recoil:3,tent:[0,1,2,3].map(i=>({ph:i*1.7,len:26+i*4}))};
+    const before=JSON.stringify(e),tips=[],shotsSeen=[];
+    let wings=0,nozzles=0;
+    ctx.save();ctx.resetTransform();
+    try{
+      ctx.drawImage=function(img,x,y,...args){
+        if(img===wing)wings++;
+        if(img===sheet){
+          if(x===285)tips.push(ctx.getTransform().transformPoint({x:0,y:args[3]+args[5]}));
+          if(x===510)nozzles++;
+          if(y===443&&ctx.globalAlpha===1)shotsSeen.push(x);
+        }
+        return draw.call(this,img,x,y,...args);
+      };
+      drawLurkerArt(e);
+      if(tips.length!==4)throw Error('missing hooks');
+      e.tent.forEach((tn,i)=>{
+        const x=e.x+Math.sin(e.t*.05+tn.ph)*tn.len*1.2,y=e.y+18+tn.len*1.6;
+        if(Math.hypot(tips[i].x/K-x,tips[i].y/K-y)>2)throw Error('hook alignment');
+      });
+      for(const blue of [true,false])drawAlienPlasma({x:200,y:150,vx:1,vy:2,blue});
+      for(const painted of [true,false]){
+        if(!painted){delete IMG.alien_parts;delete IMG.ray_wing;drawLurkerArt(e);}
+        drawSporeSkimmer({...e,k:5});
+        drawGroundEnemy({...e,stage:1,variant:1,aim:1.5,anchor:worldScroll-150});
+        drawRayProjectile({x:100,y:100,vx:1,vy:2});
+      }
+      if(wings!==2||nozzles!==2||shotsSeen.join()!=='0,250,250'||JSON.stringify(e)!==before)throw Error('alien parts or render drift');
+    }finally{ctx.drawImage=draw;IMG.alien_parts=sheet;IMG.ray_wing=wing;ctx.restore();}
+    return true;
+  `);
   await check("if(ENEMY_POINTS.length!==11||ENEMY_HP.length!==11||R[5]!==28||R[9]!==32||R[10]!==18)throw Error('family tables/hit radii');const first=k=>AUTHORED_WAVES.findIndex(w=>w&&w.some(g=>g[0]===k))+1;if(first(5)!==11||first(9)!==12||first(10)!==13)throw Error('family introductions');return true;");
   await check("newRun();mode='play';level=11;formationGroup=AUTHORED_WAVES[10].length;waveT=999;fireT=999;ground=[];groundTimer=999;eshots=[];const e={k:5,x:320,y:100,hp:4,t:0,ph:0,ct:1,aim:Math.PI/2};enemies=[e];update();const ray=eshots.filter(s=>s.family==='ray');if(ray.length!==3||ray.some(s=>!s.bio||!s.ground||Math.abs(Math.hypot(s.vx,s.vy)-1.65)>.001)||e.ct<168)throw Error('ray volley/cadence');return true;");
   await check("enemies=[5,6,7,8].map((k,i)=>({k,x:180+90*i,y:95,hp:10,t:10,ph:0,ct:2,aim:1}));eshots=[];update();if(eshots.length)throw Error('early volley');update();if(eshots.length!==9||enemies.some(e=>e.recoil!==10))throw Error('volley and recoil');enemies[1].flash=3;const before=JSON.stringify(enemies);render();paused=true;stepLogic();render();paused=false;if(before!==JSON.stringify(enemies))throw Error('pose drift');update();if(enemies.some(e=>e.recoil!==9))throw Error('recoil decay');return true;");

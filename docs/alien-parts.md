@@ -1,0 +1,14 @@
+# Painted alien appendages and plasma
+
+Original OpenAI image generation under 640K Games direction. No reference assets. The two transparent WebP files load after boot. Existing strokes and legacy projectiles remain available as fallbacks.
+
+- assets/alien_parts.webp (750 × 750, quality 93) from exec-97ef52a9-94ca-4e21-9063-ff4efbfb0530.png. The upper strip provides a ridged limb, ivory claw and infected barrel. Green and red projectiles use the lower strip. The unused blue study stays off screen to distinguish hostile fire from the player's bolts.
+- assets/ray_wing.webp (256 pixels wide, quality 91) from exec-071d27da-0b4c-4834-b4ce-bd2782f636e2.png. Mirror the same wing at the Skimmer's existing pivots.
+
+The Lurker uses alternate points on the original curve. The terminal claw follows the existing tip. The blue flag historically means a green shot. Green heads now have a nine-unit painted radius. Rendering does not change projectile collisions. Compare the Wave 7 volley, single and double infected barrels, Crawler gait and feeding limbs. The ecosystem suite covers hook alignment, wing and barrel draws, shot selection and missing sheets.
+
+## Generation prompts
+
+Transparent square game sprite atlas. EXACTLY six completely separate objects arranged in TWO ROWS with THREE equally spaced columns each. Each object centred in its own cell, clear margins between objects. Highly polished airbrushed sci-fi alien shooter painting, hard specular highlights, high contrast, rich shadows. Top row three individual vertical organic appendages pointing straight DOWN, all equal height. TOP LEFT: one straight dark wine-purple ribbed muscular worm tentacle segment of uniform thickness, flat blunt ends top and bottom, overlapping glossy chitin ridges. TOP CENTRE: one slender slightly curved ivory hooked talon pointing down from a burgundy armour socket. TOP RIGHT: one chunky organic alien cannon nozzle in burgundy ribbed chitin with amber glowing aperture near bottom, overhead view. Bottom row exactly THREE round isolated luminous projectiles of equal size, spherical molten plasma with brilliant cream white hot small centre and vivid coloured swirling textured rings and thin dark outer rim, NO tail, no external sparks. Bottom left acid GREEN plasma ball, bottom centre fiery RED orange ball, bottom right icy electric BLUE ball. No text, no boxes, no background or floor.
+
+Transparent game asset, exactly ONE detached right wing of an alien manta ray, overhead view, broad vertical root at LEFT edge, sharply pointed tip at far RIGHT. Compact triangular swept batwing silhouette with deeply scalloped trailing edge, fan of red burgundy translucent leathery membranes stretched between four golden ivory claw spines, fine veins, glossy highlights, deep plum shadows, luminous amber accents. Dramatic hand painted 90s sci-fi arcade airbrush illustration. No body, no other parts, no background, no text. Square canvas, full wing.
