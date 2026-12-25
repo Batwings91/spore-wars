@@ -13,11 +13,13 @@ function boom(x,y,big,bio=false){
 function hitShip(){if(ship.inv>0||GOD)return;if(shield>0){shield--;ship.inv=40;shieldHit=12;SFX.shieldHit();addFloat(Math.max(PX+90,Math.min(PX+PW-90,ship.x)),ship.y-44,shield?'SHIELD 1 LEFT':'SHIELD DOWN',C.cyan,true);return;}
   ship.hull--;
   if(ship.hull>0){ship.inv=40;shake=6;flash=3;SFX.hit();addFloat(Math.max(PX+90,Math.min(PX+PW-90,ship.x)),ship.y-44,ship.hull===1?'HULL CRITICAL 33%':'HULL DAMAGED 67%',C.red,true);return;}
-  resetRockets();resetSideLasers();resetWorldEncounters();chain=0;chainT=0;lives--;ship.hull=ship.hullDisplay=lives>0?MAX_HULL:0;boom(ship.x,ship.y,true);SFX.die();shake=14;flash=8;ship.inv=90;wpn=Math.max(0,wpn-1);addFloat(ship.x,ship.y-40,'SHIP LOST',C.red);
+  resetRockets();resetSideLasers();resetWorldEncounters();chain=0;chainT=0;lives--;ship.hull=ship.hullDisplay=lives>0?MAX_HULL:0;boom(ship.x,ship.y,true);SFX.die();shake=14;flash=8;ship.inv=90;wpn=Math.max(save.weapon,wpn-1);if(lives>0)shield=save.shield;addFloat(ship.x,ship.y-40,'SHIP LOST',C.red);
   if(lives<=0){bankRunProgress();considerHighScore(score);mode='dead';deadSel=0;t=0;SFX.bossTheme(false);}}
 const BOMB_DROUGHT_LIMIT=22;
 function rollCoreValue(r=Math.random(),wave=level){
-  if(wave>=1&&wave<=15)return r<.35?1:r<.85?2:r<.98?5:10;
+  // A richer opening cache helps a new pilot get within reach of Twin.
+  if(wave>=1&&wave<=5&&cores<50)return r<.35?1:r<.85?2:r<.98?5:10;
+  if(wave>=6&&wave<=15)return r<.55?1:r<.96?2:r<.995?5:10;
   return r<.9?1:r<.98?2:r<.995?5:10;
 }
 function updateCombatHints(){
@@ -40,7 +42,8 @@ function updateCombatHints(){
 }
 function makeDrop(x,y,k){return{x,y,k,...(k==='core'?{value:rollCoreValue()}:{})};}
 function dropFor(e){kills++;
-  const weaponGap=level<=5?9:15;
+  // Preserve the opening recovery rhythm. Siege needs more kills between drops.
+  const weaponGap=level<=5?(wpn<4?9:18):15;
   if(wpn<MAXW&&(kills===1||kills-lastW>=weaponGap)){lastW=kills;return 'w';}
   const early=level<=4;const r=Math.random();bombDrought++;
   // Bombs keep their original 2% band, gain 2% from the no-drop range, and receive drought protection.

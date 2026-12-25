@@ -4,7 +4,7 @@
 // clear the run's transient state on every return to the title so nothing bleeds through.
 function clearScene(){orbActive=false;resetGround();resetWorldEncounters();resetRockets();resetSideLasers();enemies=[];eshots=[];shots=[];drops=[];booms=[];floats=[];rings=[];boss=null;bossWarn=0;bossDying=0;}
 function quitRun(){clearScene();bankRunProgress();considerHighScore(score);setPaused(false);mode='title';t=0;SFX.bossTheme(false);}
-function continueRun(){resetGround();resetWorldEncounters();resetRockets();resetSideLasers();chain=0;chainT=0;usedContinue=true;mode='play';lives=2;ship.hull=ship.hullDisplay=MAX_HULL;ship.inv=120;eshots=[];enemies=[];flash=6;}
+function continueRun(){resetGround();resetWorldEncounters();resetRockets();resetSideLasers();chain=0;chainT=0;usedContinue=true;mode='play';lives=2;shield=save.shield;ship.hull=ship.hullDisplay=MAX_HULL;ship.inv=120;eshots=[];enemies=[];flash=6;}
 
 newRun();
 ads.configure({onAdState:on=>{adPlaying=on;tapped=false;ptr.down=false;for(const k in keys)keys[k]=false;},onMuteChange:SFX.setExternalMute});

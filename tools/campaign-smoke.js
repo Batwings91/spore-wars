@@ -154,7 +154,7 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       if(!art||!crown||boss.y+crown[5]<=28||parts.filter(a=>a[0]===MOTHER_ART.bayX&&a[2]===MOTHER_ART.bayW).length!==2)
         throw Error('Brood Mother crest or intact chambers missing');
     }
-    if(boss.y<boss.ty||boss.fireT!==90||boss.volT!==200||eshots.length)throw Error('arrival timing '+k);
+    if(boss.y<boss.ty||boss.fireT!==90||boss.volT!==(k===0?145:200)||eshots.length)throw Error('arrival timing '+k);
     boss.hp=boss.hpMax/2;updateBoss();
     if(boss.phase!==1)throw Error('early phase change '+k);
     shots=[{x:boss.x,y:boss.y,dmg:1}];updateBoss();shots=[];

@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Economy and upgrade progression
+
+- Protected opening earnings below 50 cores, redistributed salvage through five sectors, delayed the first Siege drop and made purchased guns and shields useful on replacement ships and sector departures. Prices and save format remain unchanged.
+- Raised Battleship HP from 198 to 300 and brought its barrage forward. Capped pod damage on all five hulls at 10% each. Added a seeded campaign simulator and regression checks for rewards, respawns, timing and damage.
+
 ## 2026-12-25 — Mechanical wall spiders and industrial scenery
 
 - Added a painted eight-legged Foundry climber with a locking cannon, one dodgeable shot, close-range protection and mechanical salvage. Reserved its path against turret spawns.

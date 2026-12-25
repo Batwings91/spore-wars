@@ -18,17 +18,17 @@ const GUN=[
 const MAXW=GUN.length-1,GUN_PORTS=GUN.map(g=>g.shots.map(s=>s.slice(0,2)));
 const EQUIPMENT=Object.freeze({
   primary:{id:'primary',saveKey:'weapon',loadoutKey:'weapon',label:'PRIMARY',name:'Starting gun',maxOwned:2,costs:[80,200],tiers:GUN,
-    effect:t=>'Future runs start with '+GUN[t].n,note:'Run pickups can still advance it.',
+    effect:t=>'Launch and respawn with at least '+GUN[t].n,note:'Pickups can raise your gun above this minimum.',
     draw:(tier,x,y,v)=>{if(tier===5&&!IMG.armament)drawSiegeHousings(x,y,v.frame,v.flash);drawGunMounts(tier,x,y,v.flash);}},
   defence:{id:'defence',saveKey:'shield',loadoutKey:'shield',label:'SHIELD',name:'Shield emitters',maxOwned:2,costs:[60,150],tiers:[{capacity:0},{capacity:1},{capacity:2}],
-    effect:t=>t+' shield '+(t===1?'charge':'charges')+' at launch',note:'Absorbs hits before hull damage.',
+    effect:t=>t+' shield '+(t===1?'charge':'charges')+' per ship',note:'Also recharges at sector departure. Maximum 2.',
     draw:(tier,x,y,v)=>drawShieldLayers(tier,x,y,v.frame,v.flash)},
   engine:{id:'engine',saveKey:'engine',loadoutKey:'engine',label:'ENGINE',name:'Engine tune',maxOwned:3,costs:[20,120,190],tiers:[{bonus:0},{bonus:0.5},{bonus:1},{bonus:1.5}],
     effect:t=>'Flight speed +'+Math.round(EQUIPMENT.engine.tiers[t].bonus/3.7*100)+'%',note:'Installs immediately and persists.',
     draw:(tier,x,y,v)=>drawEngines(tier,x,y,v.frame,v.bank)},
   ordnance:{id:'ordnance',saveKey:'rockets',loadoutKey:'rockets',label:'ROCKET PODS',name:'Twin rocket pods',maxOwned:1,costs:[90],tiers:[null,{reload:180,limit:2,damage:1,life:180,turn:0.055,maxSpeed:4.2,accel:0.06}],
     effect:t=>t?(POD_TRIAL?'Homing pods / 3.0 sec reload':'Twin homing pods / 3.0 sec reload'):'No ordnance fitted',
-    note:POD_TRIAL?'Boss damage capped at 5%, mounts at 8.':'Mech / Matriarch: 10% HP. Others: lethal.',
+    note:POD_TRIAL?'Boss damage capped at 5%, mounts at 8.':'Boss hulls: up to 10% per hit. Other targets: lethal.',
     draw:(tier,x,y,v)=>{if(tier)drawRocketPods(x,y,v.open,v.flash,v.side);}},
   support:{id:'support',saveKey:'orb',loadoutKey:'orb',label:'SEEKER ORB',name:'Seeker orb',maxOwned:1,costs:[120],tiers:[null,{reload:180,limit:2,damage:1}],
     effect:t=>t?'Trailing homing missile support':'No support fitted',note:'Equips now and on future runs.',
@@ -133,7 +133,7 @@ function shotDamage(s,target){
     if(target===boss)return Math.min(target.hp,Math.max(1,Math.floor(boss.hpMax*.05)));
     if(boss.turrets.includes(target))return Math.min(target.hp,8);
   }
-  if(target===boss&&(boss.kind===1||boss.kind===2))return Math.min(target.hp,Math.floor(boss.hpMax/10));
+  if(target===boss)return Math.min(target.hp,Math.floor(boss.hpMax/10));
   return target.hp;
 }
 function rocketTarget(x,y){

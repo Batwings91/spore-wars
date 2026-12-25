@@ -5,12 +5,8 @@ const CAMPAIGN_BOSSES=['BATTLESHIP','ASSAULT MECH','SEED MATRIARCH','TENDRIL WAR
 const campaignBossKind=()=>Math.min(4,Math.max(0,Math.floor(level/5)-1));
 function startBossWarning(){bossWarn=150;level++;eshots=[];SFX.siren(level>=15);addFloat(LW/2,150,'',C.red);}
 function spawnBoss(){bossCount++;const kind=campaignBossKind(),mech=kind>=1&&kind<=3,mother=kind===4;
-  // Each boss scales with its own appearance count (waves 5/20/35 -> 1/2/3), not with every boss fought so far:
-  // the old bossCount formula made the second Battleship (532 HP) tougher than the second Mothership (480 HP).
-  const nth=Math.floor((level-5)/15)+1;
-  const baseHp=mother?Math.round(300*(1+level*0.02)):mech?Math.round(260*(1+level*0.02)):Math.round((140+nth*60)*(1+level*0.02)*(nth===1?0.9:1));
-  const hpMax=Math.round((kind===1?360:kind===2?380:kind===3?390:baseHp)*(1+campaignLoop*0.25));
-  boss={kind,name:CAMPAIGN_BOSSES[kind],mech,mother,x:PX+PW/2,y:mother?-180:-120,ty:88,hp:hpMax,hpMax,t:0,phase:1,dir:1,fireT:90,volT:200,flash:0,
+  const hpMax=Math.round([300,360,380,390,450][kind]*(1+campaignLoop*.25));
+  boss={kind,name:CAMPAIGN_BOSSES[kind],mech,mother,x:PX+PW/2,y:mother?-180:-120,ty:88,hp:hpMax,hpMax,t:0,phase:1,dir:1,fireT:90,volT:kind===0?145:200,flash:0,
     turrets:mother?[{dx:-68,dy:76,hp:24,ct:90},{dx:68,dy:76,hp:24,ct:150}]:mech?[]:[{dx:-52,dy:26,hp:12,ct:60},{dx:52,dy:26,hp:12,ct:120},{dx:0,dy:58,hp:16,ct:180}]};
   SFX.bossTheme(true);}
 // The existing sector clock drives the blast, score reveal and salvage flight.
@@ -28,7 +24,8 @@ function finishBoss(b){
     const radius=i<3?56:100;
     const x=centre+radius*Math.sin(angle),y=b.y+radius*Math.cos(angle);
     const drop=makeDrop(b.x,b.y,k);
-    if(k==='core'&&b.kind<=2)drop.value=b.kind===2?5:10;
+    // Six pieces worth 30 / 35 / 40 / 45 / 50 across the five sectors.
+    if(k==='core')drop.value=i-3<b.kind?10:5;
     drops.push({...drop,scatter:{x:b.x,y:b.y,dx:x-b.x,dy:y-b.y}});
   }
   boss=null;waveT=VICTORY_TICKS;sectorPending=true;enemies=[];eshots=[];shots=[];

@@ -29,3 +29,5 @@ Format: **Decision** — reason. Date. Add new ones at the bottom; don't delete 
 24. **Purchased pod rockets destroy whatever they hit.** The deliberately sparse pod cadence, homing, reacquisition and two-live cap remain unchanged, but a pod rocket now deals exactly its impact target's remaining health, including bosses and open Lattice nodes. Seeker Orb missiles stay at one damage because they are a separate support system. Owner-directed balance change. 2026-09-19.
 
 25. **HD review balance trial, 2026-12-25.** To extend the two short encounters in the owner playtest, cap pod hits at 10% of maximum hull on the Assault Mech and Seed Matriarch only. Decision 24 still applies elsewhere. The explicit podTrial=1 comparison keeps the older 5% cap on all bosses.
+
+26. **Pass 17 pod balance.** Owner approved a 10% maximum hull damage cap per pod hit on all five bosses. Round down and clamp to remaining HP. Mounts, ordinary enemies and exposed lattice nodes retain lethal hits. Supersedes the boss exceptions in 24 and 25. The explicit podTrial=1 comparison stays available.

@@ -165,16 +165,32 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("newRun();mode='play';orbActive=false;save.rockets=1;bossWarn=0;level=1;groundTimer=0;updateGround();if(groundTimer!==150)throw Error('ground interval');level=4;groundTimer=0;updateGround();if(groundTimer!==90)throw Error('late ground interval');const e=ground[0];e.y=120;e.anchor=worldScroll-X(120);e.hp=0;destroyGround(e);destroyGround(e);if(groundWrecks.length!==1)throw Error('duplicate wreck');for(let i=0;i<150;i++)updateGround();if(groundWrecks[0].age!==150)throw Error('wreck age');wpn=1;podOpen=24;ship.inv=0;hint=0;worldNotice=0;groundWrecks[0].x=320;groundWrecks[0].anchor=worldScroll-X(180);render()");await shot('side-missiles-wreck-smoke');
   await check("newRun();mode='play';orbActive=false;wpn=0;fireT=999;waveT=999;level=1;formationGroup=AUTHORED_WAVES[0].length;const e={x:ship.x,y:ship.y-70,anchor:worldScroll-X(ship.y-70),hp:7,stage:0,variant:0,ct:200,aim:0,flash:0};ground=[e];enemies=[];shots=[{x:e.x,y:e.y,vx:0,vy:-1,rocket:true,lethal:true,g:0,dmg:1,target:e,life:180,retargeted:false}];update();if(ground.includes(e)||groundWrecks.length!==1||!floats.some(f=>f.txt==='-7'))throw Error('lethal missile ground kill/damage');");
   await check(`
-    for(const [wave,hp,reward] of [[5,198,60],[10,360,60],[15,380,30],[20,390,0],[25,450,0]]){
+    const owned=save.weapon,defence=save.shield;save.shield=1;
+    save.weapon=2;newRun();mode='play';ship.inv=shield=0;ship.hull=1;hitShip();
+    if(lives!==2||wpn!==2||shield!==1)throw Error('purchased gun lost');
+    wpn=5;ship.inv=shield=0;ship.hull=1;hitShip();
+    if(wpn!==4)throw Error('temporary gun penalty lost');
+    mode='sector';level=5;nextSector();
+    if(shield!==2||wpn!==4)throw Error('departure reduced pickup or missed shield');
+    mode='sector';wpn=0;nextSector();
+    if(shield!==2||wpn!==2)throw Error('departure loadout');
+    save.weapon=owned;save.shield=defence;
+    newRun();level=1;wpn=4;kills=10;lastW=10;
+    for(let n=1;n<18;n++)if(dropFor({})==='w')throw Error('early Siege');
+    if(dropFor({})!=='w')throw Error('missing Siege');
+    for(const [wave,hp,reward] of [[5,300,30],[10,360,35],[15,380,40],[20,390,45],[25,450,50]]){
       newRun();level=wave;spawnBoss();
-      const pod={lethal:true},armoured=wave===10||wave===15;
-      if(POD_TRIAL||boss.hp!==hp||shotDamage(pod,boss)!==(armoured?hp/10:hp))throw Error('pod impact '+wave);
+      const pod={lethal:true};
+      if(POD_TRIAL||boss.hp!==hp||shotDamage(pod,boss)!==hp/10)throw Error('pod impact '+wave);
+      for(const mount of boss.turrets)if(shotDamage(pod,mount)!==mount.hp)throw Error('mount lethality');
       boss.hp=2;if(shotDamage(pod,boss)!==2)throw Error('pod finisher');
       finishBoss(boss);
       if(reward&&drops.reduce((n,d)=>n+(d.value||0),0)!==reward)throw Error('salvage '+wave);
     }
     newRun();mode='play';level=1;waveT=500;cores=24;ship.inv=0;
-    if(rollCoreValue(.5,1)!==2||rollCoreValue(.9,15)!==5||rollCoreValue(.5,16)!==1)throw Error('early core tiers');
+    if(rollCoreValue(.5,1)!==2||rollCoreValue(.97,15)!==5||rollCoreValue(.5,16)!==1)throw Error('early core tiers');
+    cores=50;if(rollCoreValue(.5,5)!==1||rollCoreValue(.6,6)!==2)throw Error('opening bonus boundary');
+    cores=24;
     drops=[{k:'core',value:5,x:ship.x,y:ship.y}];update();
     if(cores!==29||!coreNotice)throw Error('milestone crossing');
     eshots=Array.from({length:5},()=>({x:ship.x,y:ship.y-90,vx:0,vy:1}));

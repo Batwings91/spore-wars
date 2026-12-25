@@ -323,6 +323,9 @@ function completeSector(){
 let travelOrigin={x:0,y:0};
 function nextSector(){
   if(mode!=='sector'||level>=CAMPAIGN_WAVES)return;
+  // Fit checkpoint purchases once on departure, preserving stronger run pickups.
+  wpn=Math.max(wpn,save.weapon);
+  shield=Math.min(2,shield+save.shield);
   travelOrigin={x:ship.x,y:ship.y};shopFromSector=false;mode='travel';t=0;setPaused(false);
   shots=[];eshots=[];booms=[];floats=[];rings=[];evt=0;flash=0;shake=0;slow=0;muzz=0;
 }
