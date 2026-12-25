@@ -1,5 +1,9 @@
 # Testing
 
+## Combat clarity on the HD branch
+
+During boss fights check the fixed strip for name, percentage and attack instruction. Trigger an upgrade during a warning and check that both lines fit at 844 × 390. The Warden lane must match the unmarked lane. The Brood Mother gap takes priority over the sac objective until the volley fires. Confirm that hits on separate targets stay separate, and that defeat shows the dim world without guidance or combat numbers. Campaign smoke covers warning thresholds, priority, damage grouping and defeat. Ship smoke covers touch controls.
+
 ## Stability regressions
 
 - During play, pause and press R or tap Reduce flashes and shake. Resume and fire a bomb. Confirm that the ring and enemy reactions remain, with no playfield tint or camera movement. Reload and confirm the setting persists. With reduction off, check that bomb and hit overlays share a 25% opacity ceiling. Ordinary pickups should never flash the field.

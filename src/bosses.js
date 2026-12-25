@@ -50,8 +50,8 @@ function updateBoss(){
   // Carrier lower wings stay open so shots can reach the launch bays.
   // player shots vs turrets then hull
   for(const s of shots){if(s.y<-50)continue;let hit=false;
-    for(const tu of b.turrets){if(tu.hp>0&&Math.abs(s.x-(b.x+tu.dx))<14&&Math.abs(s.y-(b.y+tu.dy))<14){const damage=shotDamage(s,tu);tu.hp-=damage;tu.hurt=10;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother);if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}break;}}
-    if(!hit&&(b.mother?((Math.abs(s.x-b.x)<32&&Math.abs(s.y-b.y)<142)||(Math.abs(s.x-b.x)<96&&Math.abs(s.y-b.y)<62)):(Math.abs(s.x-b.x)<(b.mech?54:80)&&Math.abs(s.y-b.y)<(b.mech?36:60)))){const damage=shotDamage(s,b);b.hp-=damage;b.hurt=10;b.flash=3;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother);SFX.hit();}
+    for(const tu of b.turrets){if(tu.hp>0&&Math.abs(s.x-(b.x+tu.dx))<14&&Math.abs(s.y-(b.y+tu.dy))<14){const damage=shotDamage(s,tu);tu.hp-=damage;tu.hurt=10;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother,tu);if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}break;}}
+    if(!hit&&(b.mother?((Math.abs(s.x-b.x)<32&&Math.abs(s.y-b.y)<142)||(Math.abs(s.x-b.x)<96&&Math.abs(s.y-b.y)<62)):(Math.abs(s.x-b.x)<(b.mech?54:80)&&Math.abs(s.y-b.y)<(b.mech?36:60)))){const damage=shotDamage(s,b);b.hp-=damage;b.hurt=10;b.flash=3;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother,b);SFX.hit();}
     if(hit)s.y=-99;}
   if(b.phase===1&&b.hp<b.hpMax*0.5){
     b.phase=2;b.phaseStart=b.t;
@@ -825,11 +825,13 @@ function drawBoss(){
     ctx.strokeStyle=C.yellow;ctx.lineWidth=X(1);ctx.setLineDash([X(3),X(4)]);ctx.beginPath();
     for(const dx of [-40,40]){ctx.moveTo(X(b.x+dx),X(b.y+18));ctx.lineTo(X(b.aimX),X(b.aimY));}ctx.stroke();ctx.setLineDash([]);
     ctx.strokeRect(X(b.aimX-10),X(b.aimY-10),X(20),X(20));ctx.restore();}
-  if(b.mother&&!bossDying){txt(b.turrets.some(bay=>bay.hp>0)?'DESTROY SPORE SACS':'SPORE SACS RUPTURED',LW/2,30,C.cyan,11,'center');
+  if(b.mother&&!bossDying){
     if(b.y>=b.ty&&b.volT<=45&&b.gap!==undefined){const spacing=(PW-64)/7;ctx.save();ctx.strokeStyle=C.cyan;ctx.lineWidth=X(2);
-      ctx.strokeRect(X(PX+32+(b.gap-0.35)*spacing),X(b.y+139),X(spacing*1.7),X(12));txt('GAP',PX+32+(b.gap+0.5)*spacing,b.y+141,C.white,10,'center');ctx.restore();}}
-  // health bar
-  const bw=PW-40;glassPanel(PX+20,6,bw,20,'#b88364');const f=Math.max(0,Math.min(1,b.hp/b.hpMax));txt(b.name,PX+28,9,'#e6c6b0',9);ctx.fillStyle='#293642';ctx.fillRect(X(PX+145),X(12),X(bw-135),X(5));ctx.fillStyle=b.phase===2?'#ed7f86':'#eeb275';ctx.fillRect(X(PX+145),X(12),X((bw-135)*f),X(5));
+      const centre=PX+32+(b.gap+0.5)*spacing,top=b.y+138;
+      ctx.fillStyle='rgba(4,23,30,.89)';
+      ctx.fillRect(X(centre-0.85*spacing),X(top),X(spacing*1.7),X(15));
+      ctx.strokeRect(X(centre-0.85*spacing),X(top),X(spacing*1.7),X(15));
+      txt('GAP',centre,top+2,C.white,15,'center');ctx.restore();}}
 }
 function drawMechFallback(b){
   // Keep the Mech legible when both sprites fail to load.
@@ -933,5 +935,5 @@ function drawCampaignBoss(b,notice=true){ctx.save();ctx.translate(X(b.x),X(b.y))
   else for(let j=-1;j<=1;j++){ctx.fillStyle='#706247';ctx.beginPath();ctx.ellipse(X(j*25),0,X(22),X(28),j*0.3,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#201724';ctx.lineWidth=X(2);ctx.stroke();ctx.fillStyle=b.fireT<=45?'#ffcd86':'#af7650';ctx.beginPath();ctx.ellipse(X(j*25),X(9),X(7),X(10),0,0,Math.PI*2);ctx.fill();}
   ctx.restore();
   if(!hasPaintedFace(b))drawBossJaws(b,charge,hit,kick);
-  ctx.restore();if(notice&&b.fireT<=45&&!bossDying){drawBossWarning(b,charge);const msg=b.kind===2?'SEED VOLLEY / KEEP MOVING':['LEFT LANE SAFE','CENTRE LANE SAFE','RIGHT LANE SAFE'][(b.salvo||0)%3];txt(msg,LW/2,36,'#edb985',10,'center');}
+  ctx.restore();if(notice&&b.fireT<=45&&!bossDying)drawBossWarning(b,charge);
 }

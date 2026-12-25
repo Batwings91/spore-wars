@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Combat warnings and interface clarity
+
+- Moved boss health, urgent instructions and upgrade notices into a fixed strip. Improved gap and touch cues, grouped nearby hits by target and cleared combat overlays from defeat. Attack clocks and touch bounds are unchanged.
+- Added campaign regressions. All seven suites and the release audit passed. Reviewed matched boss, phone and defeat captures in tools/smoke-out. Physical phones untested.
+
 ## 2026-12-24 — Painted boss transformations
 
 - Added painted armour and biological parts for all five transformations, with articulated Mech hardware and rotating Battleship mounts. See docs/boss-parts.md. The final boss warning still crosses the wings.

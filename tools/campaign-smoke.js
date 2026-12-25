@@ -54,6 +54,40 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await go(BASE);await evalJs('requestAnimationFrame=()=>0');await sleep(100);
   const check=async code=>{const r=await evalJs('(()=>{'+code+';return true})()');if(r!==true)throw Error('Check failed '+code+' '+errors.join(' | '));};
   await check("newRun();mode='play';if(WORLDS.length!==5||AUTHORED_WAVES.length!==25)throw Error('campaign length');for(let w=1;w<=25;w++){if(worldForWave(w)!==Math.floor((w-1)/5))throw Error('world mapping');if(w%5===0){if(AUTHORED_WAVES[w-1]!==null)throw Error('boss slot');continue;}level=w;formationGroup=0;enemies=[];while(formationGroup<AUTHORED_WAVES[w-1].length){enemies=[];spawnFormationGroup();for(const e of enemies)if(!R[e.k]||!Number.isFinite(e.hp))throw Error('enemy definition');}worldStage=worldForWave(w);render();}");
+  await check(`
+    newRun();mode='play';level=25;spawnBoss();boss.y=boss.ty;
+    const b=boss;
+    b.volT=45;b.gap=3;
+    if(bossInstruction(b)!=='MOVE TO THE GAP')throw Error('gap priority');
+    b.volT=46;
+    if(bossInstruction(b)!=='DESTROY SPORE SACS')throw Error('sac instruction');
+    b.turrets.forEach(tu=>tu.hp=0);
+    if(bossInstruction(b)!=='SPORE SACS RUPTURED')throw Error('sac completion');
+    for(let i=0;i<3;i++){
+      const w={kind:3,salvo:i,fireT:45,y:88,ty:88};
+      if(bossInstruction(w)!==['LEFT','CENTRE','RIGHT'][i]+' LANE SAFE')throw Error('lane '+i);
+      w.fireT++;if(bossInstruction(w))throw Error('early lane warning');
+    }
+    for(const [kind,text] of [[0,'BOW VOLLEY'],[1,'AIM LOCKED'],[2,'SEED VOLLEY']]){
+      const attack={kind,volT:30,fireT:45,aimX:310,y:88,ty:88};
+      if(!bossInstruction(attack).startsWith(text))throw Error('missing '+text);
+      attack.y--;if(bossInstruction(attack))throw Error('warning during arrival');
+    }
+    floats=[];addDamageFloat(320,120,2,true,b);addDamageFloat(322,122,3,true,b);
+    addDamageFloat(321,122,1,true,b.turrets[0]);
+    if(floats.length!==2||floats[0].txt!=='-5'||floats[1].txt!=='-1')throw Error('damage aggregation');
+    floats[0].life=19;addDamageFloat(320,120,1,true,b);
+    if(floats.length!==3)throw Error('stale damage merged');
+    const original=txt,labels=[];
+    try{
+      txt=(str,x,y,...args)=>{labels.push([str,y]);original(str,x,y,...args);};
+      evt=50;evtText='GUN 3/6 / TRIPLE';b.volT=20;render();
+      if(!labels.some(([s,y])=>s==='MOVE TO THE GAP'&&y===2)||
+         !labels.some(([s,y])=>s===evtText&&y===15))throw Error('warning and upgrade layout');
+      mode='dead';labels.length=0;render();
+      if(labels.some(([s])=>[evtText,'MOVE TO THE GAP','GAP','-5'].includes(s)))throw Error('defeat clutter');
+    }finally{txt=original;}
+  `);
   await check(`for(let k=0;k<5;k++){
     newRun();mode='play';level=5*k+4;startBossWarning();
     for(let i=0;i<150;i++){

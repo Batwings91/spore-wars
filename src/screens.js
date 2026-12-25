@@ -28,7 +28,15 @@ function drawPanels(){
   txt(shield+' '+(shield===1?'hit left':'hits left'),rx+rw/2,99,shield?'#91cbd3':'#e5a08e',7,'center');
   box(rx,116,rw,44,'RUN CORES',String(cores),C.cyan);
   txt('Upgrades',rx+8,151,'#91a7b5',7);
-  box(rx,168,rw,80,'BOMBS');if(!TOUCH)key('X',rx+rw-15,171);
+  box(rx,168,rw,80,'BOMBS');
+  const touchBomb=TOUCH&&mode==='play'&&!paused;
+  if(touchBomb){
+    const ready=bombs>0&&!bombFx;
+    ctx.strokeStyle=ready?'#e5b964':'#3b5362';ctx.lineWidth=X(1);
+    ctx.strokeRect(X(rx)+1,X(168)+1,X(rw)-2,X(80)-2);
+    txt(bombs+'/6',rx+rw-6,174,ready?'#ffda8c':'#91a7b5',10,'right');
+  }
+  if(!TOUCH)key('X',rx+rw-15,171);
   for(let i=0;i<6;i++){
     const bx=rx+16+(i%3)*22,by=197+Math.floor(i/3)*26;
     ctx.save();ctx.globalAlpha=i<bombs?1:0.2;
@@ -39,24 +47,59 @@ function drawPanels(){
   }
   if(TOUCH&&!paused&&(mode==='play'||mode==='travel')){
     const {x,y,w,h}=TOUCH_PAUSE;
+    ctx.fillStyle='#123b49';ctx.fillRect(X(x),X(y),X(w),X(h));
     glassPanel(x,y,w,h,C.cyan);
     ctx.fillStyle=C.cyan;
     for(const dx of [10,16])ctx.fillRect(X(x+dx),X(y+12),X(3),X(13));
     txt('PAUSE',x+46,y+13,C.white,13,'center');
   }else if(IMG.logo_icon)ctx.drawImage(IMG.logo_icon,X(rx+rw/2)-24,X(328),48,48);else label('640K GAMES',rx+rw/2,337,'center');
-  for(let i=0;i<2;i++){const off=i?SFX.isMusicMuted():SFX.isMuted(),y=268+i*28;panel(rx,y,rw,24);txt((i?'MUSIC ':'SOUND ')+(off?'OFF':'ON'),rx+rw/2-(TOUCH?0:5),y+8,off?'#91a7b5':C.cyan,8,'center');if(!TOUCH)key(i?'N':'M',rx+rw-15,y+7);}if(TOUCH)label('TAP TO USE',rx+rw/2,254,'center');ctx.restore();}
+  for(let i=0;i<2;i++){const off=i?SFX.isMusicMuted():SFX.isMuted(),y=268+i*28;panel(rx,y,rw,24);txt((i?'MUSIC ':'SOUND ')+(off?'OFF':'ON'),rx+rw/2-(TOUCH?0:5),y+8,off?'#91a7b5':C.cyan,8,'center');if(!TOUCH)key(i?'N':'M',rx+rw-15,y+7);}if(touchBomb)txt(bombFx?'ACTIVE':!bombs?'EMPTY':'TAP TO USE',rx+rw/2,254,bombs?'#ffda8c':'#91a7b5',10,'center');ctx.restore();}
+// Read the same locks and timers as the in-world guides. No second attack clock.
+function bossInstruction(b){
+  if(bossDying||b.y<b.ty)return '';
+  switch(b.kind){
+    case 0:return b.volT<=30?'BOW VOLLEY / MOVE CLEAR':'';
+    case 1:return b.fireT<=45&&b.aimX!==undefined?'AIM LOCKED / MOVE CLEAR':'';
+    case 2:return b.fireT<=45?'SEED VOLLEY / KEEP MOVING':'';
+    case 3:return b.fireT<=45?['LEFT LANE SAFE','CENTRE LANE SAFE','RIGHT LANE SAFE'][(b.salvo||0)%3]:'';
+    case 4:
+      if(b.volT<=45&&b.gap!==undefined)return 'MOVE TO THE GAP';
+      return b.turrets.some(bay=>bay.hp>0)?'DESTROY SPORE SACS':'SPORE SACS RUPTURED';
+    default:return '';
+  }
+}
+function drawBossStatus(b){
+  const fraction=Math.max(0,Math.min(1,b.hp/b.hpMax)),health=b.phase===2?'#ff8784':'#ffc079';
+  const instruction=bossInstruction(b),notice=evt>0&&!sectorPending;
+  const action=instruction||(notice?evtText:bossDying?'TARGET DOWN':'PHASE '+b.phase);
+  const accent=instruction?'#ffda87':notice?evtCol:'#a0bac9';
+  const detail=instruction&&notice?evtText:'';
+  const cx=PX+302;
+  ctx.save();
+  ctx.fillStyle='#07121ef5';ctx.fillRect(X(PX),0,X(PW),X(26));
+  ctx.fillStyle='#324753';ctx.fillRect(X(PX),X(25),X(PW),X(1));
+  ctx.fillRect(X(PX+164),X(4),X(1),X(17));
+  txt(b.name,PX+9,4,'#e5edf4',12);
+  txt(Math.ceil(fraction*100)+'%',PX+155,4,health,11,'right');
+  ctx.fillStyle='#2c3b49';ctx.fillRect(X(PX+9),X(15),X(146),X(5));
+  ctx.fillStyle=health;ctx.fillRect(X(PX+9),X(15),X(146*fraction),X(5));
+  txt(action,cx,detail?2:7,accent,15,'center');
+  if(detail){ctx.globalAlpha=Math.min(1,evt/12);txt(detail,cx,15,evtCol,10,'center');}
+  ctx.restore();
+}
 function playScene(){const sx=shake?Math.round((Math.random()-0.5)*shake):0,sy=shake?Math.round((Math.random()-0.5)*shake):0;
   // Keep the same random draws for both settings so gameplay randomness is unaffected.
   ctx.save();if(!reduceEffects&&!paused)ctx.translate(sx,sy);drawField();ctx.restore();drawPanels();
-  drawWorldNotice();
+  if(!evt)drawWorldNotice();
   // A bomb and a hit can coincide. Use a single overlay with a shared opacity cap.
-  if(!reduceEffects&&!paused&&(flash>0||bombFx>0)){
+  if(mode==='play'&&!reduceEffects&&!paused&&(flash>0||bombFx>0)){
     ctx.save();ctx.globalAlpha=Math.min(.25,Math.max(flash/48,bombFx/200));
     ctx.fillStyle=bombFx>0?C.G:'#fff';ctx.fillRect(X(PX),0,X(PW),H);ctx.restore();
   }
-  if(evt>0&&mode==='play'&&!sectorPending){ctx.save();ctx.globalAlpha=Math.min(1,evt/12);glassPanel(PX+50,48,PW-100,25,evtCol);txt(evtText,LW/2,54,evtCol,12,'center');ctx.restore();}
-  if(sectorPending&&!paused)drawVictorySweep();
-  if(hint>0&&mode==='play'&&!paused){glassPanel(PX+32,LH-30,PW-64,23,'#55c5d8');txt(TOUCH?'DRAG TO MOVE / AUTO-FIRE':'ARROWS / WASD TO MOVE / AUTO-FIRE',LW/2,LH-24,'#d2e8ef',11,'center');}}
+  if(boss&&mode==='play'&&!paused)drawBossStatus(boss);
+  else if(evt>0&&mode==='play'&&!sectorPending&&!paused&&!bossWarn){ctx.save();ctx.globalAlpha=Math.min(1,evt/12);ctx.fillStyle='#07121ef5';ctx.fillRect(X(PX),0,X(PW),X(24));txt(evtText,LW/2,6,evtCol,15,'center');ctx.restore();}
+  if(mode==='play'&&sectorPending&&!paused)drawVictorySweep();
+  if(hint>0&&mode==='play'&&!paused&&!boss&&!bossWarn){glassPanel(PX+32,LH-30,PW-64,23,'#55c5d8');txt(TOUCH?'DRAG TO MOVE / AUTO-FIRE':'ARROWS / WASD TO MOVE / AUTO-FIRE',LW/2,LH-24,'#d2e8ef',11,'center');}}
 const BOOT_LINES=[[0,'Starting DOS...'],[30,''],[40,'HIMEM is testing extended memory...done.'],[80,'640K Sound System v1.0 installed. AdLib compatible.'],
   [110,''],[120,'C:\\>cd games\\spore'],[150,'C:\\GAMES\\SPORE>spore.exe'],[180,''],[185,'<logo>'],[195,'SPORE WARS  (c) 1991 '+BRAND],
   [200,'VGA detected. 256 colours. 590K conventional memory free.'],[230,'']];
@@ -147,9 +190,13 @@ function deadOptions(){return usedContinue?['RETRY','WORKSHOP','MAIN MENU']:['RE
 async function claimReward(kind,grant){if(rewardPending)return;rewardPending=kind;rewardNotice='';const granted=await ads.showRewarded(kind);rewardPending=null;if(granted)grant();else{rewardNotice='AD UNAVAILABLE - TRY AGAIN';rewardNoticeT=180;}}
 function requestContinue(){if(mode==='dead'&&!usedContinue)return claimReward('continue',()=>{if(mode==='dead')continueRun();});}
 function chooseDead(i){const action=deadOptions()[i];if(action==='RETRY'){newRun();mode='play';t=0;}else if(action.startsWith('CONTINUE'))requestContinue();else if(action==='WORKSHOP'){shopInstalled=null;shopFromSector=false;mode='shop';}else if(action==='MAIN MENU'){clearScene();mode='title';t=0;}}
-function deadScreen(){playScene();glassPanel(PX+8,50,PW-16,292,'#b86a72');
+function deadScreen(){
+  playScene();
+  ctx.fillStyle='rgba(3,9,16,0.70)';ctx.fillRect(X(PX),0,X(PW),H);
+  glassPanel(PX+8,50,PW-16,292,'#b86a72');
   if(score>=save.best&&score>0)txt('NEW BEST!',PX+PW-18,57,C.yellow,9,'right');
-  txt('FLEET LOST',230,72,C.red,25,'center');txt('score '+score+' / wave '+level,230,108,C.white,13,'center');
+  txt('FLEET LOST',230,72,'#ff8979',25,'center');
+  txt('SCORE '+score+' / WAVE '+level,230,106,C.white,13,'center');
   txt(cores+' run cores saved',230,130,C.cyan,10,'center');txt(save.cores+' available',230,147,'#a4b8c6',9,'center');
   deadOptions().forEach((label,i)=>menuChoice(rewardPending==='continue'&&label.startsWith('CONTINUE')?'CONTACTING PORTAL...':label,130,170+i*25,200,23,deadSel===i,label.length>18?8:11));
   drawHighScoreTable(350,83,164,202,16);
