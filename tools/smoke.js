@@ -51,6 +51,10 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   console.log('rAF per second:',raf);if(raf<30)errors.push('rAF starved: '+raf+'/s (is the page visible/headless?)');
   await shot('01-boot');
   await key('Enter');await sleep(900);await shot('02-title');
+  await key('ArrowUp');await key('Enter');await sleep(300);
+  if(!await evalJs("mode==='title'&&titleScores&&!!IMG.title_mark"))throw Error('Title artwork or score panel missing');
+  await shot('02b-scores');await key('Escape');await sleep(300);
+  if(!await evalJs("mode==='title'&&!titleScores&&titleSel===0"))throw Error('Closing scores must restore Launch');
   await key('ArrowDown');await sleep(300);await shot('03-title-workshop-selected');
   await key('ArrowDown');await key('Enter');await sleep(300);await shot('04-title-sound-off');await key('Enter');await sleep(200);
   await key('ArrowUp');await key('ArrowUp');await key('Enter');await sleep(1500);if(await evalJs('mode')!=='play')throw new Error('Launch did not reach play');await shot('05-play');

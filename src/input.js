@@ -46,7 +46,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Enter'&&!e.repeat){tapped=true;tapSrc='key';}
   if((e.code==='KeyX'||e.code==='KeyB'||e.code==='ShiftLeft')&&!e.repeat&&mode==='play'&&!paused)fireBomb();
   if(e.code==='KeyX'&&!e.repeat&&mode==='shop'&&shopSel<SHOP.length)sell();
-  if(e.code==='KeyQ'&&!e.repeat){if(mode==='sector'){if(t<60)t=60;else{shopInstalled=null;shopFromSector=true;mode='shop';t=0;}}else if(mode==='title'||mode==='dead'){shopInstalled=null;shopFromSector=false;mode='shop';}else if(mode==='shop')leaveShop();}
+  if(e.code==='KeyQ'&&!e.repeat){if(mode==='sector'){if(t<60)t=60;else{shopInstalled=null;shopFromSector=true;mode='shop';t=0;}}else if(mode==='title'||mode==='dead'){titleScores=false;titleSel=0;shopInstalled=null;shopFromSector=false;mode='shop';}else if(mode==='shop')leaveShop();}
   if(mode==='shop'){
     const previousShopSel=shopSel;
     if(shopSel<SHOP.length)shopItem=shopSel;
@@ -62,9 +62,9 @@ addEventListener('keydown',e=>{
   if((mode==='sector'||mode==='victory')&&!e.repeat&&(e.code==='ArrowUp'||e.code==='KeyW'))sectorSel=(sectorSel+sectorOptions().length-1)%sectorOptions().length;
   if((mode==='sector'||mode==='victory')&&!e.repeat&&(e.code==='ArrowDown'||e.code==='KeyS'))sectorSel=(sectorSel+1)%sectorOptions().length;
   if(mode==='dead'&&!e.repeat){const n=deadOptions().length;if(e.code==='ArrowUp'||e.code==='KeyW')deadSel=(deadSel+n-1)%n;if(e.code==='ArrowDown'||e.code==='KeyS')deadSel=(deadSel+1)%n;}
-  if(mode==='title'&&titleSel>=2){const k=titleSel===2?'sound':'music';if(e.code==='ArrowLeft'||e.code==='ArrowRight'){SFX.setVolume(k,SFX.getVolume(k)+(e.code==='ArrowLeft'?-0.1:0.1));SFX.preview(k);}if(e.code==='KeyV'&&!e.repeat)SFX.preview(k);}
+  if(mode==='title'&&(titleSel===2||titleSel===3)){const k=titleSel===2?'sound':'music';if(e.code==='ArrowLeft'||e.code==='ArrowRight'){SFX.setVolume(k,SFX.getVolume(k)+(e.code==='ArrowLeft'?-0.1:0.1));SFX.preview(k);}if(e.code==='KeyV'&&!e.repeat)SFX.preview(k);}
   if(mode==='title'){if(e.code==='ArrowUp'||e.code==='KeyW')titleSel=(titleSel+TITLE_BUTTONS.length-1)%TITLE_BUTTONS.length;if(e.code==='ArrowDown'||e.code==='KeyS')titleSel=(titleSel+1)%TITLE_BUTTONS.length;}
-  if(e.code==='Escape'&&!e.repeat){if(mode==='shop')leaveShop();else if(mode==='dead'){clearScene();mode='title';t=0;}}
+  if(e.code==='Escape'&&!e.repeat){if(mode==='title'&&titleScores){titleScores=false;titleSel=0;}else if(mode==='shop')leaveShop();else if(mode==='dead'){clearScene();mode='title';t=0;}}
   if(mode==='dead'&&e.code==='KeyC'&&!usedContinue)requestContinue();
   if(mode==='boot'&&t>60&&(assetsReady||assetsFailed)){SFX.unlock();mode='title';t=0;}
 });

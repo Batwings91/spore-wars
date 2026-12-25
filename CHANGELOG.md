@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Painted title and hangar menu
+
+- Added a silver and gold title with a living spore, smooth menu typography and a toggle for local scores. Preserved the DOS boot, hangar and fallback drawing.
+- All seven suites and release audit passed, including a keyboard regression check. Verified the score toggle in touch emulation and inspected missing-art rendering.
+
 ## 2026-12-24 — Cinematic campaign ending
 
 - Wave 25 now shows the Brood Heart breaking apart, the fighter escaping orbit and the surviving colony at dawn. The 12-second sequence supports skip input and reduced effects. The valley remains behind the results.

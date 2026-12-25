@@ -44,6 +44,8 @@ Build with `node tools/build.js --crazygames` for the CrazyGames SDK preview. In
 
 ## Local high scores
 
+General smoke opens High Scores from Launch with Up and Enter, then checks Escape restores Launch. On touch, tap High Scores and Close Scores. Check the painted title, hangar and text fallback with deferred art disabled.
+
 Run `node tools/highscore-smoke.js`. It covers migration from `save.best`, sanitization, top-10 ordering/capping, direct letter entry, same-run updates after Continue, persistence and the keyboard/touch/title/game-over wiring.
 
 With an existing v3 save and no `640k.sporewars.scores.v1`, refresh and confirm the old best appears once as `---` while `save.best` is unchanged. Beat that score and lose the fleet: menu controls must be blocked by the initials modal. Type three letters or use arrow keys, then Enter; repeat with touch arrows and SAVE. The new row must lead both title and Fleet Lost tables after refresh. Continue that run, exceed the submitted score and lose again: the same initials row must update rather than duplicate or prompt again. Fill more than ten qualifying runs and confirm only the best ten remain. Also verify a campaign victory and an explicit mid-run Main Menu preserve a qualifying score through the same modal.

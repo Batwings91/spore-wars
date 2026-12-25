@@ -32,7 +32,20 @@ function frame(now){
 function stepLogic(){const gameplay=(mode==='play'||mode==='travel')&&(!paused||focusPaused)&&!adPlaying;ads.setGameplay(gameplay);if(adPlaying){SFX.music(false);tapped=false;return;}if(rewardNoticeT>0){rewardNoticeT--;if(rewardNoticeT===0)rewardNotice='';}if(!paused)ship.hullDisplay+=Math.max(-0.08,Math.min(0.08,ship.hull-ship.hullDisplay));if(exitWait>0)exitWait--;blink++;if(mode!=='play'&&!paused){t++;if(mode!=='sector')scroll=(scroll+0.9)%TH;}
   if(shake>0)shake--;if(flash>0)flash--;
   if(mode==='boot'){bootBeep();if(tapped&&t>60&&(assetsReady||assetsFailed)){SFX.unlock();SFX.preload();mode='title';t=0;}}
-  else if(mode==='title'){if(tapped&&t>10){const i=tapSrc==='ptr'?TITLE_BUTTONS.findIndex(b=>ptr.x>=b.x&&ptr.x<=b.x+b.w&&ptr.y>=b.y&&ptr.y<=b.y+b.h):titleSel;if(i===1){shopInstalled=null;mode='shop';}else if(i===2||i===3)titleAudioAction(i,tapSrc==='ptr'?ptr.x:undefined);else if(i===0){newRun();mode='play';t=0;}}}
+  else if(mode==='title'){
+    if(tapped&&t>10){
+      const i=tapSrc==='ptr'?TITLE_BUTTONS.findIndex(b=>ptr.x>=b.x&&ptr.x<=b.x+b.w&&ptr.y>=b.y&&ptr.y<=b.y+b.h):titleSel;
+      if(i===4){
+        titleScores=!titleScores;
+        if(!titleScores)titleSel=0;
+      }else if(i===2||i===3)titleAudioAction(i,tapSrc==='ptr'?ptr.x:undefined);
+      else if(i===0||i===1){
+        titleScores=false;titleSel=0;
+        if(i===1){shopInstalled=null;mode='shop';}
+        else{newRun();mode='play';t=0;}
+      }
+    }
+  }
   else if(mode==='play'){if(!paused){if(slow>0){slow--;if(blink%2===0)update();}else update();}}
   else if(mode==='finale')updateFinale();
   else if(mode==='travel'){if(!paused)updateSectorTravel();}

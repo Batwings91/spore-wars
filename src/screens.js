@@ -119,7 +119,8 @@ function pauseTap(p){
   if(p.y>=y&&p.y<=y+30)setPaused(false);
   else if(p.y>=y+44&&p.y<=y+74){if(exitConfirm)quitRun();else{exitConfirm=true;exitChoice=0;exitWait=15;}}
 }
-const TITLE_BUTTONS=[{x:40,y:178,w:230,h:38},{x:40,y:224,w:230,h:32},{x:40,y:262,w:300,h:24},{x:40,y:290,w:300,h:24}]; // audio rows end at x=340 so they clear the hangar art
+let titleScores=false;
+const TITLE_BUTTONS=[{x:40,y:178,w:300,h:38},{x:40,y:224,w:300,h:32},{x:40,y:262,w:300,h:24},{x:40,y:290,w:300,h:24},{x:402,y:285,w:210,h:29}]; // audio rows end at x=340 so they clear the hangar art
 function titleAudioAction(i,x){const k=i===2?'sound':'music';
   if(x===undefined||x<164){if(i===2)SFX.toggleMute();else SFX.toggleMusic();}
   else if(x<188){SFX.setVolume(k,SFX.getVolume(k)-0.1);SFX.preview(k);}
@@ -133,7 +134,27 @@ function glassPanel(x,y,w,h,accent){
   ctx.strokeStyle=accent||'#435765';ctx.lineWidth=X(0.5);ctx.strokeRect(X(x)+0.5,X(y)+0.5,X(w)-1,X(h)-1);
   ctx.fillStyle=accent||'#597481';ctx.fillRect(X(x+12),X(y),X(Math.min(28,w-24)),X(1));ctx.restore();
 }
+// Smooth type for hangar controls. DOS and in-flight text retain their bitmap glyphs.
+function hangarText(label,x,y,size,colour,align='left',weight=600,maxWidth=LW){
+  ctx.save();
+  ctx.font=weight+' '+(size*K)+'px "Segoe UI", Arial, sans-serif';
+  ctx.textBaseline='middle';ctx.textAlign=align;ctx.fillStyle=colour;
+  ctx.fillText(label,X(x),X(y),X(maxWidth));
+  ctx.restore();
+}
 function drawHighScoreTable(x,y,w,h,rowStep=12){
+  if(mode==='title'){
+    ctx.fillStyle='rgba(3,10,20,.95)';ctx.fillRect(X(x),X(y),X(w),X(h));
+    glassPanel(x,y,w,h,'#618796');
+    hangarText('LOCAL TOP 10',x+w/2,y+20,14,'#a6edfa','center',800);
+    for(let i=0;i<10;i++){
+      const row=highScores[i],cy=y+45+i*rowStep;
+      hangarText(String(i+1).padStart(2,'0'),x+14,cy,11,'#8caabd');
+      hangarText(row?row.initials:'—',x+49,cy,13,'#edf8ff');
+      hangarText(row?String(row.score).padStart(7,'0'):'—',x+w-16,cy,13,row?'#ffcc72':'#7793a2','right');
+    }
+    return;
+  }
   glassPanel(x,y,w,h,'#708898');txt('LOCAL TOP 10',x+w/2,y+8,'#b9dce5',9,'center');
   for(let i=0;i<10;i++){const row=highScores[i],yy=y+27+i*rowStep;txt(String(i+1).padStart(2,'0'),x+9,yy,'#718996',7);txt(row?row.initials:'---',x+31,yy,row?'#dce8e9':'#546672',8);txt(row?String(row.score).padStart(7,'0'):'-------',x+w-9,yy,row?'#d6b36c':'#546672',8,'right');}
 }
@@ -155,28 +176,39 @@ function titleScreen(){
     ctx.strokeStyle='#263b4c';ctx.lineWidth=X(3);ctx.strokeRect(X(355),X(42),X(230),X(265));
     drawHull(X(470),X(190),158,200);
   }
-  const shade=ctx.createLinearGradient(0,0,X(360),0);shade.addColorStop(0,'rgba(3,8,16,0.45)');shade.addColorStop(1,'rgba(3,8,16,0)');
-  ctx.fillStyle=shade;ctx.fillRect(0,0,X(360),H);
-  if(IMG.logo_prompt)ctx.drawImage(IMG.logo_prompt,X(40)-16,X(18),388,60);else txt(BRAND,40,25,'#94acb9',11);
-  ctx.fillStyle='#39c7df';ctx.fillRect(X(40),X(49),X(28),X(2));
-  txt('SPORE',42,66,'#102331',48);txt('SPORE',40,64,'#dbe8eb',48);
-  txt('WARS',42,112,'#102331',48);txt('WARS',40,110,'#dbe8eb',48);
-  txt('Beyond the last machine.',42,159,'#8faebc',11);
-  const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'SOUND: OFF':'SOUND: ON',SFX.isMusicMuted()?'MUSIC: OFF':'MUSIC: ON'];
-  TITLE_BUTTONS.forEach((b,i)=>{const hot=titleSel===i;
-    glassPanel(b.x,b.y,b.w,b.h,hot?'#56dcf1':'#3d5364');
-    if(hot){ctx.fillStyle='rgba(39,160,190,0.12)';ctx.fillRect(X(b.x+2),X(b.y+1),X(b.w-3),X(b.h-2));}
-    txt(labels[i],b.x+20,b.y+(i===0?10:i>1?5:8),hot?'#a3f2ff':'#adc0cd',i===0?19:13);
-    if(hot)txt('>',b.x+7,b.y+(i===0?12:i>1?5:8),'#56dcf1',13);
-    if(i>1){const k=i===2?'sound':'music',v=SFX.getVolume(k);txt('-',174,b.y+6,'#a3f2ff',13,'center');txt('+',270,b.y+6,'#a3f2ff',13,'center');
-      ctx.fillStyle='#223543';ctx.fillRect(X(188),X(b.y+6),X(72),X(12));ctx.fillStyle='#426f7b';ctx.fillRect(X(188),X(b.y+6),X(72*v),X(12));txt(Math.round(v*100)+'%',224,b.y+8,'#eefbff',8,'center');txt('TEST',312,b.y+7,'#a3f2ff',9,'center');
+  ctx.save();
+  ctx.imageSmoothingEnabled=true;
+  if(IMG.title_mark)ctx.drawImage(IMG.title_mark,X(26),X(13),X(328),X(137));
+  else hangarText('SPORE WARS',190,89,45,'#ffdc92','center',900,318);
+  hangarText('B E Y O N D   T H E   L A S T   M A C H I N E',190,160,10,'#abcee0','center',600,292);
+  if(titleScores)drawHighScoreTable(402,31,210,247,21);
+  const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'Sound off':'Sound on',SFX.isMusicMuted()?'Music off':'Music on',titleScores?'CLOSE SCORES':'HIGH SCORES'];
+  TITLE_BUTTONS.forEach(({x,y,w,h},i)=>{
+    const hot=titleSel===i,cy=y+h/2,audio=i===2||i===3;
+    const fill=ctx.createLinearGradient(X(x),0,X(x+w),0);
+    fill.addColorStop(0,hot?'#126179':'#112639');
+    fill.addColorStop(1,hot?'#092337':'#060f1bf2');
+    ctx.fillStyle=fill;ctx.fillRect(X(x),X(y),X(w),X(h));
+    ctx.strokeStyle=hot?'#87ebff':'#345165';ctx.lineWidth=Math.max(1,K*.55);
+    ctx.strokeRect(X(x)+.5,X(y)+.5,X(w)-1,X(h)-1);
+    if(hot){ctx.fillStyle='#ffbe52';ctx.fillRect(X(x),X(y),X(4),X(h));}
+    const ink=hot?'#ffffff':'#c6deec';
+    hangarText(labels[i],i===4?x+w/2:x+18,cy,i===0?20:i===1?15:12,ink,i===4?'center':'left',audio?600:800);
+    if(i<2)hangarText(TOUCH?'›':i?'Q':'ENTER',x+w-16,cy,TOUCH?21:11,hot?'#acefff':'#90aaba','right');
+    if(audio){
+      const v=SFX.getVolume(i===2?'sound':'music');
+      ctx.fillStyle='#223948';ctx.fillRect(X(188),X(y+4),X(72),X(16));
+      ctx.fillStyle='#226076';ctx.fillRect(X(188),X(y+4),X(72*v),X(16));
+      hangarText(Math.round(v*100)+'%',224,cy,11,'#fff','center');
+      hangarText('−',174,cy,16,ink,'center');hangarText('+',270,cy,16,ink,'center');
+      hangarText('TEST',312,cy,11,'#a9edf7','center');
     }
-    if(!TOUCH&&i<2)txt(i===0?'ENTER':i===1?'Q':i===2?'M':'N',b.x+b.w-10,b.y+(i>1?7:12),'#7e9aa9',9,'right');
   });
-  txt(titleSel>=2?(TOUCH?'Tap level to adjust / TEST to listen':'LEFT / RIGHT volume   ENTER on/off   V test'):(TOUCH?'Drag to move / tap BOMB to clear fire':'ARROWS / WASD move   X bomb   P pause'),40,319,'#93a9b8',9);
-  txt('Art: Skorpio / Daniel Cook / chabull / LuminousDragonGames',40,336,'#788a98',7);
-  txt('Music: MintoDog / Illustrated by 640k games.',40,348,'#788a98',7);
-  drawHighScoreTable(402,184,210,158,12);
+  ctx.fillStyle='rgba(2,8,16,.9)';ctx.fillRect(0,X(320),W,X(40));
+  const audio=titleSel===2||titleSel===3;
+  hangarText(audio?(TOUCH?'Tap the level to adjust volume   ·   TEST to listen':'← / →  Volume     ·     Enter  Toggle     ·     V  Test'):(TOUCH?'Drag to move     ·     Tap BOMB to clear enemy fire':'Arrows / WASD  Move     ·     X  Bomb     ·     P  Pause'),320,330,11,'#c8e3f1','center');
+  hangarText('640K GAMES     /     Art: Skorpio · Daniel Cook · chabull · LuminousDragonGames     /     Music: MintoDog',320,348,10,'#92aaba','center',500,606);
+  ctx.restore();
 }
 
 // These rectangles match the existing keyboard and touch option bounds.
