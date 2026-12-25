@@ -722,7 +722,66 @@ function drawBossArrival(b){
   function arc(rx,ry,start,end,line){
     ctx.beginPath();ctx.ellipse(0,0,rx,ry,0,start,end);ctx.lineWidth=line;ctx.strokeStyle=ink;ctx.stroke();
   }
-  if(k===0){
+  if(IMG.arrival){
+    ctx.imageSmoothingEnabled=true;
+    const sheet=IMG.arrival;
+    if(k===0){
+      y+=Math.sin(p*Math.PI)*20;
+      const gap=8+220*arrivalRamp((p-.14)/.76);
+      for(const side of [-1,1]){
+        ctx.save();ctx.scale(side,1);
+        ctx.drawImage(sheet,38,35,440,437,gap,-104,228,206);
+        ctx.globalCompositeOperation='lighter';
+        if(IMG.detonation){
+          const frame=1+Math.floor(b.t/4)%2;
+          ctx.drawImage(IMG.detonation,frame*320,0,320,320,22,y+15,34,78+9*Math.sin(a*4));
+        }else ctx.drawImage(THRUST_LIGHT,22,y+20,34,62);
+        ctx.restore();
+      }
+    }else if(k===1){
+      const drop=arrivalRamp((p-.34)/.42),impact=arrivalRamp((p-.76)/.24);
+      y=-148*(1-drop*drop)+Math.sin(impact*Math.PI*2)*11*(1-impact);
+      size=.65+.35*drop;
+      ctx.drawImage(sheet,526,8,486,474,-113,-75,226,154);
+      if(impact>0){
+        const r=80+155*impact;
+        ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=1-impact;
+        ctx.drawImage(sheet,1024,512,512,512,-r,-r*.62,2*r,1.24*r);
+      }
+    }else if(k===2){
+      y=-88*(1-p)**2;size=.16+.84*Math.sin(p*Math.PI/2);angle=-2*(1-p)**2;
+      ctx.translate(0,y);ctx.rotate(angle);
+      for(let i=0;i<12;i++){
+        ctx.rotate(Math.PI/6);
+        const length=(45+79*p)*(i%2 ? .79 : 1)+4*Math.sin(a+i);
+        ctx.drawImage(sheet,1138,4,286,492,-24,-length,48,length);
+      }
+    }else if(k===3){
+      x=128*Math.sin(3*Math.PI*p)*(1-p);y=-88*(1-p);angle=(1-p)*Math.cos(p*Math.PI*3)*.65;
+      // Bend each tendon along its moving centreline, keeping its ends attached.
+      for(const side of [-1,1])for(let j=0;j<3;j++){
+        const ax=side*228,ay=j*76-72,dx=x-ax;
+        const bow=(1-p)*55*Math.sin(a+j+side);
+        let last=ay;
+        for(let i=1;i<=24;i++){
+          const u=i/24,next=ay+(y-ay)*u+bow*Math.sin(Math.PI*u);
+          ctx.save();ctx.translate(ax+dx*(i-1)/24,last);ctx.rotate(Math.atan2(next-last,dx/24));
+          ctx.drawImage(sheet,16+20*(i-1),688,21,132,0,-9,Math.hypot(dx/24,next-last)+1,18);
+          ctx.restore();last=next;
+        }
+      }
+    }else{
+      y+=32*Math.sin(p*Math.PI);
+      for(const side of [-1,1]){
+        ctx.save();ctx.scale(side,1);
+        for(let i=0;i<6;i++){
+          const v=i*42-116,tip=8+182*p+10*Math.sin(i+a)+13*Math.cos(i*.86);
+          ctx.drawImage(sheet,519,650,499,254,tip,v,247-tip,74+9*Math.sin(i));
+        }
+        ctx.restore();
+      }
+    }
+  }else if(k===0){
     // Blast doors slide back and the hull brakes on paired plumes.
     y+=Math.sin(p*Math.PI)*20;
     const gap=86+140*arrivalRamp((p-.5)*2);

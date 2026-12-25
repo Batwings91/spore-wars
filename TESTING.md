@@ -1,5 +1,9 @@
 # Testing
 
+## Painted arrivals and Megabomb
+
+Campaign smoke checks each entrance against its existing attack clock, renders without the arrival atlas and checks that reduced effects suppresses the Megabomb echo. Inspect the doors, landing pad, petals, tendons and ribs during descent. Check that the expanding blast leaves the fighter visible and the studio logo remains legible in the hangar footer.
+
 ## Campaign ending
 
 Campaign smoke checks final banking, the three scenes with and without artwork, natural completion, initials, skip input and replay. From Wave 25, watch the Heart rupture, the fighter bank across the horizon and the colony appear. Check the captions on a phone and listen for the blast, flight and arrival cues. Repeat with reduced effects and mute enabled. A single tap or Enter should skip to results without starting a new run.

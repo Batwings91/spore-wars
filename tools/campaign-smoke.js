@@ -88,6 +88,20 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       if(labels.some(([s])=>[evtText,'MOVE TO THE GAP','GAP','-5'].includes(s)))throw Error('defeat clutter');
     }finally{txt=original;}
   `);
+  await check(`
+    newRun();mode='play';bombs=2;fireBomb();
+    const art=IMG.arrival,draw=ctx.drawImage,reduced=reduceEffects;
+    let waves=0;
+    try{
+      ctx.drawImage=function(image,...args){if(image===art)waves++;return draw.call(this,image,...args);};
+      reduceEffects=false;render();
+      if(waves!==2)throw Error('Megabomb wave and echo');
+      reduceEffects=true;render();
+      if(waves!==3)throw Error('reduced Megabomb');
+      delete IMG.arrival;render();
+      if(bombs!==1||bombFx!==40)throw Error('Megabomb render mutation');
+    }finally{IMG.arrival=art;ctx.drawImage=draw;reduceEffects=reduced;}
+  `);
   await check(`for(let k=0;k<5;k++){
     newRun();mode='play';level=5*k+4;startBossWarning();
     for(let i=0;i<150;i++){
@@ -101,6 +115,16 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       if(boss.y>=boss.ty)throw Error('early arrival '+k);
       if(i%40===0){
         const entry=JSON.stringify(boss);render();render();
+        if(i===120){
+          const art=IMG.arrival,draw=ctx.drawImage;
+          let painted=false;
+          if(!art)throw Error('missing entrance art');
+          try{
+            ctx.drawImage=function(image,...args){if(image===art)painted=true;return draw.call(this,image,...args);};
+            render();if(!painted)throw Error('unpainted entrance '+k);
+            delete IMG.arrival;render();
+          }finally{IMG.arrival=art;ctx.drawImage=draw;}
+        }
         if(JSON.stringify(boss)!==entry)throw Error('arrival render mutation '+k);
       }
       updateBoss();

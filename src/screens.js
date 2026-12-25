@@ -93,7 +93,7 @@ function playScene(){const sx=shake?Math.round((Math.random()-0.5)*shake):0,sy=s
   if(!evt)drawWorldNotice();
   // A bomb and a hit can coincide. Use a single overlay with a shared opacity cap.
   if(mode==='play'&&!reduceEffects&&!paused&&(flash>0||bombFx>0)){
-    ctx.save();ctx.globalAlpha=Math.min(.25,Math.max(flash/48,bombFx/200));
+    ctx.save();ctx.globalAlpha=Math.min(.25,bombFx&&IMG.arrival?bombFx/550:Math.max(flash/48,bombFx/200));
     ctx.fillStyle=bombFx>0?C.G:'#fff';ctx.fillRect(X(PX),0,X(PW),H);ctx.restore();
   }
   if(boss&&mode==='play'&&!paused)drawBossStatus(boss);
@@ -207,7 +207,9 @@ function titleScreen(){
   ctx.fillStyle='rgba(2,8,16,.9)';ctx.fillRect(0,X(320),W,X(40));
   const audio=titleSel===2||titleSel===3;
   hangarText(audio?(TOUCH?'Tap the level to adjust volume   ·   TEST to listen':'← / →  Volume     ·     Enter  Toggle     ·     V  Test'):(TOUCH?'Drag to move     ·     Tap BOMB to clear enemy fire':'Arrows / WASD  Move     ·     X  Bomb     ·     P  Pause'),320,330,11,'#c8e3f1','center');
-  hangarText('640K GAMES     /     Art: Skorpio · Daniel Cook · chabull · LuminousDragonGames     /     Music: MintoDog',320,348,10,'#92aaba','center',500,606);
+  if(IMG.logo_prompt)ctx.drawImage(IMG.logo_prompt,X(12),X(336),X(131),X(20));
+  else hangarText('640K GAMES',76,347,12,'#ffd17a','center',800);
+  hangarText('Art: Skorpio · Daniel Cook · chabull · LuminousDragonGames     /     Music: MintoDog',386,347,10,'#a5b9c7','center',500,474);
   ctx.restore();
 }
 

@@ -59,7 +59,7 @@ function fireBomb(){if(paused||bombs<=0||bombFx>0)return;bombs--;bombFx=40;shake
   for(const e of ground)if(e.y>-10&&e.hp>0){e.hp-=6;if(e.hp<=0)destroyGround(e);}
   bombLattice(6);
   ground=ground.filter(e=>e.hp>0);
-  enemies=enemies.filter(e=>e.hp>0);eshots=[];bombBoss();addFloat(ship.x,ship.y-60,'MEGABOMB',C.G,true);}
+  enemies=enemies.filter(e=>e.hp>0);eshots=[];bombBoss();}
 function update(){t++;scroll=(scroll+1.8)%TH;
   if(chainT>0&&--chainT===0)chain=0;
   let dx=0,dy=0;if(keys.l)dx-=1;if(keys.r)dx+=1;if(keys.u)dy-=1;if(keys.d)dy+=1;
@@ -616,6 +616,20 @@ function drawCoreDrop(d,bob,p){const value=d.value||1,y=d.y+bob,col=value>=10?'#
   if(value>1)txt('x'+value,d.x,y+16,col,value>=5?9:8,'center');}
 
 // Draw-only effects. Smoke clears before the last armour fragments cool.
+function drawMegaWave(r){
+  const age=40-r.life,radius=r.r*1.58;
+  ctx.save();ctx.translate(r.x*K,r.y*K);ctx.scale(K,K);
+  ctx.imageSmoothingEnabled=true;ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=(reduceEffects ? .52 : .93)*Math.min(1,r.life/22);
+  ctx.rotate(age*.017);
+  ctx.drawImage(IMG.arrival,1024,512,512,512,-radius,-radius,2*radius,2*radius);
+  if(!reduceEffects){
+    const echo=radius*.68;
+    ctx.globalAlpha*=.47;ctx.rotate(-age*.05);
+    ctx.drawImage(IMG.arrival,1024,512,512,512,-echo,-echo,2*echo,2*echo);
+  }
+  ctx.restore();
+}
 function drawDetonation(b){
   const bossBlast=b.kind==='exp_boss',duration=bossBlast?40:24;
   const p=1-b.life/duration,size=bossBlast?470:b.kind==='exp_big'?192:112;
@@ -707,6 +721,7 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   drawBoss();drawSideLaserBeams();
   for(const s of shots){ctx.save();ctx.translate(s.x*K,s.y*K);ctx.rotate(Math.atan2(s.vy,s.vx)+Math.PI/2);if(s.rocket){const flame=7+(s.life%4)*2;ctx.fillStyle='rgba(67,209,236,0.3)';ctx.beginPath();ctx.moveTo(X(-3),X(5));ctx.lineTo(0,X(5+flame));ctx.lineTo(X(3),X(5));ctx.fill();ctx.fillStyle='#d9fbff';ctx.fillRect(X(-1),X(5),X(2),X(flame*0.55));}const b=s.rocket?ROCKET:BOLT[s.g];ctx.imageSmoothingEnabled=true;ctx.drawImage(b,s.rocket?-10:-12,-12,s.rocket?20:24,s.rocket?40:52);ctx.restore();}
   for(const b of booms){
+    if(b.kind==='exp_ring'&&IMG.arrival){if(IMG.detonation&&!reduceEffects)drawDetonation(b);continue;}
     if(b.kind==='deathWave'){drawDeathWave(b);continue;}
     if(b.kind==='husk'){drawHusk(b);continue;}
     if(b.bio&&b.kind!=='impact'){drawRupture(b);continue;}
@@ -730,7 +745,7 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
     if(s.fauna==='spore'){drawFaunaProjectile(s);continue;}if(s.family==='ray'){drawRayProjectile(s);continue;}if(s.ground){if(s.bio&&drawOrganicProjectile(s,4.5))continue;ctx.fillStyle=s.bio?'#e58cbd':'#efb65d';ctx.beginPath();ctx.arc(X(s.x),X(s.y),X(4.5),0,Math.PI*2);ctx.fill();ctx.fillStyle=s.bio?'#67334e':'#784b28';ctx.beginPath();ctx.arc(X(s.x-1),X(s.y+1),X(2),0,Math.PI*2);ctx.fill();continue;}
     if(IMG.alien_parts){drawAlienPlasma(s);continue;}
     const nm=s.blue?'plasma_blue':'plasma_red';for(let k=1;k<=3;k++){if(!img(nm,s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,1-k*0.2,0.35-k*0.1))blit(PLASMA[1],s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,3-k*0.6);}ctx.globalAlpha=1;if(!img(nm,s.x,s.y,1+(t%8<4?0.1:0)))blit(PLASMA[t%8<4?0:1],s.x,s.y,3);}
-  for(const r of rings){ctx.globalAlpha=r.life/(r.big?46:30);ctx.strokeStyle=r.col;ctx.lineWidth=r.big?6:3;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r),0,6.283);ctx.stroke();if(r.big){ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r*0.7),0,6.283);ctx.stroke();}}ctx.globalAlpha=1;
+  for(const r of rings){if(r.big&&IMG.arrival){drawMegaWave(r);continue;}ctx.globalAlpha=r.life/(r.big?46:30);ctx.strokeStyle=r.col;ctx.lineWidth=r.big?6:3;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r),0,6.283);ctx.stroke();if(r.big){ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r*0.7),0,6.283);ctx.stroke();}}ctx.globalAlpha=1;
   for(const f of floats){ctx.globalAlpha=Math.min(1,f.life/20);txt(f.txt,f.x+1,f.y+1,C.s0,f.big?22:13,'center');txt(f.txt,f.x,f.y,f.col,f.big?22:13,'center');}ctx.globalAlpha=1;
   drawShip();ctx.restore();}
 

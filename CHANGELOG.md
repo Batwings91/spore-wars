@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Cinematic arrivals and Megabomb
+
+- Painted five boss entrances and the expanding plasma shockwave. Preserved entry clocks and damage, removed the overlapping bomb label and restored the 640K Games logo to the hangar footer.
+- All seven suites and release audit passed. Campaign checks cover painted and fallback arrivals and the reduced-effects blast.
+
 ## 2026-12-25 — Painted title and hangar menu
 
 - Added a silver and gold title with a living spore, smooth menu typography and a toggle for local scores. Preserved the DOS boot, hangar and fallback drawing.
