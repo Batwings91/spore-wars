@@ -1,7 +1,7 @@
 'use strict';
 // Player weapons, shared equipment definitions, mount data and support ordnance.
 // Shop, preview, ship assembly and combat all resolve through these records.
-// Opt-in balance comparison only. Decision 24 remains the default.
+// The optional trial applies a stricter cap across all five bosses.
 const POD_TRIAL=DBG.get('podTrial')==='1';
 const SHIP_MOUNTS=Object.freeze({
   engine:[[-6.75,23],[6.75,23]],defence:[[-9,-3],[9,-3]],
@@ -27,8 +27,8 @@ const EQUIPMENT=Object.freeze({
     effect:t=>'Flight speed +'+Math.round(EQUIPMENT.engine.tiers[t].bonus/3.7*100)+'%',note:'Installs immediately and persists.',
     draw:(tier,x,y,v)=>drawEngines(tier,x,y,v.frame,v.bank)},
   ordnance:{id:'ordnance',saveKey:'rockets',loadoutKey:'rockets',label:'ROCKET PODS',name:'Twin rocket pods',maxOwned:1,costs:[90],tiers:[null,{reload:180,limit:2,damage:1,life:180,turn:0.055,maxSpeed:4.2,accel:0.06}],
-    effect:t=>t?(POD_TRIAL?'Homing pods / 3.0 sec reload':'Twin lethal homing pods / 3.0 sec reload'):'No ordnance fitted',
-    note:POD_TRIAL?'Boss damage capped at 5%, mounts at 8.':'Each pod rocket destroys the target it hits.',
+    effect:t=>t?(POD_TRIAL?'Homing pods / 3.0 sec reload':'Twin homing pods / 3.0 sec reload'):'No ordnance fitted',
+    note:POD_TRIAL?'Boss damage capped at 5%, mounts at 8.':'Mech / Matriarch: 10% HP. Others: lethal.',
     draw:(tier,x,y,v)=>{if(tier)drawRocketPods(x,y,v.open,v.flash,v.side);}},
   support:{id:'support',saveKey:'orb',loadoutKey:'orb',label:'SEEKER ORB',name:'Seeker orb',maxOwned:1,costs:[120],tiers:[null,{reload:180,limit:2,damage:1}],
     effect:t=>t?'Trailing homing missile support':'No support fitted',note:'Equips now and on future runs.',
@@ -133,10 +133,11 @@ function shotDamage(s,target){
     if(target===boss)return Math.min(target.hp,Math.max(1,Math.floor(boss.hpMax*.05)));
     if(boss.turrets.includes(target))return Math.min(target.hp,8);
   }
+  if(target===boss&&(boss.kind===1||boss.kind===2))return Math.min(target.hp,Math.floor(boss.hpMax/10));
   return target.hp;
 }
 function rocketTarget(x,y){
-  const candidates=enemies.concat(ground).filter(e=>e.hp>0&&e.y>0&&e.y<y&&e.x>PX&&e.x<PX+PW);
+  const candidates=enemies.concat(ground,wallFauna).filter(e=>e.hp>0&&e.y>0&&e.y<y&&e.x>PX&&e.x<PX+PW);
   if(!candidates.length)return boss&&!bossDying&&boss.hp>0&&boss.y>=boss.ty&&boss.y<y?boss:null;
   let best=null,rank=Infinity;
   for(const e of candidates){const reserved=shots.some(s=>s.rocket&&s.y>0&&s.target===e);const r=Math.hypot(e.x-x,e.y-y)+(reserved?1000:0);if(r<rank){best=e;rank=r;}}
@@ -155,12 +156,12 @@ function updateRockets(){
   updateOrb();
   for(const s of shots){if(!s.rocket||s.y<-50)continue;
     if(--s.life<=0){s.y=-99;continue;}
-    if(!s.target||s.target.hp<=0||!(enemies.includes(s.target)||ground.includes(s.target)||(s.target===boss&&!bossDying))||s.target.y<0||s.target.y>LH){
+    if(!s.target||s.target.hp<=0||!(enemies.includes(s.target)||ground.includes(s.target)||wallFauna.includes(s.target)||(s.target===boss&&!bossDying))||s.target.y<0||s.target.y>LH){
       s.target=s.retargeted?null:rocketTarget(s.x,s.y);s.retargeted=true;
     }
     let angle=Math.atan2(s.vy,s.vx);
     const steer=s.orb?EQUIPMENT.ordnance.tiers[1]:profile||EQUIPMENT.ordnance.tiers[1];
-    if(s.target){const desired=Math.atan2(s.target.y-s.y,s.target.x-s.x);const delta=Math.atan2(Math.sin(desired-angle),Math.cos(desired-angle));angle+=Math.max(-steer.turn,Math.min(steer.turn,delta));}
+    if(s.target){const desired=Math.atan2(s.target.y-s.y,(wallFauna.includes(s.target)?flowerX(s.target):s.target.x)-s.x);const delta=Math.atan2(Math.sin(desired-angle),Math.cos(desired-angle));angle+=Math.max(-steer.turn,Math.min(steer.turn,delta));}
     const speed=Math.min(steer.maxSpeed,Math.hypot(s.vx,s.vy)+steer.accel);s.vx=Math.cos(angle)*speed;s.vy=Math.sin(angle)*speed;
   }
 }
@@ -203,6 +204,11 @@ function damageWithSideLasers(){
     for(const e of enemies){if(e.hp<=0||e.y<0||e.y>top||!sideLaserHitsX(x,e.x,R[e.k]))continue;e.hp-=p.damage;e.flash=6;sideLaserImpact(x,e.y,e.k>=3);hit=true;
       if(e.hp<=0){awardKill(ENEMY_POINTS[e.k]||10,e.x,e.y);boom(e.x,e.y,e.k>=2,e.k>=3);const k=dropFor(e);if(k)drops.push(makeDrop(e.x,e.y,k));}}
     for(const e of ground){if(e.hp<=0||e.y<=0||e.y>top||!sideLaserHitsX(x,e.x,21))continue;e.hp-=p.damage;e.flash=6;sideLaserImpact(x,e.y,e.stage>0);hit=true;if(e.hp<=0)destroyGround(e);else addGroundImpact(e,x,e.y);}
+    for(const e of wallFauna){
+      if(e.hp>0&&e.y>0&&e.y<=top&&sideLaserHitsX(x,flowerX(e),24)){
+        hitFlower(e,p.damage);hit=true;
+      }
+    }
     if(typeof damageBossWithSideLaser==='function'&&damageBossWithSideLaser(x,p.width/2,p.damage)){sideLaserImpact(x,boss?boss.y+30:80,true);hit=true;}
     if(typeof damageLatticeWithSideLaser==='function'&&damageLatticeWithSideLaser(x,p.width/2,p.damage)){sideLaserImpact(x,80,true);hit=true;}
   }

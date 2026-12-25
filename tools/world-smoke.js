@@ -128,5 +128,17 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(faunaCount!==1||wallFauna[0].x>LW/2)throw Error('flower retry');
   `);
   if(errors.length)throw Error(errors.join('\n'));
+  await check(`
+    newRun();mode='play';level=11;worldStage=worldFrom=2;waveT=500;fireT=500;
+    const f=spawnWallFauna('spitter',-1);f.anchor=worldScroll-X(140);
+    shots=Array.from({length:5},()=>({x:flowerX(f),y:148,vx:0,vy:-8,dmg:1,g:0}));
+    update();
+    if(wallFauna.includes(f)||drops.length!==1||score!==40)throw Error('spitter destruction');
+    const snap=spawnWallFauna('snap',1);snap.y=150;
+    if(rocketTarget(flowerX(snap),300)!==snap)throw Error('flower targeting');
+    ship.x=flowerX(snap)-50;damageWithSideLasers();
+    if(snap.hp>=4)throw Error('beam missed flower');
+    bombs=1;fireBomb();if(wallFauna.length||drops.length!==2)throw Error('bomb flower reward');
+  `);
   console.log('PASS painted fauna/fallback, cache/tells/fire/cadence/damage/pause/lifecycle, split telegraph/collision/mature clearance/rejoin and reachable rewards');ws.close();finish(0);
 })().catch(e=>{console.error(e);finish(2);});

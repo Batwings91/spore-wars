@@ -27,8 +27,10 @@ function drawPanels(){
   box(rx,12,rw,44,'GUN',GUN[wpn].n,C.cyan);for(let i=0;i<GUN.length;i++){ctx.fillStyle=i<=wpn?C.cyan:C.s1;ctx.fillRect(X(rx+rw-40+i*6),X(18),X(4),X(8));}
   box(rx,64,rw,44,'SHIELD');for(let i=0;i<2;i++){ctx.globalAlpha=i<shield?1:0.25;ctx.drawImage(SHF[Math.floor(t/4)%8],X(rx+8+i*30),X(80),X(18),X(18));ctx.globalAlpha=1;}
   txt(shield+' '+(shield===1?'hit left':'hits left'),rx+rw/2,99,shield?'#91cbd3':'#e5a08e',7,'center');
-  box(rx,116,rw,44,'RUN CORES',String(cores),C.cyan);
-  txt('Upgrades',rx+8,151,'#91a7b5',7);
+  const bright=coreNotice>0;
+  glassPanel(rx,116,rw,44,bright?'#ffd978':'#52d9db');
+  hangarText('RUN CORES',rx+rw/2,126,9,'#ccebf1','center',700);
+  hangarText(String(cores),rx+rw/2,145,22,bright?'#ffd978':'#71ffef','center',800,rw-6);
   box(rx,168,rw,80,'BOMBS');
   const touchBomb=TOUCH&&mode==='play'&&!paused;
   if(touchBomb){
@@ -37,7 +39,10 @@ function drawPanels(){
     ctx.strokeRect(X(rx)+1,X(168)+1,X(rw)-2,X(80)-2);
     txt(bombs+'/6',rx+rw-6,174,ready?'#ffda8c':'#91a7b5',10,'right');
   }
-  if(!TOUCH)key('X',rx+rw-15,171);
+  if(!TOUCH){
+    key('B',rx+rw-15,171);
+    hangarText('B / X   BOMB',rx+rw/2,256,9,'#ffda8c','center',700);
+  }
   for(let i=0;i<6;i++){
     const bx=rx+16+(i%3)*22,by=197+Math.floor(i/3)*26;
     ctx.save();ctx.globalAlpha=i<bombs?1:0.2;
@@ -101,6 +106,17 @@ function playScene(){const sx=shake?Math.round((Math.random()-0.5)*shake):0,sy=s
   if(boss&&mode==='play'&&!paused)drawBossStatus(boss);
   else if(evt>0&&mode==='play'&&!sectorPending&&!paused&&!bossWarn){ctx.save();ctx.globalAlpha=Math.min(1,evt/12);ctx.fillStyle='#07121ef5';ctx.fillRect(X(PX),0,X(PW),X(24));txt(evtText,LW/2,6,evtCol,15,'center');ctx.restore();}
   if(mode==='play'&&sectorPending&&!paused)drawVictorySweep();
+  if(mode==='play'&&!paused&&!bossWarn&&!bossDying&&!sectorPending){
+    const danger=bombHint>0&&bombs>0&&!bombFx;
+    if(danger||(!boss&&!evt&&!worldNotice&&coreNotice>0)){
+      const y=boss||worldNotice?62:evt?42:18;
+      const text=danger?(TOUCH?'TAP BOMB  ·  CLEAR FIRE':'PRESS B  ·  CLEAR FIRE'):cores+' RUN CORES';
+      ctx.save();
+      ctx.fillStyle='#06121def';ctx.fillRect(X(240),X(y-11),X(160),X(22));
+      hangarText(text,320,y,12,danger?'#ffe091':'#71ffef','center',700,152);
+      ctx.restore();
+    }
+  }
   if(hint>0&&mode==='play'&&!paused&&!boss&&!bossWarn){glassPanel(PX+32,LH-30,PW-64,23,'#55c5d8');txt(TOUCH?'DRAG TO MOVE / AUTO-FIRE':'ARROWS / WASD TO MOVE / AUTO-FIRE',LW/2,LH-24,'#d2e8ef',11,'center');}}
 const BOOT_LINES=[[0,'Starting DOS...'],[30,''],[40,'HIMEM is testing extended memory...done.'],[80,'640K Sound System v1.0 installed. AdLib compatible.'],
   [110,''],[120,'C:\\>cd games\\spore'],[150,'C:\\GAMES\\SPORE>spore.exe'],[180,''],[185,'<logo>'],[195,'SPORE WARS  (c) 1991 '+BRAND],
@@ -237,7 +253,7 @@ function titleScreen(){
   });
   ctx.fillStyle='rgba(2,8,16,.9)';ctx.fillRect(0,X(320),W,X(40));
   const audio=titleSel===2||titleSel===3;
-  hangarText(audio?(TOUCH?'Tap the level to adjust volume   ·   TEST to listen':'← / →  Volume     ·     Enter  Toggle     ·     V  Test'):(TOUCH?'Drag to move     ·     Tap BOMB to clear enemy fire':'Arrows / WASD  Move     ·     X  Bomb     ·     P  Pause'),320,330,11,'#c8e3f1','center');
+  hangarText(audio?(TOUCH?'Tap the level to adjust volume   ·   TEST to listen':'← / →  Volume     ·     Enter  Toggle     ·     V  Test'):(TOUCH?'Drag to move     ·     Tap BOMB to clear enemy fire':'Arrows / WASD  Move     ·     B / X  Bomb     ·     P  Pause'),320,330,11,'#c8e3f1','center');
   if(IMG.logo_prompt)ctx.drawImage(IMG.logo_prompt,X(12),X(336),X(131),X(20));
   else hangarText('640K GAMES',76,347,12,'#ffd17a','center',800);
   hangarText('Art: Skorpio · Daniel Cook · chabull · LuminousDragonGames     /     Music: MintoDog',386,347,10,'#a5b9c7','center',500,474);

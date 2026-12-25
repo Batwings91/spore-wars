@@ -160,10 +160,21 @@ function spawnWallFauna(kind=faunaCount%2?'snap':'spitter',edge=faunaSide?1:-1){
   const profile=WALL_FAUNA[kind],id=faunaCount++;
   faunaSide=edge<0?1:0;
   const x=edge<0?PX+12:PX+PW-12,side=edge<0?1:-1;
-  const e={id,kind,side,x,y:-34,anchor:worldScroll+X(34),ct:profile.cycle+(id%3)*17,aim:Math.PI/2,flash:0};
+  const e={id,kind,side,hp:4,x,y:-34,anchor:worldScroll+X(34),ct:profile.cycle+(id%3)*17,aim:Math.PI/2,flash:0};
   wallFauna.push(e);return e;
 }
 
+// Aim at the flower head, independent of the loaded artwork.
+function flowerX(e){return e.x+e.side*22;}
+function hitFlower(e,damage){
+  if(e.hp<=0)return;
+  const x=flowerX(e);
+  e.hp-=damage;e.flash=6;
+  addDamageFloat(x,e.y,damage,true,e);
+  if(e.hp>0){addHitImpact(x,e.y,true);SFX.hit();return;}
+  awardKill(40,x,e.y);boom(x,e.y,true,true);
+  drops.push(makeDrop(x,e.y,'core'));
+}
 function fireSporeOrgan(e){
   const speed=1.15,a=e.aim;
   eshots.push({x:e.x+e.side*(IMG.wall_fauna?38:18),y:e.y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,ground:true,bio:true,fauna:'spore',radius:6});
@@ -364,24 +375,50 @@ function drawWallFauna(){
   }
 }
 
+let islandRibs=null;
+function paintedIslandRibs(){
+  if(islandRibs)return islandRibs;
+  const c=document.createElement('canvas');
+  c.width=416;c.height=1040;
+  const g=c.getContext('2d');
+  for(let y=0;y<c.height;y++){
+    const edge=Math.min(y,c.height-1-y)/4;
+    const half=144+64*Math.min(1,Math.max(0,(edge-42)/20));
+    g.drawImage(IMG.brood_tissue,5,6+946*y/c.height,432,946/c.height,208-half,y,half*2,1);
+  }
+  islandRibs=c;
+  return c;
+}
 function drawRouteSegments(){
   if(!routeSegment)return;
   const segment=routeSegment,primitives=routePrimitives(segment),front=Math.max(...primitives.map(r=>r.y+r.h));
   ctx.save();
-  // The lower chevrons arrive first and identify both safe lanes before the blocking edge reaches the player.
-  const tellY=front+42,fade=Math.max(0,Math.min(1,(tellY+30)/70,(LH+35-tellY)/70));ctx.globalAlpha=fade;
-  ctx.strokeStyle='#dfbd7e';ctx.lineWidth=X(2);
-  for(const side of [-1,1]){const cx=segment.x+side*105;ctx.beginPath();ctx.moveTo(X(cx-side*20),X(tellY-12));ctx.lineTo(X(cx),X(tellY));ctx.lineTo(X(cx-side*20),X(tellY+12));ctx.stroke();}
-  if(fade>0.15)txt('SPLIT',segment.x,tellY-4,'#d8b986',9,'center');ctx.globalAlpha=1;
+  // Leave the obstacle exposed. Soft light follows both clear corridors.
+  const tellY=front+42,fade=Math.max(0,Math.min(1,(tellY+30)/70,(LH+35-tellY)/70));
+  if(fade>0){
+    ctx.save();ctx.globalAlpha=fade;
+    for(const side of [-1,1]){
+      const cx=segment.x+side*110;
+      const light=ctx.createRadialGradient(X(cx),X(tellY),0,X(cx),X(tellY),X(65));
+      light.addColorStop(0,'#50ffee55');light.addColorStop(1,'#38eadd00');
+      ctx.fillStyle=light;ctx.fillRect(X(cx-65),X(tellY-65),X(130),X(130));
+      ctx.shadowColor='#031920';ctx.shadowBlur=X(4);
+      hangarText('CLEAR',cx,tellY,11,'#bcfff3','center',700);
+    }
+    ctx.restore();
+  }
   if(IMG.brood_tissue){
     ctx.translate(segment.x*K,segment.y*K);ctx.scale(K,K);
     ctx.imageSmoothingEnabled=true;
-    // A recessed layer fills the notches between ribs inside the solid rectangles.
+    // Keep a recessed backing at every solid edge. Taper the tips inside the
+    // narrower collision steps so the outer ribs finish without a hard crop.
     ctx.beginPath();
     for(const p of segment.template.primitives)ctx.rect(p.x,p.y,p.w,p.h);
     ctx.clip();
+    ctx.globalAlpha=.28;
     ctx.drawImage(IMG.brood_tissue,65,32,310,865,-52,0,104,260);
-    ctx.drawImage(IMG.brood_tissue,5,6,432,946,-53,-1,106,262);
+    ctx.globalAlpha=1;
+    ctx.drawImage(paintedIslandRibs(),-52,0,104,260);
     ctx.restore();return;
   }
   // Cached ribs and embedded organs share the exact stepped silhouette used by collision.

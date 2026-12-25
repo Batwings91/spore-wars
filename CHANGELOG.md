@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Early progression and combat balance
+
+- Raised ordinary pickup values through wave 15 and set the first three boss scatters to 60/60/30 cores. Enlarged run totals, marked crossings of 25 and added contextual keyboard and touch bomb prompts.
+- Gave the Mech and Matriarch 360/380 HP and a 10% maximum hull damage limit per pod hit. Made both attacking wall flowers destructible and replaced the Wave 18 arrows with illuminated lane labels. Added ship and world regressions and compared staged fights against fc60029.
+
 ## 2026-12-25 — Painted power-ups, turret fire and Seed Matriarch
 
 - Added a deferred atlas for gold B, green W and blue S pickups, directional yellow ground shots, a swelling flower muzzle, five warning streaks and barbed seeds. Preserved fallback drawing, timings, rewards and collision points.

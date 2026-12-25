@@ -16,7 +16,28 @@ function hitShip(){if(ship.inv>0||GOD)return;if(shield>0){shield--;ship.inv=40;s
   resetRockets();resetSideLasers();resetWorldEncounters();chain=0;chainT=0;lives--;ship.hull=ship.hullDisplay=lives>0?MAX_HULL:0;boom(ship.x,ship.y,true);SFX.die();shake=14;flash=8;ship.inv=90;wpn=Math.max(0,wpn-1);addFloat(ship.x,ship.y-40,'SHIP LOST',C.red);
   if(lives<=0){bankRunProgress();considerHighScore(score);mode='dead';deadSel=0;t=0;SFX.bossTheme(false);}}
 const BOMB_DROUGHT_LIMIT=22;
-function rollCoreValue(r=Math.random()){return r<0.9?1:r<0.98?2:r<0.995?5:10;}
+function rollCoreValue(r=Math.random(),wave=level){
+  if(wave>=1&&wave<=15)return r<.35?1:r<.85?2:r<.98?5:10;
+  return r<.9?1:r<.98?2:r<.995?5:10;
+}
+function updateCombatHints(){
+  if(coreNotice>0)coreNotice--;
+  if(bombHintCooldown>0)bombHintCooldown--;
+  if(!bombs||bombFx||sectorPending||bossDying||bossWarn||ship.inv>0){bombHint=0;return;}
+  if(bombHint>0){
+    bombHint--;
+    if(!eshots.some(s=>Math.hypot(ship.x-s.x,ship.y-s.y)<160))bombHint=0;
+    return;
+  }
+  if(bombHintCooldown)return;
+  let threats=0;
+  for(const s of eshots){
+    const dx=ship.x-s.x,dy=ship.y-s.y;
+    if(dx*dx+dy*dy<150*150&&dx*s.vx+dy*s.vy>0&&++threats>=5){
+      bombHint=110;bombHintCooldown=1200;break;
+    }
+  }
+}
 function makeDrop(x,y,k){return{x,y,k,...(k==='core'?{value:rollCoreValue()}:{})};}
 function dropFor(e){kills++;
   const weaponGap=level<=5?9:15;
@@ -53,10 +74,12 @@ function addDamageFloat(x,y,damage,bio=false,target){
 }
 function pickupEvent(text,col){evt=50;evtText=text;evtCol=col;slow=10;rings.push({x:ship.x,y:ship.y,r:10,col,life:30});
   for(let i=0;i<14;i++)booms.push({x:ship.x,y:ship.y,vx:Math.cos(i/14*6.283)*4,vy:Math.sin(i/14*6.283)*4,life:18,col});}
-function fireBomb(){if(paused||sectorPending||bombs<=0||bombFx>0)return;bombs--;bombFx=40;shake=18;flash=10;slow=14;SFX.bomb();
+function fireBomb(){if(paused||sectorPending||bombs<=0||bombFx>0)return;bombHint=0;bombs--;bombFx=40;shake=18;flash=10;slow=14;SFX.bomb();
   rings.push({x:ship.x,y:ship.y,r:20,col:C.white,life:40,big:true});booms.push({x:ship.x,y:ship.y,f:0,life:24,kind:'exp_ring',sc:1});
   for(const e of enemies){if(e.y>-10){e.hp-=6;if(e.hp<=0){awardKill(ENEMY_POINTS[e.k]||10,e.x,e.y);boom(e.x,e.y,true,e.k>=3);}}}
   for(const e of ground)if(e.y>-10&&e.hp>0){e.hp-=6;if(e.hp<=0)destroyGround(e);}
+  for(const e of wallFauna)if(e.y>0&&e.y<LH)hitFlower(e,6);
+  wallFauna=wallFauna.filter(e=>e.hp>0);
   bombLattice(6);
   ground=ground.filter(e=>e.hp>0);
   enemies=enemies.filter(e=>e.hp>0);eshots=[];bombBoss();}
@@ -114,11 +137,21 @@ function update(){t++;scroll=(scroll+1.8)%TH;
   for(const s of shots){if(s.y<-50)continue;for(const e of enemies){if(e.hp>0&&Math.abs(s.x-e.x)<R[e.k]&&Math.abs(s.y-e.y)<R[e.k]){const damage=shotDamage(s,e);e.hp-=damage;e.flash=4;addDamageFloat(s.x,s.y,damage,e.k>=3,e);if(e.hp>0){SFX.hit();addHitImpact(s.x,s.y,e.k>=3);}s.y=-99;
       if(e.hp<=0){awardKill(ENEMY_POINTS[e.k]||10,e.x,e.y);boom(e.x,e.y,e.k>=2,e.k>=3);const k=dropFor(e);if(k)drops.push(makeDrop(e.x,e.y,k));}break;}}}
   for(const s of shots){if(s.y<-50)continue;for(const e of ground)if(e.hp>0&&e.y>0&&Math.abs(s.x-e.x)<21&&Math.abs(s.y-e.y)<21){const damage=shotDamage(s,e);e.hp-=damage;addDamageFloat(s.x,s.y,damage,e.stage>0,e);if(e.hp>0)addGroundImpact(e,s.x,s.y);s.y=-99;e.flash=5;if(e.hp<=0)destroyGround(e);else SFX.hit();break;}}
+  for(const s of shots){
+    if(s.y<-50)continue;
+    for(const e of wallFauna){
+      if(e.hp>0&&e.y>0&&Math.abs(s.x-flowerX(e))<24&&Math.abs(s.y-e.y)<23){
+        hitFlower(e,shotDamage(s,e));s.y=-99;break;
+      }
+    }
+  }
+  wallFauna=wallFauna.filter(e=>e.hp>0);
   damageLatticeWithShots();
   ground=ground.filter(e=>e.hp>0);
   enemies=enemies.filter(e=>e.hp>0&&e.y<LH+30);if(enemies.some(e=>e.k===3)&&enemies.length>12)enemies=enemies.filter(e=>e.k!==0||e.y>-100);
   for(const s of eshots){s.x+=s.vx;s.y+=s.vy;const radius=s.radius||0;if(Math.abs(s.x-ship.x)<16+radius&&Math.abs(s.y-ship.y)<20+radius){s.y=999;hitShip();}}
   eshots=eshots.filter(s=>s.y<LH+10&&s.y>-10&&s.x>PX&&s.x<PX+PW);
+  updateCombatHints();
   for(const d of drops){
     if(sectorPending){
       const age=victoryAge();
@@ -131,7 +164,7 @@ function update(){t++;scroll=(scroll+1.8)%TH;
         continue;
       }
       const dx=ship.x-d.x,dy=ship.y-d.y,len=Math.hypot(dx,dy)||1;d.x+=dx/len*7;d.y+=dy/len*7;}else d.y+=1.4;if(Math.hypot(d.x-ship.x,d.y-ship.y)<34||(sectorPending&&waveT<=0)){const pickupX=d.x,pickupY=d.y;d.y=999;
-      if(d.k==='core'){const value=d.value||1;cores+=value;score+=5*value;SFX.core();if(!d.scatter)addFloat(pickupX,pickupY,'+'+value+' CORE'+(value===1?'':'S'),value>=5?C.G:C.cyan,value>=5);}
+      if(d.k==='core'){const value=d.value||1;if(Math.floor((cores+value)/25)>Math.floor(cores/25))coreNotice=96;cores+=value;score+=5*value;SFX.core();if(!d.scatter)addFloat(pickupX,pickupY,'+'+value+' CORE'+(value===1?'':'S'),value>=5?C.G:C.cyan,value>=5);}
       if(d.k==='w'){if(wpn<MAXW){wpn++;pickupEvent('GUN '+(wpn+1)+'/'+GUN.length+' / '+GUN[wpn].n,C.cyan);}else{score+=100;pickupEvent('GUN MAX / +100 SCORE',C.cyan);}SFX.power();}
       if(d.k==='o'){if(orbActive){score+=100;pickupEvent('ORB ONLINE / +100 SCORE',C.cyan);}else{orbActive=true;resetOrb();pickupEvent('SEEKER ORB ONLINE',C.cyan);}SFX.power();}
       if(d.k==='h'&&lives>0){const full=ship.hull>=MAX_HULL;ship.hull=Math.min(MAX_HULL,ship.hull+1);pickupEvent(full?'HULL FULL':'HULL REPAIRED', '#79e69b');SFX.power();}

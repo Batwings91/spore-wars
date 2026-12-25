@@ -110,7 +110,7 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("const before=savedLoadout(),candidate=previewLoadout('ordnance',0);for(const k of Object.keys(before))if(k!=='rockets'&&candidate[k]!==before[k])throw Error('candidate changed '+k);if(candidate.rockets!==0)throw Error('candidate ordnance');save.sideLaser=0;const laser=previewLoadout('sideWeapon',1);if(laser.sideLaser!==1)throw Error('laser candidate');save.sideLaser=1;");
   await check("for(let i=0;i<GUN.length;i++)if(JSON.stringify(GUN_PORTS[i])!==JSON.stringify(GUN[i].shots.map(s=>s.slice(0,2))))throw Error('gun mount drift');if(EQUIPMENT.ordnance.tiers[1].reload!==180||EQUIPMENT.sideWeapon.tiers[1].width!==14||SHOP[3]!==EQUIPMENT.ordnance||SHOP[5]!==EQUIPMENT.sideWeapon)throw Error('equipment catalogue drift');");
   await check("wpn=MAXW;level=1;kills=lastW=0;bombDrought=0;const random=Math.random;Math.random=()=>0.99;for(let i=0;i<BOMB_DROUGHT_LIMIT-1;i++)if(dropFor({})==='b')throw Error('early forced bomb');if(dropFor({})!=='b'||bombDrought!==0)throw Error('bomb drought');Math.random=()=>0.31;if(dropFor({})!=='b'||bombDrought!==0)throw Error('random bomb');Math.random=random;");
-  await check("if(rollCoreValue(0.1)!==1||rollCoreValue(0.91)!==2||rollCoreValue(0.981)!==5||rollCoreValue(0.999)!==10)throw Error('core tiers');newRun();mode='play';cores=0;drops=[{k:'core',value:10,x:ship.x,y:ship.y}];update();if(cores!==10||!floats.some(f=>f.txt==='+10 CORES'&&f.y<LH))throw Error('core value/visible text');");
+  await check("level=16;if(rollCoreValue(0.1)!==1||rollCoreValue(0.91)!==2||rollCoreValue(0.981)!==5||rollCoreValue(0.999)!==10)throw Error('core tiers');newRun();mode='play';cores=0;drops=[{k:'core',value:10,x:ship.x,y:ship.y}];update();if(cores!==10||!floats.some(f=>f.txt==='+10 CORES'&&f.y<LH))throw Error('core value/visible text');");
   await check(`
     const sheet=IMG.armament,draw=ctx.drawImage;
     if(sheet?.width!==560||sheet.height!==709)throw Error('armament atlas missing');
@@ -164,7 +164,24 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("newRun();mode='play';orbActive=false;enemies=[];boss=null;const target={x:ship.x,y:100,hp:100,anchor:0},profile=EQUIPMENT.ordnance.tiers[1];ground=[target];save.rockets=0;wpn=5;resetRockets();for(let i=0;i<500;i++)updateRockets();if(podOpen!==0||shots.length)throw Error('gun unlocked rockets');save.rockets=1;wpn=0;resetRockets();shots=[];const launches=[];for(let tick=1;tick<=600;tick++){updateRockets();if(shots.length){const s=shots[0],mount=SHIP_MOUNTS.ordnance[launches.length%2];if(s.target!==target||s.dmg!==profile.damage||!s.lethal)throw Error('ground missile');if(s.x!==ship.x+mount[0]||s.y!==ship.y+mount[1])throw Error('launch origin');launches.push(tick);shots=[];}}if(launches[0]!==23+profile.reload)throw Error('first launch');for(let i=1;i<launches.length;i++)if(launches[i]-launches[i-1]!==profile.reload)throw Error('cadence');rocketT=0;shots=Array.from({length:profile.limit},()=>({rocket:true,x:ship.x,y:200,vx:0,vy:-2,life:180,target}));updateRockets();if(shots.length!==profile.limit)throw Error('pod cap');if(shotDamage({lethal:true,dmg:1},{hp:47})!==47||shotDamage({rocket:true,orb:true,dmg:1},{hp:47})!==1)throw Error('lethal pod damage contract');");
   await check("newRun();mode='play';orbActive=false;save.rockets=1;bossWarn=0;level=1;groundTimer=0;updateGround();if(groundTimer!==150)throw Error('ground interval');level=4;groundTimer=0;updateGround();if(groundTimer!==90)throw Error('late ground interval');const e=ground[0];e.y=120;e.anchor=worldScroll-X(120);e.hp=0;destroyGround(e);destroyGround(e);if(groundWrecks.length!==1)throw Error('duplicate wreck');for(let i=0;i<150;i++)updateGround();if(groundWrecks[0].age!==150)throw Error('wreck age');wpn=1;podOpen=24;ship.inv=0;hint=0;worldNotice=0;groundWrecks[0].x=320;groundWrecks[0].anchor=worldScroll-X(180);render()");await shot('side-missiles-wreck-smoke');
   await check("newRun();mode='play';orbActive=false;wpn=0;fireT=999;waveT=999;level=1;formationGroup=AUTHORED_WAVES[0].length;const e={x:ship.x,y:ship.y-70,anchor:worldScroll-X(ship.y-70),hp:7,stage:0,variant:0,ct:200,aim:0,flash:0};ground=[e];enemies=[];shots=[{x:e.x,y:e.y,vx:0,vy:-1,rocket:true,lethal:true,g:0,dmg:1,target:e,life:180,retargeted:false}];update();if(ground.includes(e)||groundWrecks.length!==1||!floats.some(f=>f.txt==='-7'))throw Error('lethal missile ground kill/damage');");
-  await check("newRun();level=20;spawnBoss();if(POD_TRIAL||shotDamage({lethal:true},boss)!==boss.hp)throw Error('default boss lethality')");
+  await check(`
+    for(const [wave,hp,reward] of [[5,198,60],[10,360,60],[15,380,30],[20,390,0],[25,450,0]]){
+      newRun();level=wave;spawnBoss();
+      const pod={lethal:true},armoured=wave===10||wave===15;
+      if(POD_TRIAL||boss.hp!==hp||shotDamage(pod,boss)!==(armoured?hp/10:hp))throw Error('pod impact '+wave);
+      boss.hp=2;if(shotDamage(pod,boss)!==2)throw Error('pod finisher');
+      finishBoss(boss);
+      if(reward&&drops.reduce((n,d)=>n+(d.value||0),0)!==reward)throw Error('salvage '+wave);
+    }
+    newRun();mode='play';level=1;waveT=500;cores=24;ship.inv=0;
+    if(rollCoreValue(.5,1)!==2||rollCoreValue(.9,15)!==5||rollCoreValue(.5,16)!==1)throw Error('early core tiers');
+    drops=[{k:'core',value:5,x:ship.x,y:ship.y}];update();
+    if(cores!==29||!coreNotice)throw Error('milestone crossing');
+    eshots=Array.from({length:5},()=>({x:ship.x,y:ship.y-90,vx:0,vy:1}));
+    bombs=0;updateCombatHints();if(bombHint)throw Error('empty bomb hint');
+    bombs=1;updateCombatHints();if(!bombHint)throw Error('missing bomb hint');
+    fireBomb();if(bombHint||eshots.length)throw Error('spent bomb hint');
+  `);
   await go(BASE+'?god=1&podTrial=1');await evalJs('requestAnimationFrame=()=>0');await sleep(100);
   await check(`
     if(!POD_TRIAL)throw Error('missing pod trial');

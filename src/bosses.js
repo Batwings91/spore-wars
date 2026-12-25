@@ -9,7 +9,7 @@ function spawnBoss(){bossCount++;const kind=campaignBossKind(),mech=kind>=1&&kin
   // the old bossCount formula made the second Battleship (532 HP) tougher than the second Mothership (480 HP).
   const nth=Math.floor((level-5)/15)+1;
   const baseHp=mother?Math.round(300*(1+level*0.02)):mech?Math.round(260*(1+level*0.02)):Math.round((140+nth*60)*(1+level*0.02)*(nth===1?0.9:1));
-  const hpMax=Math.round((kind===2?340:kind===3?390:baseHp)*(1+campaignLoop*0.25));
+  const hpMax=Math.round((kind===1?360:kind===2?380:kind===3?390:baseHp)*(1+campaignLoop*0.25));
   boss={kind,name:CAMPAIGN_BOSSES[kind],mech,mother,x:PX+PW/2,y:mother?-180:-120,ty:88,hp:hpMax,hpMax,t:0,phase:1,dir:1,fireT:90,volT:200,flash:0,
     turrets:mother?[{dx:-68,dy:76,hp:24,ct:90},{dx:68,dy:76,hp:24,ct:150}]:mech?[]:[{dx:-52,dy:26,hp:12,ct:60},{dx:52,dy:26,hp:12,ct:120},{dx:0,dy:58,hp:16,ct:180}]};
   SFX.bossTheme(true);}
@@ -20,14 +20,16 @@ const bossBonus=()=>2000+bossCount*500;
 function finishBoss(b){
   booms.push({x:b.x,y:b.y,f:0,life:BLAST_TICKS,kind:'exp_boss',bio:b.kind>=2,sc:1.4});
   flash=7;shake=20;slow=10;floats=[];evt=0;
-  // Credit the kill and roll all six core values now, even if the page is hidden.
+  // Credit the kill and set all six core values now, even if the page is hidden.
   score+=bossBonus();lastW=kills;
   const centre=Math.max(PX+112,Math.min(PX+PW-112,b.x));
   for(const [i,k] of ['w','s','b','core','core','core','core','core','core'].entries()){
     const angle=(i<3?i-1:(i-3)*.4-1)*1.22;
     const radius=i<3?56:100;
     const x=centre+radius*Math.sin(angle),y=b.y+radius*Math.cos(angle);
-    drops.push({...makeDrop(b.x,b.y,k),scatter:{x:b.x,y:b.y,dx:x-b.x,dy:y-b.y}});
+    const drop=makeDrop(b.x,b.y,k);
+    if(k==='core'&&b.kind<=2)drop.value=b.kind===2?5:10;
+    drops.push({...drop,scatter:{x:b.x,y:b.y,dx:x-b.x,dy:y-b.y}});
   }
   boss=null;waveT=VICTORY_TICKS;sectorPending=true;enemies=[];eshots=[];shots=[];
   resetRockets();resetSideLasers();SFX.bossTheme(false);
