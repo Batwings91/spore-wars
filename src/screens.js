@@ -8,8 +8,9 @@ function drawPanels(){
   const panel=(x,y,w,h)=>{ctx.fillStyle='#0e1c29';ctx.fillRect(X(x),X(y),X(w),X(h));ctx.fillStyle='#294251';ctx.fillRect(X(x),X(y),X(w),X(0.5));};
   const key=(s,x,y)=>{ctx.strokeStyle='#49616f';ctx.lineWidth=1;ctx.strokeRect(X(x),X(y),X(10),X(11));label(s,x+5,y+1,'center');};
   const box=(x,y,w,h,label,val,col)=>{panel(x,y,w,h);txt(label,x+8,y+6,'#91a7b5',9);if(val!==undefined)txt(val,x+8,y+21,col,15);};
-  box(12,12,PX-24,44,'SCORE',String(score).padStart(6,'0'),C.yellow);
-  box(12,64,PX-24,44,'BEST',String(Math.max(score,save.best)).padStart(6,'0'),C.text);
+  const shownScore=sectorPending&&victoryAge()<BLAST_TICKS?score-bossBonus():score;
+  box(12,12,PX-24,44,'SCORE',String(shownScore).padStart(6,'0'),C.yellow);
+  box(12,64,PX-24,44,'BEST',String(Math.max(shownScore,save.best)).padStart(6,'0'),C.text);
   box(12,116,PX-24,44,'LIVES');for(let i=0;i<lives;i++)drawHull(X(26+i*22),X(144),20,25);
   box(12,168,PX-24,44,'LEVEL',Math.max(1,Math.ceil(level/5))+'/5',C.text);txt(boss||bossWarn?'BOSS':'WAVE '+Math.max(1,level),20,203,boss||bossWarn?C.red:'#91a7b5',7);
   const mult=chainMultiplier(),nextAt=mult*3,chainHelp=mult>=4?'MAX CHAIN':Math.max(1,nextAt-chain)+' TO x'+(mult+1);
@@ -93,8 +94,9 @@ function playScene(){const sx=shake?Math.round((Math.random()-0.5)*shake):0,sy=s
   if(!evt)drawWorldNotice();
   // A bomb and a hit can coincide. Use a single overlay with a shared opacity cap.
   if(mode==='play'&&!reduceEffects&&!paused&&(flash>0||bombFx>0)){
-    ctx.save();ctx.globalAlpha=Math.min(.25,bombFx&&IMG.arrival?bombFx/550:Math.max(flash/48,bombFx/200));
-    ctx.fillStyle=bombFx>0?C.G:'#fff';ctx.fillRect(X(PX),0,X(PW),H);ctx.restore();
+    const blast=sectorPending&&victoryAge()<BLAST_TICKS;
+    ctx.save();ctx.globalAlpha=blast?flash/52:Math.min(.25,bombFx&&IMG.arrival?bombFx/550:Math.max(flash/48,bombFx/200));
+    ctx.fillStyle=blast?DEATH_COLOURS[campaignBossKind()]:bombFx>0?C.G:'#fff';ctx.fillRect(X(PX),0,X(PW),H);ctx.restore();
   }
   if(boss&&mode==='play'&&!paused)drawBossStatus(boss);
   else if(evt>0&&mode==='play'&&!sectorPending&&!paused&&!bossWarn){ctx.save();ctx.globalAlpha=Math.min(1,evt/12);ctx.fillStyle='#07121ef5';ctx.fillRect(X(PX),0,X(PW),X(24));txt(evtText,LW/2,6,evtCol,15,'center');ctx.restore();}
@@ -252,14 +254,16 @@ function shopTileBounds(i){const col=i%SHOP_GRID.cols,row=Math.floor(i/SHOP_GRID
 function shopHitTest(x,y){for(let i=0;i<SHOP.length;i++){const b=shopTileBounds(i);if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h)return i;}return-1;}
 // Presentation follows the existing 200-tick reward sweep; it never awards cores.
 function drawVictorySweep(){
-  const age=200-waveT,fade=Math.min(1,age/24,Math.max(0,waveT/24));
-  ctx.save();ctx.globalAlpha=fade;
-  const y=92+Math.max(0,1-age/30)*10;
-  glassPanel(PX+44,y-12,PW-88,76,'#d6b36c');
-  txt(level===CAMPAIGN_WAVES?'BROOD MOTHER DEFEATED':'LEVEL '+Math.floor(level/5)+' COMPLETE',LW/2,y,'#f0d59c',24,'center');
-  txt(level===CAMPAIGN_WAVES?'Recovering salvage. Prepare to evacuate.':'Salvage secured. Take a breath.',LW/2,y+29,'#c3d3d9',10,'center');
-  const w=PW-128;ctx.fillStyle='#283842';ctx.fillRect(X(PX+64),X(y+48),X(w),X(2));
-  ctx.fillStyle='#d6b36c';ctx.fillRect(X(PX+64),X(y+48),X(w*Math.min(1,age/200)),X(2));
+  const age=victoryAge();
+  if(age<BLAST_TICKS)return;
+  const k=campaignBossKind(),accent=DEATH_COLOURS[k];
+  ctx.save();ctx.globalAlpha=Math.min(1,(age-BLAST_TICKS+1)/6,waveT/18);
+  const y=9;
+  glassPanel(PX+14,y,PW-28,36,accent);
+  hangarText(CAMPAIGN_BOSSES[k]+' DEFEATED',PX+26,y+18,14,'#fff3d8','left',800,PW-168);
+  hangarText('+'+bossBonus(),PX+PW-26,y+18,18,accent,'right',800);
+  ctx.fillStyle=accent;
+  ctx.fillRect(X(PX+14),X(y+35),X((PW-28)*(age-BLAST_TICKS)/(VICTORY_TICKS-BLAST_TICKS)),X(1));
   ctx.restore();
 }
 function completeSector(){

@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Boss destruction and salvage timing
+
+- Separated the final blast, score strip and salvage fan within the existing 200-tick recovery. Added tinted flashes and painted shockwaves, petals and fragments. Suppressed firing and bomb use during recovery.
+- Campaign regression checks pause, delayed collection, moving recovery and reward totals. All seven suites and release audit passed.
+
 ## 2026-12-25 — Cinematic arrivals and Megabomb
 
 - Painted five boss entrances and the expanding plasma shockwave. Preserved entry clocks and damage, removed the overlapping bomb label and restored the 640K Games logo to the hangar footer.

@@ -148,7 +148,7 @@ function updateRockets(){
   podOpen=Math.max(0,Math.min(24,podOpen+(profile?1:-1)));
   if(!profile)rocketT=240;
   else rocketT=Math.min(rocketT,profile.reload);
-  if(profile&&podOpen===24&&--rocketT<=0&&shots.filter(s=>s.rocket&&!s.orb&&s.y>0).length<profile.limit){
+  if(!sectorPending&&profile&&podOpen===24&&--rocketT<=0&&shots.filter(s=>s.rocket&&!s.orb&&s.y>0).length<profile.limit){
     const mount=SHIP_MOUNTS.ordnance[rocketSide<0?0:1],x=ship.x+mount[0],y=ship.y+mount[1],target=rocketTarget(x,ship.y);
     if(target){shots.push({x,y,vx:rocketSide*0.7,vy:-2.4,g:wpn,dmg:profile.damage,rocket:true,lethal:true,target,life:profile.life,retargeted:false});rocketSide*=-1;rocketT=profile.reload;rocketFlash=12;}
   }
@@ -268,7 +268,7 @@ function updateOrb(){
   if(!orbReady){orbX=tx;orbY=ty;orbReady=true;}else{orbX+=(tx-orbX)*0.12;orbY+=(ty-orbY)*0.12;}
   if(orbFlash>0)orbFlash--;
   if(orbT>0)orbT--;
-  if(orbT===0&&shots.filter(s=>s.orb&&s.y>0).length<profile.limit){const target=rocketTarget(orbX,ship.y);
+  if(!sectorPending&&orbT===0&&shots.filter(s=>s.orb&&s.y>0).length<profile.limit){const target=rocketTarget(orbX,ship.y);
     if(target){shots.push({x:orbX,y:orbY-7,vx:0,vy:-2.4,g:wpn,dmg:profile.damage,rocket:true,orb:true,target,life:180,retargeted:false});orbT=profile.reload;orbFlash=12;}}
 }
 function drawSeekerOrb(x,y,frame=t,flash=0){

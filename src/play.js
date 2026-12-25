@@ -53,7 +53,7 @@ function addDamageFloat(x,y,damage,bio=false,target){
 }
 function pickupEvent(text,col){evt=50;evtText=text;evtCol=col;slow=10;rings.push({x:ship.x,y:ship.y,r:10,col,life:30});
   for(let i=0;i<14;i++)booms.push({x:ship.x,y:ship.y,vx:Math.cos(i/14*6.283)*4,vy:Math.sin(i/14*6.283)*4,life:18,col});}
-function fireBomb(){if(paused||bombs<=0||bombFx>0)return;bombs--;bombFx=40;shake=18;flash=10;slow=14;SFX.bomb();
+function fireBomb(){if(paused||sectorPending||bombs<=0||bombFx>0)return;bombs--;bombFx=40;shake=18;flash=10;slow=14;SFX.bomb();
   rings.push({x:ship.x,y:ship.y,r:20,col:C.white,life:40,big:true});booms.push({x:ship.x,y:ship.y,f:0,life:24,kind:'exp_ring',sc:1});
   for(const e of enemies){if(e.y>-10){e.hp-=6;if(e.hp<=0){awardKill(ENEMY_POINTS[e.k]||10,e.x,e.y);boom(e.x,e.y,true,e.k>=3);}}}
   for(const e of ground)if(e.y>-10&&e.hp>0){e.hp-=6;if(e.hp<=0)destroyGround(e);}
@@ -71,7 +71,7 @@ function update(){t++;scroll=(scroll+1.8)%TH;
   const bank=ship.bank||0;
   ship.bank=bank+(Math.max(-1,Math.min(1,(ship.x-previousX)/spd()))-bank)*0.24;
   if(ship.inv>0)ship.inv--;
-  fireT--;if(fireT<=0){const G=GUN[wpn];fireT=G.rate;muzz=6;SFX.shot(Math.min(2,wpn));
+  fireT--;if(!sectorPending&&fireT<=0){const G=GUN[wpn];fireT=G.rate;muzz=6;SFX.shot(Math.min(2,wpn));
     for(const [ox,oy,vx,vy] of G.shots)shots.push({x:ship.x+ox,y:ship.y+oy,vx,vy,g:wpn,dmg:G.dmg});}
   updateRockets();
   for(const s of shots){s.x+=s.vx;s.y+=s.vy;}shots=shots.filter(s=>s.y>-12&&s.y<LH+20&&s.x>PX&&s.x<PX+PW);
@@ -109,7 +109,7 @@ function update(){t++;scroll=(scroll+1.8)%TH;
       if(e.x<PX+16){e.x=PX+16;e.dir=1;}if(e.x>PX+PW-16){e.x=PX+PW-16;e.dir=-1;}}
     if(e.k===2){e.y+=0.6;e.ct--;if(e.ct<=0&&e.y>0){e.ct=90;const a=Math.atan2(ship.y-e.y,ship.x-e.x);eshots.push({x:e.x,y:e.y+8,vx:Math.cos(a)*2.4,vy:Math.sin(a)*2.4});SFX.plasma();}}
     if(Math.abs(e.x-ship.x)<R[e.k]+6&&Math.abs(e.y-ship.y)<R[e.k]+10){e.hp=0;boom(e.x,e.y,false,e.k>=3);hitShip();}}
-  updateSideLasers();
+  if(!sectorPending)updateSideLasers();
   // One hit per shot per tick; spent shots (y=-99) must not test enemies still queued above the screen.
   for(const s of shots){if(s.y<-50)continue;for(const e of enemies){if(e.hp>0&&Math.abs(s.x-e.x)<R[e.k]&&Math.abs(s.y-e.y)<R[e.k]){const damage=shotDamage(s,e);e.hp-=damage;e.flash=4;addDamageFloat(s.x,s.y,damage,e.k>=3,e);if(e.hp>0){SFX.hit();addHitImpact(s.x,s.y,e.k>=3);}s.y=-99;
       if(e.hp<=0){awardKill(ENEMY_POINTS[e.k]||10,e.x,e.y);boom(e.x,e.y,e.k>=2,e.k>=3);const k=dropFor(e);if(k)drops.push(makeDrop(e.x,e.y,k));}break;}}}
@@ -119,8 +119,19 @@ function update(){t++;scroll=(scroll+1.8)%TH;
   enemies=enemies.filter(e=>e.hp>0&&e.y<LH+30);if(enemies.some(e=>e.k===3)&&enemies.length>12)enemies=enemies.filter(e=>e.k!==0||e.y>-100);
   for(const s of eshots){s.x+=s.vx;s.y+=s.vy;const radius=s.radius||0;if(Math.abs(s.x-ship.x)<16+radius&&Math.abs(s.y-ship.y)<20+radius){s.y=999;hitShip();}}
   eshots=eshots.filter(s=>s.y<LH+10&&s.y>-10&&s.x>PX&&s.x<PX+PW);
-  for(const d of drops){if(sectorPending){const dx=ship.x-d.x,dy=ship.y-d.y,len=Math.hypot(dx,dy)||1;d.x+=dx/len*7;d.y+=dy/len*7;}else d.y+=1.4;if(Math.hypot(d.x-ship.x,d.y-ship.y)<34||(sectorPending&&waveT<=0)){const pickupX=d.x,pickupY=d.y;d.y=999;
-      if(d.k==='core'){const value=d.value||1;cores+=value;score+=5*value;SFX.core();addFloat(pickupX,pickupY,'+'+value+' CORE'+(value===1?'':'S'),value>=5?C.G:C.cyan,value>=5);}
+  for(const d of drops){
+    if(sectorPending){
+      const age=victoryAge();
+      if(age<BLAST_TICKS)continue;
+      if(d.scatter&&age<SALVAGE_RECALL){
+        const u=Math.max(0,(age-SALVAGE_START)/(SALVAGE_RECALL-SALVAGE_START));
+        const spread=1-(1-u)**3;
+        d.x=d.scatter.x+d.scatter.dx*spread;
+        d.y=d.scatter.y+d.scatter.dy*spread;
+        continue;
+      }
+      const dx=ship.x-d.x,dy=ship.y-d.y,len=Math.hypot(dx,dy)||1;d.x+=dx/len*7;d.y+=dy/len*7;}else d.y+=1.4;if(Math.hypot(d.x-ship.x,d.y-ship.y)<34||(sectorPending&&waveT<=0)){const pickupX=d.x,pickupY=d.y;d.y=999;
+      if(d.k==='core'){const value=d.value||1;cores+=value;score+=5*value;SFX.core();if(!d.scatter)addFloat(pickupX,pickupY,'+'+value+' CORE'+(value===1?'':'S'),value>=5?C.G:C.cyan,value>=5);}
       if(d.k==='w'){if(wpn<MAXW){wpn++;pickupEvent('GUN '+(wpn+1)+'/'+GUN.length+' / '+GUN[wpn].n,C.cyan);}else{score+=100;pickupEvent('GUN MAX / +100 SCORE',C.cyan);}SFX.power();}
       if(d.k==='o'){if(orbActive){score+=100;pickupEvent('ORB ONLINE / +100 SCORE',C.cyan);}else{orbActive=true;resetOrb();pickupEvent('SEEKER ORB ONLINE',C.cyan);}SFX.power();}
       if(d.k==='h'&&lives>0){const full=ship.hull>=MAX_HULL;ship.hull=Math.min(MAX_HULL,ship.hull+1);pickupEvent(full?'HULL FULL':'HULL REPAIRED', '#79e69b');SFX.power();}
@@ -631,7 +642,7 @@ function drawMegaWave(r){
   ctx.restore();
 }
 function drawDetonation(b){
-  const bossBlast=b.kind==='exp_boss',duration=bossBlast?40:24;
+  const bossBlast=b.kind==='exp_boss',duration=bossBlast?BLAST_TICKS:24;
   const p=1-b.life/duration,size=bossBlast?470:b.kind==='exp_big'?192:112;
   ctx.save();ctx.translate(b.x*K,b.y*K);ctx.imageSmoothingEnabled=true;
   if(p<0.48){
@@ -666,7 +677,7 @@ function drawHusk(b){
   ctx.restore();
 }
 function drawRupture(b){
-  const finale=b.kind==='exp_boss',p=1-b.life/(finale?40:24);
+  const finale=b.kind==='exp_boss',p=1-b.life/(finale?BLAST_TICKS:24);
   const span=(finale?400:b.kind==='exp_big'?165:90)*(0.65+0.55*Math.sqrt(p));
   ctx.save();ctx.translate(b.x*K,b.y*K);ctx.rotate(b.x*0.07+b.y*0.13);
   ctx.imageSmoothingEnabled=true;
@@ -735,7 +746,9 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
     ctx.restore();continue;
   }if(b.vx===undefined){const st=STRIP[b.kind||'exp_small'];const tot=24;const prog=(tot-b.life)/tot;if(!(st&&strip(b.kind,prog*st.n,b.x,b.y,b.kind==='exp_big'?1.1:b.kind==='exp_ring'?2.4:1.4))){const fr=Math.floor((24-b.life)/4);if(fr<6)blit(BOOMF[fr],b.x,b.y,b.sc);}}
     else{const f=b.life/24;ctx.fillStyle=f>0.6?C.white:f>0.35?C.yellow:f>0.15?C.orange:C.red;const sz=f>0.5?9:6;ctx.fillRect(X(b.x),X(b.y),sz,sz);}}
-  for(const d of drops){const bob=Math.sin(t*0.15+d.y)*2,p=1+Math.sin(t*0.2+d.x)*0.08;
+  for(const d of drops){
+    if(sectorPending&&victoryAge()<(d.scatter?SALVAGE_START:BLAST_TICKS))continue;
+    const bob=Math.sin(t*0.15+d.y)*2,p=1+Math.sin(t*0.2+d.x)*0.08;
     if(d.k==='core'){drawCoreDrop(d,bob,p);}
     else if(d.k==='o'){drawSeekerOrb(d.x,d.y+bob,t,0);txt('ORB',d.x,d.y+bob+14,C.cyan,8,'center');}
     else if(d.k==='h'){blit(CAP_H,d.x,d.y+bob,2*p);txt('+',d.x,d.y+bob-4,'#f0fff2',10,'center');txt('REPAIR',d.x,d.y+bob+17,'#79e69b',8,'center');}

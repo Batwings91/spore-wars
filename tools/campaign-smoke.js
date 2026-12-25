@@ -195,7 +195,24 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     const waves=booms.filter(f=>f.kind==='deathWave'&&f.style===k);
     if(waves.length!==3||!waves[2].final||boss||!sectorPending||score!==initial+2500||
        drops.filter(d=>d.k==='core').length!==6)throw Error('defeat reward '+k);
-  }newRun();mode='play';`);
+  }
+  // Exercise the same sweep with the ship directly over the wreck.
+  newRun();mode='play';level=5;spawnBoss();boss.y=boss.ty;bossDying=1;
+  ship.y=boss.ty;wpn=shield=0;orbActive=true;updateBoss();
+  const value=drops.reduce((sum,d)=>sum+(d.value||0),0);
+  const reward=JSON.stringify(drops);
+  for(let i=0;i<40;i++)update();
+  if(shots.length||floats.length||JSON.stringify(drops)!==reward||score!==2500)throw Error('blast not clear');
+  paused=true;stepLogic();render();paused=false;
+  if(victoryAge()!==40)throw Error('paused reward clock');
+  for(let i=0;i<19;i++)update();
+  if(JSON.stringify(drops)!==reward)throw Error('early scatter');
+  for(let i=0;i<22;i++)update();
+  if(drops.length!==9||new Set(drops.map(d=>Math.round(d.x))).size<7)throw Error('salvage fan');
+  ship.x=PX+50;
+  for(let i=0;i<115;i++)update();
+  if(drops.length||cores!==value||score!==2500+value*5||wpn!==1||shield!==1||bombs!==2||Math.abs(orbX-ship.x)>1)throw Error('boss recovery');
+  newRun();mode='play';`);
   for(let stage=0;stage<5;stage++){
     await check("newRun();mode='play';level="+(stage*5+1)+";worldStage=worldFrom="+stage+";worldFade=0;worldNotice=0;formationGroup=0;spawnFormationGroup();groundTimer=0;updateGround();render()");await shot('campaign-world-'+(stage+1));
     await check("level="+((stage+1)*5)+";bossWarn=0;spawnBoss();boss.y=boss.ty;if(boss.kind!=="+stage+")throw Error('boss order');const b=boss;for(let i=0;i<240;i++){if(b.kind===2||b.kind===3)updateCampaignBoss(b);else if(b.mother)updateMothership(b);else if(b.mech)updateMech(b);}if(eshots.some(s=>!Number.isFinite(s.x+s.y+s.vx+s.vy)))throw Error('bad projectile');render()");await shot('campaign-boss-'+(stage+1));

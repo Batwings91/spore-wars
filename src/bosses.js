@@ -13,6 +13,25 @@ function spawnBoss(){bossCount++;const kind=campaignBossKind(),mech=kind>=1&&kin
   boss={kind,name:CAMPAIGN_BOSSES[kind],mech,mother,x:PX+PW/2,y:mother?-180:-120,ty:88,hp:hpMax,hpMax,t:0,phase:1,dir:1,fireT:90,volT:200,flash:0,
     turrets:mother?[{dx:-68,dy:76,hp:24,ct:90},{dx:68,dy:76,hp:24,ct:150}]:mech?[]:[{dx:-52,dy:26,hp:12,ct:60},{dx:52,dy:26,hp:12,ct:120},{dx:0,dy:58,hp:16,ct:180}]};
   SFX.bossTheme(true);}
+// The existing sector clock drives the blast, score reveal and salvage flight.
+const VICTORY_TICKS=200,BLAST_TICKS=40,SALVAGE_START=60,SALVAGE_RECALL=88;
+const victoryAge=()=>VICTORY_TICKS-waveT;
+const bossBonus=()=>2000+bossCount*500;
+function finishBoss(b){
+  booms.push({x:b.x,y:b.y,f:0,life:BLAST_TICKS,kind:'exp_boss',bio:b.kind>=2,sc:1.4});
+  flash=7;shake=20;slow=10;floats=[];evt=0;
+  // Credit the kill and roll all six core values now, even if the page is hidden.
+  score+=bossBonus();lastW=kills;
+  const centre=Math.max(PX+112,Math.min(PX+PW-112,b.x));
+  for(const [i,k] of ['w','s','b','core','core','core','core','core','core'].entries()){
+    const angle=(i<3?i-1:(i-3)*.4-1)*1.22;
+    const radius=i<3?56:100;
+    const x=centre+radius*Math.sin(angle),y=b.y+radius*Math.cos(angle);
+    drops.push({...makeDrop(b.x,b.y,k),scatter:{x:b.x,y:b.y,dx:x-b.x,dy:y-b.y}});
+  }
+  boss=null;waveT=VICTORY_TICKS;sectorPending=true;enemies=[];eshots=[];shots=[];
+  resetRockets();resetSideLasers();SFX.bossTheme(false);
+}
 function updateBoss(){
   if(bossWarn>0){bossWarn--;if(bossWarn===0)spawnBoss();return;}
   if(!boss)return;const b=boss;b.t++;if(b.flash>0)b.flash--;
@@ -26,10 +45,7 @@ function updateBoss(){
   if(bossDying>0){bossDying--;
     if(bossDying%9===0)bossFailureBeat(b);
     b.y+=0.4;b.x+=Math.sin(b.t*0.3)*1.5;
-    if(bossDying===0){booms.push({x:b.x,y:b.y,f:0,life:40,kind:'exp_boss',bio:b.kind>=2,sc:1.4});if(b.kind<2)booms.push({x:b.x,y:b.y+20,f:0,life:60,kind:'smoke',sc:2});flash=14;shake=26;slow=30;
-      score+=2000+bossCount*500;addFloat(b.x,b.y-40,'+'+(2000+bossCount*500),C.G,true);pickupEvent(b.name+' DEFEATED',C.G);
-      lastW=kills;drops.push(makeDrop(b.x-40,b.y,'w'));drops.push(makeDrop(b.x,b.y,'s'));drops.push(makeDrop(b.x+40,b.y,'b'));for(let i=0;i<6;i++)drops.push(makeDrop(b.x-60+i*24,b.y+30,'core'));
-      boss=null;waveT=200;sectorPending=true;enemies=[];eshots=[];shots=[];resetRockets();resetSideLasers();SFX.bossTheme(false);}
+    if(bossDying===0)finishBoss(b);
     return;}
   // entry
   if(b.y<b.ty){b.y+=0.9;return;}
@@ -310,6 +326,26 @@ function drawDeathWave(f){
   ctx.save();ctx.translate(X(f.x),X(f.y));ctx.scale(K,K);
   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=(1-p)*.86;
   ctx.strokeStyle=DEATH_COLOURS[f.style];ctx.lineWidth=2.6-2*p;
+  if(f.final&&IMG.arrival&&f.style<4){
+    ctx.imageSmoothingEnabled=true;
+    if(f.style<2){
+      // The hull vents across its beam. The Mech discharges through its landing pad.
+      const w=r*(f.style===0?2.3:1.55),h=r*(f.style===0 ? .56:1.1);
+      ctx.globalAlpha*=reduceEffects ? .25:.62;
+      ctx.drawImage(IMG.arrival,1024,512,512,512,-w,-h,2*w,2*h);
+    }else{
+      const petals=f.style===2;
+      ctx.globalCompositeOperation='source-over';
+      for(let i=0;i<(petals?8:6);i++){
+        ctx.save();ctx.rotate(i*Math.PI/(petals?4:3)+p*(petals?1:-1));
+        ctx.translate(0,-r*(.78+.1*(i%3)));ctx.rotate(p*(i%2?3:-2));
+        if(petals)ctx.drawImage(IMG.arrival,1138,4,286,492,-12,-24,24,48);
+        else ctx.drawImage(IMG.arrival,519,650,499,254,-22,-11,44,22);
+        ctx.restore();
+      }
+    }
+    ctx.restore();return;
+  }
   // The Brood Mother's spine vents in twin waves of luminous spores.
   if(f.style===4){
     for(const side of [-1,1])for(let j=0;j<28;j++){
