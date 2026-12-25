@@ -280,8 +280,31 @@ function drawSporeSkimmer(e){
   ctx.restore();
 }
 
+// The sheet faces down. Both organs brighten as the existing wind-up expires.
+function drawLateBody(e,rammer,heat,angle){
+  const sheet=IMG.late_creatures,attack=e.state===2;
+  ctx.save();ctx.translate(e.x*K,e.y*K);ctx.rotate(angle);ctx.scale(K,K);
+  ctx.imageSmoothingEnabled=true;
+  const flex=attack?-0.07:heat*0.09+Math.sin(e.t*0.11+e.ph)*0.025;
+  ctx.scale(1+flex,1-flex);
+  if(rammer)ctx.drawImage(sheet,0,0,768,375,-34,-22,68,44);
+  else ctx.drawImage(sheet,180,375,408,465,-15,-16,30,34);
+  if(heat||e.flash>0){
+    const radius=(rammer?20:12)*(0.65+heat*0.35);
+    const glow=ctx.createRadialGradient(0,0,0,0,0,radius);
+    glow.addColorStop(0,'#fffad5');glow.addColorStop(0.4,'#ff6918');glow.addColorStop(1,'#ff350000');
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=e.flash>0?1:0.35+heat*0.65;
+    ctx.fillStyle=glow;ctx.fillRect(-radius,-radius,2*radius,2*radius);
+    if(e.state===1){
+      ctx.strokeStyle='#ffe4ae';ctx.lineWidth=0.9;ctx.beginPath();
+      ctx.arc(0,0,radius*(1.2-heat*0.75),0,Math.PI*2);ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
 function drawCarapaceRammer(e){
   const tell=e.state===1,charging=e.state===2,open=tell?1-e.ct/45:charging?1:0,tilt=charging?Math.atan2(e.vy,e.vx)+Math.PI/2:Math.sin(e.t*0.025+e.ph)*0.08;
+  if(IMG.late_creatures)return drawLateBody(e,true,open,charging?tilt-Math.PI:tilt);
   ctx.save();ctx.translate(e.x*K,e.y*K);ctx.rotate(tilt);
   if(charging){ctx.globalAlpha=0.3;ctx.fillStyle='#c96767';for(const side of [-1,1])ctx.fillRect(X(side*15-3),X(-31),X(6),X(18));ctx.globalAlpha=1;}
   ctx.fillStyle='#251824';ctx.strokeStyle='#d1b8a5';ctx.lineWidth=X(2);ctx.beginPath();ctx.moveTo(0,X(-23));ctx.quadraticCurveTo(X(-24),X(-25),X(-34),X(-5));ctx.lineTo(X(-24),X(14));ctx.quadraticCurveTo(X(-11),X(7),0,X(20));ctx.quadraticCurveTo(X(11),X(7),X(24),X(14));ctx.lineTo(X(34),X(-5));ctx.quadraticCurveTo(X(24),X(-25),0,X(-23));ctx.fill();ctx.stroke();
@@ -296,8 +319,28 @@ function hunterTendrils(e){
   return[-0.72,0.04,0.7].map((spread,i)=>{const a=heading+spread,root={x:e.x+Math.cos(a)*7,y:e.y+Math.sin(a)*7},tip={x:e.x+Math.cos(a)*reach,y:e.y+Math.sin(a)*reach};return{root,tip,cp:{x:(root.x+tip.x)/2+Math.cos(a+Math.PI/2)*wave*(i-1),y:(root.y+tip.y)/2+Math.sin(a+Math.PI/2)*wave*(i-1)}};});
 }
 function hunterTipPoints(e){return hunterTendrils(e).map(t=>t.tip);}
+// Overlap the painted socket along the quadratic, ending the ivory barb at the hit point.
+function drawHunterArm({root,cp,tip},lunging){
+  const count=lunging?7:5;
+  let x=root.x,y=root.y;
+  for(let i=1;i<=count;i++){
+    const u=i/count,v=1-u;
+    const nx=v*v*root.x+2*u*v*cp.x+u*u*tip.x,ny=v*v*root.y+2*u*v*cp.y+u*u*tip.y;
+    const width=5+v*3,length=Math.hypot(nx-x,ny-y);
+    ctx.save();ctx.translate(nx*K,ny*K);ctx.rotate(Math.atan2(ny-y,nx-x)-Math.PI/2);
+    ctx.scale(K,K);
+    ctx.drawImage(IMG.late_creatures,348,680,72,i===count?144:57,-width/2,-length-2,width,length+2);
+    ctx.restore();x=nx;y=ny;
+  }
+}
 function drawTendrilHunter(e){
   const tell=e.state===1,lunging=e.state===2;
+  if(IMG.late_creatures){
+    ctx.save();ctx.imageSmoothingEnabled=true;
+    for(const arm of hunterTendrils(e))drawHunterArm(arm,lunging);
+    ctx.restore();
+    return drawLateBody(e,false,tell?1-e.ct/36:lunging?1:0,lunging?Math.atan2(e.vy,e.vx)-Math.PI/2:0);
+  }
   ctx.save();ctx.lineCap='round';ctx.lineJoin='round';for(const [i,tn] of hunterTendrils(e).entries()){
     ctx.strokeStyle='#170f1c';ctx.lineWidth=X(lunging?7:6);ctx.beginPath();ctx.moveTo(tn.root.x*K,tn.root.y*K);ctx.quadraticCurveTo(tn.cp.x*K,tn.cp.y*K,tn.tip.x*K,tn.tip.y*K);ctx.stroke();
     ctx.strokeStyle=i===1?'#96657d':'#6e475e';ctx.lineWidth=X(lunging?3.5:2.5);ctx.stroke();ctx.fillStyle=lunging?'#f1c39a':'#b090a0';ctx.beginPath();ctx.arc(tn.tip.x*K,tn.tip.y*K,X(2.5),0,Math.PI*2);ctx.fill();

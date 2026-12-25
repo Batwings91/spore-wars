@@ -30,6 +30,28 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await evalJs('requestAnimationFrame=()=>0');await sleep(100);
   const check=async code=>{const r=await send('Runtime.evaluate',{expression:'(()=>{'+code+'})()',returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error('Check failed: '+(r.exceptionDetails.exception?.description||r.exceptionDetails.text)+'\n  in: '+code.slice(0,160));if(r.result?.value!==true)throw Error('Check did not return true: '+code.slice(0,160));};
 
+  await check(`
+    const sheet=IMG.late_creatures,draw=ctx.drawImage;
+    if(!sheet||sheet.width!==768||sheet.height!==840)throw Error('late creature sheet');
+    let bodies=0,barbs=0;
+    ctx.drawImage=function(img,x,y,w,h,...rest){
+      if(img===sheet){if(w>=408)bodies++;if(h===144)barbs++;}
+      return draw.call(this,img,x,y,w,h,...rest);
+    };
+    try{
+      for(const state of [0,1,2]){
+        const e={state,t:8,ph:1,ct:12,x:320,y:120,vx:1,vy:3.7};
+        const before=JSON.stringify([e,hunterTipPoints(e)]);
+        for(const painted of [true,false]){
+          if(painted)IMG.late_creatures=sheet;else delete IMG.late_creatures;
+          drawCarapaceRammer(e);drawTendrilHunter(e);
+          if(before!==JSON.stringify([e,hunterTipPoints(e)]))throw Error('render changed attack');
+        }
+      }
+      if(bodies!==6||barbs!==9)throw Error('painted bodies or tips missing');
+    }finally{ctx.drawImage=draw;IMG.late_creatures=sheet;}
+    return true;
+  `);
   await check("if(ENEMY_POINTS.length!==11||ENEMY_HP.length!==11||R[5]!==28||R[9]!==32||R[10]!==18)throw Error('family tables/hit radii');const first=k=>AUTHORED_WAVES.findIndex(w=>w&&w.some(g=>g[0]===k))+1;if(first(5)!==11||first(9)!==12||first(10)!==13)throw Error('family introductions');return true;");
   await check("newRun();mode='play';level=11;formationGroup=AUTHORED_WAVES[10].length;waveT=999;fireT=999;ground=[];groundTimer=999;eshots=[];const e={k:5,x:320,y:100,hp:4,t:0,ph:0,ct:1,aim:Math.PI/2};enemies=[e];update();const ray=eshots.filter(s=>s.family==='ray');if(ray.length!==3||ray.some(s=>!s.bio||!s.ground||Math.abs(Math.hypot(s.vx,s.vy)-1.65)>.001)||e.ct<168)throw Error('ray volley/cadence');return true;");
   await check("enemies=[5,6,7,8].map((k,i)=>({k,x:180+90*i,y:95,hp:10,t:10,ph:0,ct:2,aim:1}));eshots=[];update();if(eshots.length)throw Error('early volley');update();if(eshots.length!==9||enemies.some(e=>e.recoil!==10))throw Error('volley and recoil');enemies[1].flash=3;const before=JSON.stringify(enemies);render();paused=true;stepLogic();render();paused=false;if(before!==JSON.stringify(enemies))throw Error('pose drift');update();if(enemies.some(e=>e.recoil!==9))throw Error('recoil decay');return true;");

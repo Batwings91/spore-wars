@@ -1,6 +1,6 @@
 # Warden and core trial
 
-The default is the cleaned-up painted body with procedural scythes and original core. Append `?artTrial=1&wave=19&god=1` to the local game URL to try the painted sheet. Wave 19 starts the Warden warning. The new blades unfold below half health. For normal play and pickups, use `?artTrial=1`. Use the same URLs without artTrial to compare. No preference is saved.
+Painted Warden blades and pickups are enabled by default. Compare ?wave=19&god=1 with ?wave=19&god=1&artTrial=0. The blades unfold below half health. No preference is saved.
 
 The two pieces share a 512 × 512 transparent WebP. The original generated image is exec-1a764ac7-e14d-471c-8ab7-d0bbc43e66eb.png, encoded at quality 92. The core retains its value markings. The blades share the existing joints and timing. A missing sheet falls back to the normal artwork.
 

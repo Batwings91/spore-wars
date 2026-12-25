@@ -2,14 +2,22 @@
 
 Date: 2026-09-08
 
+## Painted Rammer and Hunter
+
+OpenAI image generation under 640K Games direction produced exec-7bebbb4f-e2b9-4c1f-84f9-61b0341fb58a.png. The runtime sheet assets/late_creatures.webp is 768 × 840 at quality 93. The Hunter's central socket and fang also supply the overlapping arm sections. Both enemies retain procedural fallbacks. The painted Rammer faces down, so its charge rotation subtracts half a turn from the old shell angle.
+
+### Original generation prompt
+
+Transparent game sprite sheet. Exactly TWO separate painted alien creatures vertically stacked, clear gap, no text, no floor or shadows. Precise orthographic overhead view, symmetrical facing DOWN towards bottom edge. Beautiful high contrast 1990s sci-fi airbrush cover painting with bold readable forms for a tiny shooter, ivory edge light from top left, deep plum black recesses, purple burgundy ridged glossy bone chitin, small burning orange amber organ at exact centre of each. Upper creature fills upper half only: RAMMER, wide heavy armoured trilobite beetle crescent shield silhouette width 1.6 times height, two massive domed overlapping shell pauldrons flanking a central forward pointed ramming prow at bottom, worn scratched pearly bone edges. Lower creature centered lower half only: HUNTER, compact diamond shaped violet fleshy squid mantle as tall as wide, menacing tapered crown at top and three short ivory fang sockets below, NO limbs or tentacles (attached separately by engine). Clean isolated silhouettes. Full margins.
+
 ## Silhouette study
 
 `docs/phase4-creature-silhouettes.png` is an original six-cell design reference generated with OpenAI's built-in image generation tool under 640K Games art direction. It is not loaded by the game. It was used to audit scale-readability and prevent the late roster from collapsing into one repeated body plan.
 
 The cells map to runtime families as follows:
 
-1. Carapace Rammer (`k=9`): broad procedural crescent shell, heavy drift, brace, then a locked charge.
-2. Tendril Hunter (`k=10`): small procedural core with three long articulated hooks, stalk, visible contraction, then an elastic lunge. The rendered endpoints and damaging endpoints use the same `hunterTendrils()` result.
+1. Carapace Rammer (`k=9`): broad painted crescent shell, heavy drift, brace, then a locked charge.
+2. Tendril Hunter (`k=10`): small painted mantle with three long articulated hooks, stalk, visible contraction, then an elastic lunge. The rendered endpoints and damaging endpoints use the same `hunterTendrils()` result.
 3. Spore Ray (`k=5`): the existing credited `spore_skimmer.webp` core inside a new wide procedural membrane, banking sweep and three-shot warm barb volley.
 4. Seeder (`k=6`): existing credited `seeder_body.webp`, slow advance and paired biological shot pattern.
 5. Needle Larva (`k=7`): existing credited `needle_body.webp`, thin fast corkscrew/dart motion and single precision channel.

@@ -171,8 +171,10 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   `);
   await go(BASE);
   await check("if(save.cores!==65||save.best!==10003)throw Error('reload lost progress')");
-  await check("if(IMG.trial_parts||ASSET_EXT.trial_parts)throw Error('trial enabled by default')");
-  await go(BASE+'?artTrial=1');await evalJs('requestAnimationFrame=()=>0');await sleep(100);
+  await check("if(!ASSET_EXT.trial_parts)throw Error('painted parts missing by default')");
+  await go(BASE+'?artTrial=0');
+  await check("if(IMG.trial_parts||ASSET_EXT.trial_parts)throw Error('comparison override')");
+  await go(BASE);await evalJs('requestAnimationFrame=()=>0');await sleep(100);
   await check(`
     newRun();mode='play';level=20;worldStage=worldFrom=3;spawnBoss();boss.y=boss.ty;
     boss.phase=2;boss.fireT=20;drops=[1,2,5,10].map((value,i)=>({x:210+i*65,y:220,k:'core',value}));

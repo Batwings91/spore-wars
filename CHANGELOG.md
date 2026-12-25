@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Painted Rammer and Tendril Hunter
+
+- Added painted shells, articulated fang sections and charge warnings in src/play.js. Kept the procedural fallbacks and attack geometry. Enabled painted Warden blades and cores by default with artTrial=0 for comparison.
+- Added rendering and fallback checks. All seven suites and release audit passed. Reviewed matched attack captures, family line-up and touch screenshots in tools/smoke-out. Physical phone play remains untested.
+
 ## 2026-12-24 — Combat visibility and smoother creature motion
 
 - Added a persistent Reduce flashes and shake option in the pause menu (R or tap). Removed pickup flashes, capped combined combat overlays at 25% and kept local warnings and effects. Existing saves and the two trial switches are unchanged.
