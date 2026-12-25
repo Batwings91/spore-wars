@@ -34,7 +34,7 @@ const EQUIPMENT=Object.freeze({
     effect:t=>t?'Trailing homing missile support':'No support fitted',note:'Equips now and on future runs.',
     draw:(tier,x,y,v)=>{if(tier)drawSeekerOrb(x+SHIP_MOUNTS.support[0][0],y+SHIP_MOUNTS.support[0][1],v.frame,0);}},
   sideWeapon:{id:'sideWeapon',saveKey:'sideLaser',loadoutKey:'sideLaser',label:'SIDE LASER',name:'Twin ion lances',maxOwned:1,costs:[240],tiers:[null,{recharge:150,windup:48,duration:36,pulse:6,damage:1,width:14}],
-    effect:t=>t?'Twin sustained beams / 3.9 sec cycle':'No side weapon fitted',note:'Wider hull: 28 units less dodge room per side.',
+    effect:t=>t?'Twin sustained beams / 3.9 sec cycle':'No side weapon fitted',note:'L / tap at 40% for a short burst. Wider hull (+28 each side).',
     draw:(tier,x,y,v)=>{if(tier)drawSideLaserMounts(x,y,v.frame,v.laserPhase,v.laserT);}}
 });
 const LIFE_SELL_VALUE=75;
@@ -194,7 +194,27 @@ function drawRocketPods(sx=ship.x,sy=ship.y,openTicks=podOpen,flash=rocketFlash,
 // Twin side lances use one fixed-step state machine. The opaque core width below is also the collision width;
 // the wider translucent line is light spill only. Damage pulses stay bounded independently of enemy density.
 let sideLaserPhase=0,sideLaserT=EQUIPMENT.sideWeapon.tiers[1].recharge,sideLaserImpacts=[];
-function resetSideLasers(){const p=EQUIPMENT.sideWeapon.tiers[1];sideLaserPhase=0;sideLaserT=p.recharge;sideLaserImpacts=[];}
+const LANCE_BUTTON={x:552,y:108,w:76,h:54};
+let lanceBurst=0;
+function lanceRemaining(){
+  const p=EQUIPMENT.sideWeapon.tiers[1];
+  return sideLaserPhase===0?sideLaserT+p.windup:sideLaserPhase===1?sideLaserT:0;
+}
+function lancePercent(){
+  const p=EQUIPMENT.sideWeapon.tiers[1],cycle=p.recharge+p.windup;
+  return Math.floor(100*(cycle-lanceRemaining())/cycle);
+}
+function startLanceBurst(pulses){
+  const p=EQUIPMENT.sideWeapon.tiers[1];
+  sideLaserPhase=2;sideLaserT=lanceBurst=pulses*p.pulse;
+  SFX.lanceSound(true,lanceBurst);
+}
+function fireLancesEarly(){
+  if(!sideLaserOwned()||mode!=='play'||paused||adPlaying||rewardPending||sectorPending||sideLaserPhase===2)return;
+  const charge=lancePercent();
+  if(charge>=40)startLanceBurst(charge>=80?5:charge>=60?3:2);
+}
+function resetSideLasers(){SFX.stopLance();lanceBurst=0;const p=EQUIPMENT.sideWeapon.tiers[1];sideLaserPhase=0;sideLaserT=p.recharge;sideLaserImpacts=[];}
 function sideLaserOwned(){return save.sideLaser===1;}
 function sideLaserHitsX(beamX,targetX,radius=0){const p=EQUIPMENT.sideWeapon.tiers[1];return Math.abs(beamX-targetX)<=p.width/2+radius;}
 function sideLaserImpact(x,y,bio=false){sideLaserImpacts.push({x,y,bio,life:8});if(sideLaserImpacts.length>12)sideLaserImpacts.splice(0,sideLaserImpacts.length-12);}
@@ -218,8 +238,8 @@ function updateSideLasers(){
   for(const impact of sideLaserImpacts)impact.life--;sideLaserImpacts=sideLaserImpacts.filter(i=>i.life>0);
   const p=EQUIPMENT.sideWeapon.tiers[1];
   if(!sideLaserOwned()){sideLaserPhase=0;sideLaserT=p.recharge;return;}
-  if(sideLaserPhase===0){if(--sideLaserT<=0){sideLaserPhase=1;sideLaserT=p.windup;}}
-  else if(sideLaserPhase===1){if(--sideLaserT<=0){sideLaserPhase=2;sideLaserT=p.duration;SFX.shot(2);}}
+  if(sideLaserPhase===0){if(--sideLaserT<=0){sideLaserPhase=1;sideLaserT=p.windup;SFX.lanceSound(false,p.windup);}}
+  else if(sideLaserPhase===1){if(--sideLaserT<=0){startLanceBurst(p.duration/p.pulse);}}
   else{
     if(sideLaserT===p.duration||sideLaserT%p.pulse===0)damageWithSideLasers();
     if(--sideLaserT<=0){sideLaserPhase=0;sideLaserT=p.recharge;}
@@ -253,12 +273,23 @@ function drawSideLaserMounts(sx,sy,frame=t,phase=sideLaserPhase,phaseT=sideLaser
   }
   ctx.restore();
 }
-function drawSideLaserBeams(){if(!sideLaserOwned()||sideLaserPhase!==2)return;const p=EQUIPMENT.sideWeapon.tiers[1],flicker=0.9+((sideLaserT+t)%3)*0.05;
+function drawSideLaserBeams(){if(!sideLaserOwned()||sideLaserPhase!==2)return;const p=EQUIPMENT.sideWeapon.tiers[1],flicker=reduceEffects?1:0.9+((sideLaserT+t)%3)*0.05;
+  const power=(lanceBurst||p.duration)/p.duration;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='butt';
   for(const mount of SHIP_MOUNTS.sideWeapon){const x=X(ship.x+mount[0]),bottom=X(ship.y+mount[1]);
-    ctx.globalAlpha=0.2*flicker;ctx.strokeStyle='#39dbe9';ctx.lineWidth=X(p.width+8);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,bottom);ctx.stroke();
-    ctx.globalAlpha=0.72;ctx.strokeStyle='#72f4ff';ctx.lineWidth=X(p.width);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,bottom);ctx.stroke();
-    ctx.globalAlpha=0.95;ctx.strokeStyle='#f4ffff';ctx.lineWidth=X(Math.max(3,p.width-8));ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,bottom);ctx.stroke();
+    ctx.globalAlpha=(reduceEffects ? .10 : .27)*flicker*power;ctx.strokeStyle='#39dbe9';ctx.lineWidth=X(p.width+8);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,bottom);ctx.stroke();
+    ctx.globalAlpha=.36+.36*power;ctx.strokeStyle='#72f4ff';ctx.lineWidth=X(p.width);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,bottom);ctx.stroke();
+    ctx.globalAlpha=0.95;ctx.strokeStyle='#f4ffff';ctx.lineWidth=X(2+4*power);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,bottom);ctx.stroke();
+  }
+  if(!reduceEffects){
+    const r=X(10+9*power);
+    for(const [dx,dy] of SHIP_MOUNTS.sideWeapon){
+      ctx.globalAlpha=.8;ctx.drawImage(THRUST_LIGHT,X(ship.x+dx)-r,X(ship.y+dy)-r,r*2,r*2);
+    }
+    for(const hit of sideLaserImpacts){
+      ctx.globalAlpha=hit.life/8;
+      ctx.drawImage(hit.bio?FOUNDRY_HEAT:THRUST_LIGHT,X(hit.x)-r,X(hit.y)-r,r*2,r*2);
+    }
   }
   for(const impact of sideLaserImpacts){const a=impact.life/8;ctx.globalAlpha=a;ctx.fillStyle=impact.bio?'#ffd3ed':'#fff0ba';ctx.beginPath();ctx.arc(X(impact.x),X(impact.y),X(3+(8-impact.life)),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#eaffff';ctx.lineWidth=X(1);ctx.beginPath();ctx.moveTo(X(impact.x-9*a),X(impact.y));ctx.lineTo(X(impact.x+9*a),X(impact.y));ctx.moveTo(X(impact.x),X(impact.y-9*a));ctx.lineTo(X(impact.x),X(impact.y+9*a));ctx.stroke();}
   ctx.restore();

@@ -155,6 +155,31 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await go(BASE);await evalJs('requestAnimationFrame=()=>0');await sleep(100);await check("newRun();if(save.cores!==37||save.best!==999||save.weapon!==2||save.shield!==1||save.engine!==3||save.orb!==1||save.rockets!==1||save.sideLaser!==0||!orbActive)throw Error('legacy save migration');const stored=JSON.parse(localStorage.getItem(KEY));if(stored.rockets!==1||stored.sideLaser!==0)throw Error('migration not persisted');");
 
   await check("save.sideLaser=1;newRun();mode='play';fireT=999;waveT=999;level=1;formationGroup=AUTHORED_WAVES[0].length;enemies=[];ground=[];boss=null;const p=EQUIPMENT.sideWeapon.tiers[1],starts=[];for(let tick=1;tick<=700;tick++){const was=sideLaserPhase;updateSideLasers();if(was!==2&&sideLaserPhase===2)starts.push(tick);}if(starts[0]!==p.recharge+p.windup||starts[1]-starts[0]!==p.duration+p.recharge+p.windup)throw Error('laser cadence '+starts);if(sideLaserPhase===2&&sideLaserT>p.duration)throw Error('laser duration');");
+  await check(`
+    const play=SFX.lanceSound,signals=[];
+    SFX.lanceSound=(firing,ticks)=>signals.push([firing,ticks]);
+    try{
+      for(const [ticks,hits] of [[79,0],[80,2],[118,2],[119,3],[158,3],[159,5],[197,5],[198,6]]){
+        resetSideLasers();signals.length=0;
+        const dummy={x:ship.x-50,y:100,k:0,hp:20,flash:0};
+        enemies=[dummy];
+        for(let i=0;i<ticks;i++)updateSideLasers();
+        dispatchEvent(new KeyboardEvent('keydown',{code:'KeyL'}));
+        if(!hits){if(sideLaserPhase===2||signals.length)throw Error('premature fire');continue;}
+        if(sideLaserPhase!==2||sideLaserT!==hits*6)throw Error('burst length '+ticks);
+        updateSideLasers();fireLancesEarly();
+        for(let i=1;i<hits*6;i++)updateSideLasers();
+        if(dummy.hp!==20-hits||sideLaserPhase!==0||lancePercent()!==0)throw Error('pulse count '+ticks);
+        if(JSON.stringify(signals)!==JSON.stringify(ticks>=150?[[false,48],[true,hits*6]]:[[true,hits*6]]))throw Error('cue timing '+ticks);
+      }
+      sideLaserT=40;
+      paused=true;fireLancesEarly();paused=false;
+      sectorPending=true;fireLancesEarly();sectorPending=false;
+      save.sideLaser=0;fireLancesEarly();save.sideLaser=1;
+      dispatchEvent(new KeyboardEvent('keydown',{code:'KeyL',repeat:true}));
+      if(sideLaserPhase!==0||sideLaserT!==40)throw Error('blocked discharge');
+    }finally{SFX.lanceSound=play;resetSideLasers();enemies=[];}
+  `);
   await check("resetSideLasers();sideLaserPhase=2;sideLaserT=EQUIPMENT.sideWeapon.tiers[1].duration;const x=ship.x+SHIP_MOUNTS.sideWeapon[0][0],edge=EQUIPMENT.sideWeapon.tiers[1].width/2+R[0],inside={x:x-edge+0.1,y:120,hp:2,k:0,flash:0,t:0,ph:0},outside={x:x-edge-0.1,y:150,hp:2,k:0,flash:0,t:0,ph:0};enemies=[inside,outside];ground=[];damageWithSideLasers();if(inside.hp!==1||outside.hp!==2)throw Error('beam footprint');if(sideLaserImpacts.length!==1||sideLaserImpacts[0].x!==x)throw Error('beam mount impact');sideLaserPhase=2;sideLaserT=20;render()");await shot('side-laser-active');
   await send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});await sleep(250);await shot('side-laser-active-small');await send('Emulation.clearDeviceMetricsOverride');await sleep(250);
   await check("sideLaserPhase=1;sideLaserT=24;enemies=[];render()");await shot('side-laser-windup');
@@ -227,6 +252,10 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     }
     function tap(x,y){finger('start',7,x,y);finger('end',7,x,y);}
     finger('start',0,260,240);
+    save.sideLaser=1;resetSideLasers();sideLaserT=30;
+    tap(590,134);
+    if(!ptr.down||ptr.id!==0||sideLaserPhase!==2||sideLaserT!==18||bombs!==5)throw Error('lance stole drag');
+    resetSideLasers();
     for(let i=0;i<5;i++){
       bombFx=0;slow=0;const x=ship.x;
       finger('start',7,590,200);

@@ -1,5 +1,25 @@
 'use strict';
 // HUD panels, play scene, boot, title, pause, game over, sector complete and Workshop screens.
+function drawLancePanel(){
+  const {x,y,w,h}=LANCE_BUTTON,centre=x+w/2;
+  const active=sideLaserPhase===2,enabled=mode==='play'&&!paused&&!sectorPending;
+  const pct=lancePercent(),ready=enabled&&!active&&pct>=40;
+  const ink=active?'#fff5ca':ready?'#7cfff4':'#91afc6';
+  const fill=active?sideLaserT/(lanceBurst||EQUIPMENT.sideWeapon.tiers[1].duration):pct/100;
+  ctx.fillStyle=ready?'#103740':'#102334';ctx.fillRect(X(x),X(y),X(w),X(h));
+  glassPanel(x,y,w,h,ink);
+  hangarText('ION LANCES',centre,y+8,9,ink,'center',800);
+  const status=active?'FIRING':pct+'%   '+(Math.ceil(lanceRemaining()/6)/10).toFixed(1)+'s';
+  hangarText(status,centre,y+21,12,'#f2fcff','center',700,w-8);
+  ctx.fillStyle='#294c60';ctx.fillRect(X(x+6),X(y+29),X(w-12),X(5));
+  ctx.fillStyle=ink;ctx.fillRect(X(x+6),X(y+29),X((w-12)*fill),X(5));
+  if(!active){
+    ctx.fillStyle='#ffc775';ctx.fillRect(X(x+6+(w-12)*.4),X(y+28),X(1),X(7));
+  }
+  const action=!enabled?'STANDBY':active?(lanceBurst===EQUIPMENT.sideWeapon.tiers[1].duration?'FULL POWER':'EARLY BURST'):
+    ready?(TOUCH?'TAP TO FIRE':'L   FIRE NOW'):(TOUCH?'TAP AT 40%':'L   AT 40%');
+  hangarText(action,centre,y+44,ready?10:8,ready?'#ffdf89':ink,'center',800,w-6);
+}
 function drawPanels(){
   ctx.save();
   ctx.fillStyle='#09121d';ctx.fillRect(0,0,X(PX),H);ctx.fillRect(X(PX+PW),0,X(LW-PX-PW),H);
@@ -24,6 +44,17 @@ function drawPanels(){
   const percent=Math.round(ship.hull/MAX_HULL*100);
   txt(ship.hull===0?'DESTROYED':percent+(ship.hull===1?'% CRITICAL':'% HEALTH'),PX/2,330,ship.hull===1?'#ed8474':'#91a7b5',7,'center');
   const rx=PX+PW+12,rw=LW-PX-PW-24;
+  if(sideLaserOwned()){
+    panel(rx,8,rw,50);
+    for(const [i,name,value] of [[0,'GUN',GUN[wpn].n],[1,'SHIELD',shield+'/2']]){
+      hangarText(name,rx+5,20+i*24,8,'#a2bece');
+      hangarText(value,rx+rw-5,20+i*24,10,i&&!shield?'#ffab89':C.cyan,'right',700,43);
+    }
+    glassPanel(rx,63,rw,39,coreNotice?'#ffd978':'#52d9db');
+    hangarText('RUN CORES',rx+rw/2,72,9,'#ccebf1','center',700);
+    hangarText(String(cores),rx+rw/2,90,19,coreNotice?'#ffd978':'#71ffef','center',800,rw-6);
+    drawLancePanel();
+  }else{
   box(rx,12,rw,44,'GUN',GUN[wpn].n,C.cyan);for(let i=0;i<GUN.length;i++){ctx.fillStyle=i<=wpn?C.cyan:C.s1;ctx.fillRect(X(rx+rw-40+i*6),X(18),X(4),X(8));}
   box(rx,64,rw,44,'SHIELD');for(let i=0;i<2;i++){ctx.globalAlpha=i<shield?1:0.25;ctx.drawImage(SHF[Math.floor(t/4)%8],X(rx+8+i*30),X(80),X(18),X(18));ctx.globalAlpha=1;}
   txt(shield+' '+(shield===1?'hit left':'hits left'),rx+rw/2,99,shield?'#91cbd3':'#e5a08e',7,'center');
@@ -31,6 +62,7 @@ function drawPanels(){
   glassPanel(rx,116,rw,44,bright?'#ffd978':'#52d9db');
   hangarText('RUN CORES',rx+rw/2,126,9,'#ccebf1','center',700);
   hangarText(String(cores),rx+rw/2,145,22,bright?'#ffd978':'#71ffef','center',800,rw-6);
+  }
   box(rx,168,rw,80,'BOMBS');
   const touchBomb=TOUCH&&mode==='play'&&!paused;
   if(touchBomb){
@@ -157,7 +189,13 @@ function bootScreen(){
 }
 let titleSel=0,paused=false,focusPaused=false,adPlaying=false,exitConfirm=false,exitChoice=0,exitWait=0,pauseSel=0,sectorSel=0,deadSel=0,shopItem=0,shopInstalled=null;
 let rewardPending=null,rewardNotice='',rewardNoticeT=0;
-function setPaused(on,fromFocus=false){pauseSel=0;paused=on;focusPaused=on&&fromFocus;exitConfirm=false;exitChoice=0;tapped=false;ptr.down=false;for(const k in keys)keys[k]=false;}
+function setPaused(on,fromFocus=false){
+  if(on)SFX.stopLance();
+  else if(paused&&mode==='play'&&sideLaserOwned()&&sideLaserPhase){
+    const firing=sideLaserPhase===2;
+    SFX.lanceSound(firing,firing?lanceBurst:EQUIPMENT.sideWeapon.tiers[1].windup,sideLaserT);
+  }
+  pauseSel=0;paused=on;focusPaused=on&&fromFocus;exitConfirm=false;exitChoice=0;tapped=false;ptr.down=false;for(const k in keys)keys[k]=false;}
 function pauseTap(p){
   if(exitConfirm&&exitWait>0)return;
   const y=exitConfirm?190:174;

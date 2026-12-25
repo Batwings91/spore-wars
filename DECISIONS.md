@@ -31,3 +31,5 @@ Format: **Decision** — reason. Date. Add new ones at the bottom; don't delete 
 25. **HD review balance trial, 2026-12-25.** To extend the two short encounters in the owner playtest, cap pod hits at 10% of maximum hull on the Assault Mech and Seed Matriarch only. Decision 24 still applies elsewhere. The explicit podTrial=1 comparison keeps the older 5% cap on all bosses.
 
 26. **Pass 17 pod balance.** Owner approved a 10% maximum hull damage cap per pod hit on all five bosses. Round down and clamp to remaining HP. Mounts, ordinary enemies and exposed lattice nodes retain lethal hits. Supersedes the boss exceptions in 24 and 25. The explicit podTrial=1 comparison stays available.
+
+27. **Twin Ion Lances.** Pass 18 keeps automatic fire and the 240-core price from Decision 21. L or a tap can spend stored charge from 40% onward for a shorter burst. Every burst restarts the recharge.

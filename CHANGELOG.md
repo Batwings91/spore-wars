@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Twin Ion Lances
+
+- Added a live charge meter, countdown and manual discharge by L or tap at 40% charge. Early bursts deliver two, three or five pulses per beam. The full six-pulse automatic cycle and 240-core price are unchanged.
+- Added stereo charging and firing effects with a short decay, scaled beam light and impact glow. Extended ship smoke for cue timing, burst strength, lockouts and a second finger while steering.
+
 ## 2026-12-25 — Economy and upgrade progression
 
 - Protected opening earnings below 50 cores, redistributed salvage through five sectors, delayed the first Siege drop and made purchased guns and shields useful on replacement ships and sector departures. Prices and save format remain unchanged.

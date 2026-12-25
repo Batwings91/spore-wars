@@ -201,6 +201,8 @@ Run `node tools/ship-smoke.js` alongside `node tools/smoke.js`. It checks the eq
 
 ## Twin side lasers
 With `sideLaser=0`, no emitter or beam may appear. Buy the 240-core side-weapon once and verify the saved title loadout and live checkpoint fit both show two modules at `SHIP_MOUNTS.sideWeapon`; duplicate and unaffordable buys spend nothing. An older v3 record without `sideLaser` must migrate to 0 without changing its other fields. In play, verify 150 recharge ticks, 48 ticks of visible aperture wind-up, 36 active ticks and a new active window every 234 ticks thereafter. During the active window the opaque 14-unit cores must align with the two apertures and damage every six ticks; translucent spill must not imply a wider collision area. Check aligned and just-outside air targets, ground sentries, boss parts/hull, piercing, kill rewards, hit flashes/sparks and pause/life/checkpoint resets. At both desktop and narrow landscape sizes, the beams must remain readable without hiding enemy silhouettes or clipping installed emitters at playfield edges.
+Ship smoke exercises L at ticks 79, 80, 118, 119, 158, 159, 197 and 198. Check for two, three or five pulses on early release and six at full power. Check the percent, countdown, keyboard repeat, tap during steering, ownership, pause and sector protection. Listen for a rising sweep and stereo crack, beam sustain and tail. Try interrupting wind-up, muting, changing sound volume, pausing and resuming.
+
 The focused smoke capture names are `side-laser-windup`, `side-laser-active` and `side-laser-active-small`.
 
 ## Living-world encounters and first split route

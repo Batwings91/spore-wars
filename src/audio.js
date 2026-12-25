@@ -68,7 +68,48 @@ const SFX=(function(){
       const breath=bio?0.65+0.35*Math.sin(t*17+t*t*8):0.8;
       return (st.deep*5+st.mid*(bio?0.7:0.4)+(w-st.mid)*0.035)*swell*breath*0.65;};
   }
+  // Stereo ion discharge and capacitor sweep. Local noise keeps first playback
+  // from consuming the simulation's random sequence. Durations follow pulse count.
+  let lanceSource=null;
+  function stopLance(){
+    if(lanceSource){lanceSource.stop();lanceSource=null;}
+  }
+  function lanceSound(firing,ticks,remaining=ticks){
+    stopLance();
+    const a=ctx();if(!a||muted||!volume.sound)return;
+    const key=(firing?'ionBurst':'ionRise')+ticks,rate=24000;
+    const hold=ticks/60,dur=hold+(firing ? .18 : 0);
+    if(!cache[key]){
+      const buffer=a.createBuffer(2,Math.ceil(rate*dur),rate);
+      for(let channel=0;channel<2;channel++){
+        const d=buffer.getChannelData(channel);
+        let seed=410+channel,low=0,mid=0,phase=0;
+        for(let i=0;i<d.length;i++){
+          const t=i/rate,u=Math.min(t/hold,1);
+          seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+          const noise=seed/2147483648-1;
+          low+=(noise-low)*.038;mid+=(noise-mid)*.41;
+          const hz=firing?105+680*Math.exp(-t*32)+45*(1-u):155+820*u*u;
+          phase+=2*Math.PI*(hz+channel*4)/rate;
+          const edge=Math.min(1,t/.004,(dur-t)/.025);
+          if(firing){
+            const arc=Math.sin(phase+1.7*Math.sin(phase*3.04)+low*2);
+            const snap=Math.exp(-t*33)*(.4*noise+.17*Math.sin(phase*.5));
+            const sustain=(.16*arc+.31*low+.18*(mid-low))*(.8+.2*Math.cos(20*Math.PI*t));
+            d[i]=edge*(snap+sustain*Math.exp(-Math.max(0,t-hold)*19));
+          }else{
+            const sweep=Math.sin(phase+.7*Math.sin(phase*2.01));
+            d[i]=edge*u*(.1*sweep+.11*(mid-low))*(.8+.2*Math.sin(35*t+80*t*t));
+          }
+        }
+      }
+      cache[key]=buffer;
+    }
+    lanceSource=a.createBufferSource();lanceSource.buffer=cache[key];
+    lanceSource.connect(pcmBus);lanceSource.start(0,Math.max(0,ticks-remaining)/60);
+  }
   const S={
+    lanceSound,stopLance,
     shot:(w)=>{const f=[900,1250,700][w];pcm('shot'+w,0.12,(t)=>Math.sign(Math.sin(2*Math.PI*f*Math.pow(0.35,t/0.12)*t))*0.5*env(t,0.002,0.03)+rnd()*0.15*env(t,0.001,0.015));},
     hit:()=>{if(!sample('impact'))pcm('hit',0.1,(t)=>rnd()*0.7*env(t,0.002,0.03));},
     boom:(big)=>{if(sample('burst',big?0.9:1.15))return;const v=Math.floor(Math.random()*3);pcm('boom'+(big?'B':'S')+v,big?1.1:0.55,explosion(big?1:0.55,v));},
@@ -140,7 +181,7 @@ const SFX=(function(){
   // Only the most recently opened/focused game copy may produce audio.
   const AUDIO_KEY='640k.sporewars.audio-owner',audioId=Date.now()+'-'+Math.random();
   let audioChannel=null;
-  function silenceAudio(){stopPreview();music(false);if(master)master.gain.value=0;if(ac&&ac.state==='running')ac.suspend().catch(()=>{});}
+  function silenceAudio(){stopLance();stopPreview();music(false);if(master)master.gain.value=0;if(ac&&ac.state==='running')ac.suspend().catch(()=>{});}
   function takeAudio(){if(document.hidden)return;audioBlocked=false;if(master)master.gain.value=externalMuted?0:0.6;
     if(audioChannel)audioChannel.postMessage(audioId);
     try{localStorage.setItem(AUDIO_KEY,audioId);}catch(e){}
@@ -159,7 +200,7 @@ const SFX=(function(){
   function bossTheme(on){/* boss track removed: main theme plays throughout */}
   function loadBoss(){loadTrack('main');}
   function setExternalMute(on){externalMuted=!!on;if(externalMuted)silenceAudio();else if(!document.hidden&&!audioBlocked){if(master)master.gain.value=0.6;if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});}}
-  function toggleMute(){muted=!muted;if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;try{localStorage.setItem('640k.mute',muted?'1':'0');}catch(e){}return muted;}
+  function toggleMute(){muted=!muted;if(muted)stopLance();if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;try{localStorage.setItem('640k.mute',muted?'1':'0');}catch(e){}return muted;}
   // Only the off side is handled here: stepLogic() calls music() every step, so switching back on takes effect
   // on the next step for whichever mode is current.
   function toggleMusic(){musicMuted=!musicMuted;if(musicMuted)music(false);try{localStorage.setItem('640k.musicMute',musicMuted?'1':'0');}catch(e){}return musicMuted;}

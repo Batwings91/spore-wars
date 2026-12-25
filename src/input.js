@@ -44,6 +44,7 @@ addEventListener('keydown',e=>{
   if(KEYMAP[e.code]){if(mode==='play')keys[KEYMAP[e.code]]=true;e.preventDefault();}
   if(e.code==='Space'){if(!e.repeat){tapped=true;tapSrc='key';}e.preventDefault();}
   if(e.code==='Enter'&&!e.repeat){tapped=true;tapSrc='key';}
+  if(e.code==='KeyL'&&!e.repeat)fireLancesEarly();
   if((e.code==='KeyX'||e.code==='KeyB'||e.code==='ShiftLeft')&&!e.repeat&&mode==='play'&&!paused)fireBomb();
   if(e.code==='KeyX'&&!e.repeat&&mode==='shop'&&shopSel<SHOP.length)sell();
   if(e.code==='KeyQ'&&!e.repeat){if(mode==='sector'){if(t<60)t=60;else{shopInstalled=null;shopFromSector=true;mode='shop';t=0;}}else if(mode==='title'||mode==='dead'){titleScores=false;titleSel=0;shopInstalled=null;shopFromSector=false;mode='shop';}else if(mode==='shop')leaveShop();}
@@ -88,6 +89,10 @@ function pressPoint(point){
   const button=TOUCH_PAUSE;
   if(TOUCH&&active&&p.x>=button.x&&p.x<=button.x+button.w&&p.y>=button.y&&p.y<=button.y+button.h){
     setPaused(true);return;
+  }
+  const lance=LANCE_BUTTON;
+  if(mode==='play'&&sideLaserOwned()&&p.x>=lance.x&&p.x<=lance.x+lance.w&&p.y>=lance.y&&p.y<=lance.y+lance.h){
+    fireLancesEarly();return;
   }
   // Action fingers never take over or release the steering drag.
   if(mode==='play'&&p.x>PX+PW+12&&p.y>168&&p.y<248){fireBomb();return;}
