@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-24 — Painted island and Brood Lattice
+
+- Painted the Wave 18 island inside its existing solid boundary and replaced Wave 23 vessels, resting buds, active organs and ruptured husks. Preserved lane markers, target rings, timings and fallbacks.
+- Added footprint, cache, organ state and fallback checks. All seven suites and the asset audit passed. Reviewed desktop and small-screen captures in tools/smoke-out. Physical phones untested.
+
 ## 2026-12-24 — Painted alien appendages and projectiles
 
 - Painted Lurker hooks, Crawler legs, feeding limbs, Skimmer wings, infected weaponry and plasma. Preserved hit logic, timings and fallback drawings. See docs/alien-parts.md.

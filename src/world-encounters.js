@@ -43,7 +43,7 @@ function drawFaunaBackground(){
   const tile=faunaDecor(worldStage),y=worldScroll%tile.height;
   ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(tile,X(PX),y-tile.height);ctx.drawImage(tile,X(PX),y);
   // Waves 21-22 establish the Lattice as distant ecology before its interactive wave-23 sequence.
-  if(worldStage===4&&!broodLattice&&level<23){const ly=Math.floor((worldScroll*0.24)%X(430))-X(280);ctx.globalAlpha=0.12;ctx.drawImage(LATTICE_ART,X(PX+PW/2-110),ly);}
+  if(worldStage===4&&!broodLattice&&level<23){const ly=Math.floor((worldScroll*0.24)%X(430))-X(280);ctx.globalAlpha=0.12;ctx.drawImage(latticeSurface(),X(PX+PW/2-110),ly);}
   ctx.restore();
 }
 
@@ -103,6 +103,37 @@ const LATTICE_ART=(()=>{
     g.fillStyle='#75382f';g.globalAlpha*=0.7;g.beginPath();g.ellipse(n.x-2,n.y-2,n.r*0.46,n.r*0.55,(n.x+n.y)*0.01,0,Math.PI*2);g.fill();}
   g.globalAlpha=1;return c;
 })();
+// Cache the static vessels. Keep the three live targets and travelling pulse independent.
+const BUD_CROPS={closed:[552,148,272,254],open:[548,402,280,254],destroyed:[538,658,298,274]};
+function paintBud(g,state,r){
+  g.drawImage(IMG.brood_tissue,...BUD_CROPS[state],-r,-r,r*2,r*2);
+}
+let paintedLattice=null;
+function latticeSurface(){
+  if(!IMG.brood_tissue)return LATTICE_ART;
+  if(paintedLattice)return paintedLattice;
+  const c=document.createElement('canvas');c.width=LATTICE_ART.width;c.height=LATTICE_ART.height;
+  const g=c.getContext('2d');g.scale(K,K);g.translate(110,20);
+  for(const [a,b] of LATTICE_LINKS){
+    const p=LATTICE_NODES[a],q=LATTICE_NODES[b],dx=q.x-p.x,dy=q.y-p.y;
+    const length=Math.hypot(dx,dy),width=12-2*Math.max(p.depth,q.depth);
+    g.save();g.translate(p.x,p.y);g.rotate(Math.atan2(dy,dx));
+    // Bend the vein slightly without moving the junctions away from the pulse.
+    let y=0;
+    for(let i=0;i<8;i++){
+      const next=(a%2?4:-4)*Math.sin((i+1)*Math.PI/8);
+      g.save();g.translate(i*length/8,y);g.rotate(Math.atan2(next-y,length/8));
+      g.drawImage(IMG.brood_tissue,444+i*63,69,64,48,-0.4,-width/2,Math.hypot(length/8,next-y)+0.8,width);
+      g.restore();y=next;
+    }
+    g.restore();
+  }
+  for(const n of LATTICE_NODES){
+    g.save();g.translate(n.x,n.y);g.rotate(n.x*0.07);g.globalAlpha=1-n.depth*0.12;
+    paintBud(g,'closed',n.r+2);g.restore();
+  }
+  paintedLattice=c;return c;
+}
 let broodLattice=null,latticeLevel=0,latticeTimer=180,latticeSpawnedLevel=0;
 
 function resetWorldEncounters(){
@@ -255,15 +286,25 @@ function bombLattice(damage=6){if(!broodLattice)return;for(const node of broodLa
 function updateWorldEncounters(){updateWallFauna();updateRouteSegment();updateBroodLattice();}
 
 function drawBroodLattice(){
-  const l=broodLattice;if(!l)return;ctx.save();ctx.globalAlpha=l.open?0.42:0.78;ctx.drawImage(LATTICE_ART,X(l.x-110),X(l.y-20));ctx.globalAlpha=1;
+  const l=broodLattice;if(!l)return;ctx.save();ctx.globalAlpha=l.open?0.42:0.78;ctx.imageSmoothingEnabled=true;ctx.drawImage(latticeSurface(),(l.x-110)*K,(l.y-20)*K);ctx.globalAlpha=1;
   if(!activeLatticeNode()&&!l.open){const i=Math.floor(l.pulse/9),f=(l.pulse%9)/9,a=LATTICE_NODES[LATTICE_PULSE_PATH[i]],b=LATTICE_NODES[LATTICE_PULSE_PATH[(i+1)%LATTICE_PULSE_PATH.length]],x=l.x+a.x+(b.x-a.x)*f,y=l.y+a.y+(b.y-a.y)*f;
     ctx.fillStyle='#f09a55';ctx.globalAlpha=0.45;ctx.beginPath();ctx.arc(X(x),X(y),X(5),0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffd398';ctx.globalAlpha=0.8;ctx.beginPath();ctx.arc(X(x),X(y),X(2),0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}
   for(const node of l.nodes){if(node.state==='background'||node.state==='dormant')continue;const base=LATTICE_NODES[node.i],p=latticeNodeWorld(node.i),tell=node.state==='tell',open=node.state==='open',destroyed=node.state==='destroyed',push=tell?1-node.timer/42:open?1:0;
-    ctx.save();ctx.translate(X(p.x),X(p.y));
+    ctx.save();ctx.translate(p.x*K,p.y*K);
+    if(IMG.brood_tissue&&destroyed){
+      ctx.globalAlpha=l.open?0.72:1;
+      paintBud(ctx,'destroyed',(base.r+3)*K);ctx.restore();continue;
+    }
     if(destroyed){ctx.fillStyle='#130c13';ctx.beginPath();ctx.arc(0,0,X(base.r+2),0,Math.PI*2);ctx.fill();ctx.strokeStyle='#9d5b64';ctx.lineWidth=X(3);for(const side of [-1,1]){ctx.beginPath();ctx.arc(X(side*5),0,X(base.r*0.72),side<0?-1.9:0.2,side<0?1.9:4.1);ctx.stroke();}ctx.restore();continue;}
     ctx.scale(1+push*0.16,1+push*0.16);ctx.strokeStyle=tell?'#f0a666':'#ffd0a0';ctx.lineWidth=X(open?3:2);ctx.globalAlpha=tell?0.45+push*0.45:0.95;ctx.beginPath();ctx.arc(0,0,X(base.r+5-push*3),0,Math.PI*2);ctx.stroke();
-    ctx.fillStyle=open?'#4a1421':'#6f3541';ctx.beginPath();ctx.ellipse(0,0,X(base.r*0.72),X(base.r*0.8),0,0,Math.PI*2);ctx.fill();
-    if(open){ctx.fillStyle='#ffb35f';ctx.beginPath();ctx.ellipse(0,0,X(base.r*0.28),X(base.r*0.48),0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe0a3';ctx.fillRect(X(-1),X(-base.r*0.33),X(2),X(base.r*0.66));}
+    if(IMG.brood_tissue){
+      ctx.globalAlpha=1;
+      paintBud(ctx,open?'open':'closed',base.r*K);
+      if(tell)organLight(0,0,push);
+    }else{
+      ctx.fillStyle=open?'#4a1421':'#6f3541';ctx.beginPath();ctx.ellipse(0,0,X(base.r*0.72),X(base.r*0.8),0,0,Math.PI*2);ctx.fill();
+      if(open){ctx.fillStyle='#ffb35f';ctx.beginPath();ctx.ellipse(0,0,X(base.r*0.28),X(base.r*0.48),0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffe0a3';ctx.fillRect(X(-1),X(-base.r*0.33),X(2),X(base.r*0.66));}
+    }
     if(node.flash>0){ctx.globalAlpha=node.flash/6;ctx.fillStyle='#fff0c8';ctx.beginPath();ctx.arc(0,0,X(base.r),0,Math.PI*2);ctx.fill();}
     ctx.restore();}
   ctx.restore();
@@ -320,6 +361,17 @@ function drawRouteSegments(){
   ctx.strokeStyle='#dfbd7e';ctx.lineWidth=X(2);
   for(const side of [-1,1]){const cx=segment.x+side*105;ctx.beginPath();ctx.moveTo(X(cx-side*20),X(tellY-12));ctx.lineTo(X(cx),X(tellY));ctx.lineTo(X(cx-side*20),X(tellY+12));ctx.stroke();}
   if(fade>0.15)txt('SPLIT',segment.x,tellY-4,'#d8b986',9,'center');ctx.globalAlpha=1;
+  if(IMG.brood_tissue){
+    ctx.translate(segment.x*K,segment.y*K);ctx.scale(K,K);
+    ctx.imageSmoothingEnabled=true;
+    // A recessed layer fills the notches between ribs inside the solid rectangles.
+    ctx.beginPath();
+    for(const p of segment.template.primitives)ctx.rect(p.x,p.y,p.w,p.h);
+    ctx.clip();
+    ctx.drawImage(IMG.brood_tissue,65,32,310,865,-52,0,104,260);
+    ctx.drawImage(IMG.brood_tissue,5,6,432,946,-53,-1,106,262);
+    ctx.restore();return;
+  }
   // Cached ribs and embedded organs share the exact stepped silhouette used by collision.
   ctx.drawImage(ROUTE_SURFACE,X(segment.x-62),X(segment.y-10));
   ctx.strokeStyle='#9b858e';ctx.lineWidth=X(1.5);ctx.beginPath();ctx.moveTo(X(segment.x-36),X(segment.y));ctx.lineTo(X(segment.x+36),X(segment.y));ctx.lineTo(X(segment.x+36),X(segment.y+42));ctx.lineTo(X(segment.x+52),X(segment.y+42));ctx.lineTo(X(segment.x+52),X(segment.y+218));ctx.lineTo(X(segment.x+36),X(segment.y+218));ctx.lineTo(X(segment.x+36),X(segment.y+260));ctx.lineTo(X(segment.x-36),X(segment.y+260));ctx.lineTo(X(segment.x-36),X(segment.y+218));ctx.lineTo(X(segment.x-52),X(segment.y+218));ctx.lineTo(X(segment.x-52),X(segment.y+42));ctx.lineTo(X(segment.x-36),X(segment.y+42));ctx.closePath();ctx.stroke();

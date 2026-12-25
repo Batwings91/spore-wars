@@ -98,6 +98,40 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("save.sideLaser=1;routeSegment=spawnRouteSegment();routeSegment.y=80;const c=routeLaneClearance();if(c.left<c.required||c.right<c.required)throw Error('route clearance regression');return true;");
   await check("newRun();mode='play';worldStage=worldFrom=3;level=18;worldNotice=0;hint=0;ship.inv=999;enemies=[{k:9,x:225,y:90,hp:9,t:20,ph:0,ct:30,state:1,vx:0,vy:0},{k:10,x:320,y:90,hp:5,t:20,ph:0,ct:18,state:1,vx:0,vy:0},{k:5,x:415,y:90,hp:4,t:20,ph:0,ct:18,aim:1.5},{k:6,x:225,y:185,hp:6,t:20,ph:0,ct:80,state:0,vx:0,vy:0},{k:7,x:320,y:185,hp:3,t:20,ph:0,ct:80,state:0,vx:0,vy:0},{k:8,x:415,y:185,hp:10,t:20,ph:0,ct:30,state:0,vx:0,vy:0}];ground=[];wallFauna=[];routeSegment=null;render();return true;");await shot('phase4-six-family-lineup');
   await check("enemies=[];routeSegment=spawnRouteSegment();routeSegment.y=24;ship.x=PX+82;render();return true;");await shot('phase4-refined-split');
+  await check(`
+    const sheet=IMG.brood_tissue,draw=ctx.drawImage,old=broodLattice;
+    if(sheet?.width!==960||sheet.height!==960)throw Error('missing tissue sheet');
+    ctx.save();ctx.resetTransform();
+    try{
+      ctx.fillStyle='#00ff00';ctx.fillRect(0,0,cv.width,cv.height);
+      drawRouteSegments();
+      for(const y of [1,41,43,128,217,219,259]){
+        const half=y<42||y>=218?36:52;
+        for(const x of [-half-1,-half+1,0,half-1,half+1]){
+          const green=ctx.getImageData((routeSegment.x+x)*K,(routeSegment.y+y)*K,1,1).data[1];
+          if((green===255)!==(Math.abs(x)>half))throw Error('island boundary '+x+','+y);
+        }
+      }
+      spawnBroodLattice();
+      const surface=latticeSurface(),seen=[];
+      if(surface===LATTICE_ART||surface!==latticeSurface())throw Error('painted vessel cache');
+      ctx.drawImage=function(img,x,y,...args){
+        if(img===sheet)seen.push(y);
+        return draw.call(this,img,x,y,...args);
+      };
+      for(const state of ['tell','open','destroyed']){
+        const n=broodLattice.nodes[LATTICE_INTERACTIVE[0]];
+        n.state=state;n.timer=18;
+        const before=JSON.stringify(broodLattice);
+        drawBroodLattice();
+        if(before!==JSON.stringify(broodLattice))throw Error('lattice draw changed state');
+      }
+      if(seen.join()!=='148,402,658')throw Error('lattice organ states '+seen);
+      delete IMG.brood_tissue;drawRouteSegments();drawBroodLattice();
+      if(latticeSurface()!==LATTICE_ART)throw Error('lattice fallback');
+    }finally{ctx.restore();ctx.drawImage=draw;IMG.brood_tissue=sheet;broodLattice=old;}
+    return true;
+  `);
   await check("worldStage=worldFrom=4;level=21;worldScroll=2500;enemies=[];broodLattice=null;wallFauna=[];routeSegment=null;render();return true;");await shot('phase4-lattice-foreshadow');
   await check("level=23;spawnBroodLattice();broodLattice.y=22;let n=broodLattice.nodes[LATTICE_INTERACTIVE[0]];n.state='tell';n.timer=18;render();return true;");await shot('phase4-lattice-tell');
   await check("let n=broodLattice.nodes[LATTICE_INTERACTIVE[0]];n.state='open';n.timer=120;render();return true;");await shot('phase4-lattice-open');
