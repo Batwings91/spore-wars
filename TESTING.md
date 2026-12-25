@@ -1,5 +1,9 @@
 # Testing
 
+## Brood Mother and wall spacing
+
+Campaign smoke checks the painted crest against the warning strip and both intact chamber crops. Inspect Wave 25 with `?wave=24`. Watch the chambers swell before firing and check that split rims mark disabled chambers. World smoke runs the two wall spawners for 1,800 ticks on each of the 16 ordinary waves from 6 to 24, checking clearance and minimum spawn counts. It also blocks both sides and checks retries in each spawn order. During normal play check whether changing which side fires first affects difficulty.
+
 ## Flight depth
 
 World smoke checks the foreground sheet, reusable shadow mask, paused scenes in all five worlds, reduced movement and missing edge artwork. In motion, check that scenery at the sides passes the floor without obscuring sentries, route arrows or lattice nodes. Reduced effects should remove differential scrolling, sway and light pulses. Compare the fighter and boss shadows against both pale ribs and dark metal.

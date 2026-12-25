@@ -152,8 +152,18 @@ function updateGround(){
   const suppress=boss||bossWarn||bossDying||sectorPending;if(suppress)groundTimer=Math.max(groundTimer,240);
   if(level<1)return;
   const progress=Math.min(3,(level-1)%5),cap=6+progress;
-  if(!suppress&&--groundTimer<=0&&ground.length<cap){const n=groundCount++,variant=n%3===2?2:Math.floor(n/3)%2,edge=variant?72:45,x=variant===2?PX+PW/2:(groundSide?PX+PW-edge:PX+edge);if(variant!==2)groundSide=1-groundSide;
-    ground.push({x,y:-28,anchor:worldScroll+56,stage:Math.min(2,worldStage),world:worldStage,visualSeed:(n*97+variant*31+level*17)%997,variant,hp:Math.ceil(4*(1+campaignLoop*0.25)),ct:150,aim:Math.PI/2,flash:0});groundTimer=150-progress*20;}
+  if(!suppress&&--groundTimer<=0&&ground.length<cap){
+    const n=groundCount,variant=n%3===2?2:Math.floor(n/3)%2,edge=variant?72:45;
+    const anchor=worldScroll+X(28),preferred=groundSide?1:-1;
+    const side=variant===2||worldStage===0?preferred:freeWallEdge(preferred,anchor,false);
+    if(side){
+      const x=variant===2?PX+PW/2:side<0?PX+edge:PX+PW-edge;
+      if(variant!==2)groundSide=side<0?1:0;
+      groundCount++;
+      ground.push({x,y:-28,anchor,stage:Math.min(2,worldStage),world:worldStage,visualSeed:(n*97+variant*31+level*17)%997,variant,hp:Math.ceil(4*(1+campaignLoop*0.25)),ct:150,aim:Math.PI/2,flash:0});
+      groundTimer=150-progress*20;
+    }
+  }
   for(const e of ground){e.y=(worldScroll-e.anchor)/K;if(e.flash>0)e.flash--;
     if(suppress||e.y<24||e.y>LH-90)continue;
     e.ct--;

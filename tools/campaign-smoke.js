@@ -129,6 +129,17 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       }
       updateBoss();
     }
+    if(k===4){
+      const art=IMG.mothership_body,draw=ctx.drawImage,parts=[];
+      ctx.drawImage=function(im,...args){
+        if(im===art)parts.push(args);
+        return draw.call(this,im,...args);
+      };
+      try{drawBossBody(boss);}finally{ctx.drawImage=draw;}
+      const crown=parts.find(a=>a[1]===0&&a[3]===MOTHER_ART.cut);
+      if(!art||!crown||boss.y+crown[5]<=28||parts.filter(a=>a[0]===MOTHER_ART.bayX&&a[2]===MOTHER_ART.bayW).length!==2)
+        throw Error('Brood Mother crest or intact chambers missing');
+    }
     if(boss.y<boss.ty||boss.fireT!==90||boss.volT!==200||eshots.length)throw Error('arrival timing '+k);
     boss.hp=boss.hpMax/2;updateBoss();
     if(boss.phase!==1)throw Error('early phase change '+k);

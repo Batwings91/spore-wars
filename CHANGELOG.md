@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Brood Mother and wall spacing
+
+- Reframed the painted crest and shadow above the original firing spine. Live chambers glow and swell, destroyed chambers leave split shell rims. Aligned phase wings and tendrils.
+- Wall fixtures check anchor spacing, switch sides or wait. No overlaps in 28,800 simulated ticks across 16 regular waves. All seven suites and release audit passed. Human difficulty feedback pending.
+
 ## 2026-12-25 — Flight depth and moving scenery
 
 - Added cached soft shadows, reflected engine light and five painted foreground pieces scrolling at 1.42 times floor speed. Reduced effects locks the layers together and stops sway and pulsing. Collision and scroll anchors are unchanged.

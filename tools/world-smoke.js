@@ -101,6 +101,32 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("if(!IMG.ground_wrecks||!IMG.spore_globule||!IMG.snap_barb)throw Error('organic assets');newRun();mode='play';level=6;worldStage=worldFrom=1;worldNotice=0;hint=0;ground=[];groundWrecks=[0,1,2].map((variant,i)=>({x:PX+95+i*120,y:175,anchor:worldScroll-350,stage:1,world:i===1?2:1,variant,seed:29+i,heat:0,age:120}));wallFauna=[];let a=spawnWallFauna('spitter',-1);a.y=100.25;a.ct=28;a=spawnWallFauna('snap',1);a.y=230.25;a.ct=18;eshots=[{x:230,y:110,vx:1,vy:0,fauna:'spore',radius:6},{x:360,y:240,vx:-1,vy:1,ground:true,bio:true}];const state=JSON.stringify([groundWrecks,wallFauna,eshots,worldScroll,t]);render();if(state!==JSON.stringify([groundWrecks,wallFauna,eshots,worldScroll,t]))throw Error('render mutated state');");await shot('organic-art-salvage');
   await check("const names=['ground_wrecks','spore_globule','snap_barb'],art=names.map(n=>IMG[n]);names.forEach(n=>IMG[n]=null);render();names.forEach((n,i)=>IMG[n]=art[i]);");await shot('organic-art-fallback');
   await send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});await sleep(100);await check('render()');await shot('organic-art-small');await send('Emulation.clearDeviceMetricsOverride');
+  await check(`
+    // Schedule both spawners in normal update order, with the floor moving.
+    for(let wave=6;wave<=24;wave++){
+      if(wave%5===0)continue;
+      newRun();mode='play';level=wave;worldStage=worldFrom=worldForWave(level);
+      for(let frame=0;frame<1800;frame++){
+        updateWorld();updateGround();updateWallFauna();eshots=[];
+        for(const f of wallFauna)for(const g of ground){
+          if(Math.abs(f.x-g.x)<96&&Math.abs(f.y-g.y)<79.99)
+            throw Error('wall fixture overlap '+wave+' at tick '+frame);
+        }
+      }
+      if(faunaCount<4||groundCount<8)throw Error('fixture starvation '+wave);
+    }
+    newRun();mode='play';level=6;worldStage=worldFrom=1;
+    spawnWallFauna('snap',-1);spawnWallFauna('spitter',1);
+    groundTimer=1;updateGround();
+    if(groundCount||ground.length)throw Error('blocked turret must wait');
+    wallFauna.pop();updateGround();
+    if(groundCount!==1||ground[0].x<LW/2)throw Error('turret retry');
+    resetWorldEncounters();ground.push({...ground[0],x:PX+45});
+    faunaTimer=1;updateWallFauna();
+    if(faunaCount||wallFauna.length)throw Error('blocked flower must wait');
+    ground.pop();updateWallFauna();
+    if(faunaCount!==1||wallFauna[0].x>LW/2)throw Error('flower retry');
+  `);
   if(errors.length)throw Error(errors.join('\n'));
   console.log('PASS painted fauna/fallback, cache/tells/fire/cadence/damage/pause/lifecycle, split telegraph/collision/mature clearance/rejoin and reachable rewards');ws.close();finish(0);
 })().catch(e=>{console.error(e);finish(2);});

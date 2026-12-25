@@ -144,9 +144,21 @@ function resetWorldEncounters(){
 }
 
 function faunaSuppressed(){return !!(boss||bossWarn||bossDying||sectorPending||mode!=='play');}
+// Both wall fixtures scroll with the floor. Compare anchors, since the other
+// spawner may not have refreshed its screen position yet this tick.
+function freeWallEdge(preferred,anchor,flower){
+  for(const side of [preferred,-preferred]){
+    const edgeX=side<0?PX:PX+PW;
+    const near=(e,gap)=>Math.abs(e.x-edgeX)<100&&Math.abs(e.anchor-anchor)<X(gap);
+    if(!wallFauna.some(e=>near(e,flower?94:80))&&!ground.some(e=>near(e,flower?80:58)))return side;
+  }
+  return 0;
+}
 function spawnWallFauna(kind=faunaCount%2?'snap':'spitter',edge=faunaSide?1:-1){
+  edge=freeWallEdge(edge,worldScroll+X(34),true);
+  if(!edge)return null;
   const profile=WALL_FAUNA[kind],id=faunaCount++;
-  faunaSide=faunaSide?0:1;
+  faunaSide=edge<0?1:0;
   const x=edge<0?PX+12:PX+PW-12,side=edge<0?1:-1;
   const e={id,kind,side,x,y:-34,anchor:worldScroll+X(34),ct:profile.cycle+(id%3)*17,aim:Math.PI/2,flash:0};
   wallFauna.push(e);return e;
@@ -162,7 +174,7 @@ function updateWallFauna(){
   const suppress=faunaSuppressed();
   if(worldStage<1||level<6){wallFauna=[];faunaTimer=180;return;}
   if(!suppress&&--faunaTimer<=0&&wallFauna.length<WALL_FAUNA_LIMIT){
-    spawnWallFauna();faunaTimer=220+(faunaCount%3)*45;
+    if(spawnWallFauna())faunaTimer=220+(faunaCount%3)*45;
   }
   for(const e of wallFauna){
     e.y=(worldScroll-e.anchor)/K;if(e.flash>0)e.flash--;

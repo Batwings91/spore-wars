@@ -248,29 +248,30 @@ function drawMechArt(b){
   ctx.restore();
 }
 // Source regions separate the painted chambers from the spine without extra assets.
-const MOTHER_ART={cut:960,spineX:355,spineW:350,bayX:110,bayY:960,bayW:235,bayH:248};
+const MOTHER_ART={top:-55,join:47,tip:142,cut:960,spineX:355,spineW:350,bayX:110,bayY:960,bayW:235,bayH:248};
+// Foreshorten the crown and wings above the original firing spine. The shadow
+// uses the same projection. The tail, chamber centres and shot origins stay put.
+function paintMotherHull(g,art){
+  const a=MOTHER_ART,sx=200/art.width;
+  g.drawImage(art,0,0,art.width,a.cut,-100,a.top,200,a.join-a.top);
+  g.drawImage(art,a.spineX,a.cut,a.spineW,art.height-a.cut,-100+a.spineX*sx,a.join,a.spineW*sx,a.tip-a.join);
+}
 function drawMothershipArt(b){
-  const art=IMG.mothership_body,a=MOTHER_ART,sx=200/art.width,sy=284/art.height;
   ctx.save();ctx.translate(X(b.x),X(b.y));ctx.imageSmoothingEnabled=true;ctx.lineCap='round';
   for(const bay of b.turrets){
     const side=bay.dx<0?-1:1;
     const pulse=Math.sin(b.t*.085+side)*.42+bossFlinch(b)*1.3;
-    feeler(side*52,31,-side*(.45+pulse),53,side*(.7+pulse),bay.hp>0?Math.max(0,1-bay.ct/30):0);
-    ctx.beginPath();ctx.moveTo(X(side*56),X(36));ctx.bezierCurveTo(X(side*(62+12*pulse)),X(50),X(bay.dx),X(52),X(bay.dx),X(bay.dy-13));
-    for(const [w,col] of [[5,'#251523'],[3,'#714555'],[0.8,'#ad8580']]){ctx.lineWidth=X(w);ctx.strokeStyle=col;ctx.stroke();}
+    if(IMG.alien_parts){
+      alienLink(side*53,24,side*(62+pulse*4),48,9);
+      alienLink(side*(62+pulse*4),48,bay.dx,bay.dy-7,7);
+    }else feeler(side*52,31,-side*(.45+pulse),53,side*(.7+pulse),0);
   }
-  ctx.drawImage(art,0,0,art.width,a.cut,X(-100),X(-142),X(200),X(a.cut*sy));
-  ctx.drawImage(art,a.spineX,a.cut,a.spineW,art.height-a.cut,X(-100+a.spineX*sx),X(-142+a.cut*sy),X(a.spineW*sx),X((art.height-a.cut)*sy));
+  ctx.save();ctx.scale(K,K);paintMotherHull(ctx,IMG.mothership_body);ctx.restore();
   const charge=!bossDying&&b.y>=b.ty&&b.volT<=45?1-b.volT/45:0;
-  // Light travels down the spine to the curtain release point.
-  for(let j=0;j<10;j++){
-    const y=-45+j*20,power=Math.max(0,1-Math.abs(j-charge*10)*.5);
-    const spread=5+2*Math.sin(b.t*.09-j*.8)+bossFlinch(b)*7-(b.kick||0)*.3;
-    for(const side of [-1,1])organLight(side*spread,y,charge>0?power:.24+bossFlinch(b)*.7);
-  }
-  if(charge>0||b.phase===2){
-    ctx.globalAlpha*=charge>0?charge*0.55:0.16+Math.sin(b.t*0.1)*0.06;ctx.fillStyle=charge>0?'#ffc58a':'#e99a72';
-    for(const y of [-45,10,65]){ctx.beginPath();ctx.ellipse(0,X(y),X(4),X(10),0,0,Math.PI*2);ctx.fill();}
+  if(charge>0||b.hurt){
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha*=.4+.45*charge;
+    ctx.drawImage(FOUNDRY_HEAT,X(-24),X(-44+charge*154),X(48),X(61));
   }
   ctx.restore();
 }
@@ -278,22 +279,22 @@ function drawMothershipBay(b,bay){
   const art=IMG.mothership_body,a=MOTHER_ART;ctx.save();ctx.translate(X(b.x+bay.dx),X(b.y+bay.dy));ctx.imageSmoothingEnabled=true;
   if(bay.dx>0)ctx.scale(-1,1);
   if(bay.hp<=0){
-    // Split shells and a ragged dark opening identify disabled chambers.
-    ctx.save();ctx.rotate(-0.12);ctx.drawImage(art,a.bayX,a.bayY,117,a.bayH,X(-17),X(-15),X(14),X(30));ctx.restore();
-    ctx.save();ctx.rotate(0.12);ctx.drawImage(art,a.bayX+117,a.bayY,a.bayW-117,a.bayH,X(3),X(-13),X(14),X(30));ctx.restore();
-    ctx.beginPath();for(const [i,p] of [[-6,-9],[-1,-4],[4,-10],[7,-2],[3,4],[6,10],[-3,7],[-7,2]].entries()){if(i===0)ctx.moveTo(X(p[0]),X(p[1]));else ctx.lineTo(X(p[0]),X(p[1]));}
-    ctx.closePath();ctx.fillStyle='#160f1b';ctx.fill();ctx.strokeStyle='#8a5368';ctx.lineWidth=X(1);ctx.stroke();
-  }else{
-    const opening=!bossDying&&b.y>=b.ty&&bay.ct<=30?1-bay.ct/30:0;
-    const gape=opening*4+Math.sin(b.t*.1+bay.dx)*.6+(bay.kick||0)*.28;
-    ctx.rotate(.32*bossFlinch(bay));
+    // Leave two spent shell rims hanging from the stalk. Crop out the live core.
+    ctx.globalAlpha*=.78;
     for(const side of [-1,1]){
-      ctx.save();ctx.translate(0,X(-12));ctx.rotate(-side*gape*.048);
-      ctx.drawImage(art,a.bayX+(side>0?117:0),a.bayY,side>0?118:117,a.bayH,X(side>0?0:-14),X(-3),X(14),X(30));
+      ctx.save();ctx.translate(0,X(-14));ctx.rotate(-side*.35);
+      ctx.drawImage(art,a.bayX+(side>0?a.bayW-73:0),a.bayY,73,194,
+        X(side>0?1:-11),0,X(10),X(side>0?20:24));
       ctx.restore();
     }
-    ctx.beginPath();ctx.ellipse(0,0,X(6+opening*3),X(7+opening*3),0,0,Math.PI*2);ctx.fillStyle='#211423';ctx.fill();ctx.strokeStyle='#a67778';ctx.lineWidth=X(1);ctx.stroke();
-    if(opening>0){ctx.globalAlpha*=opening*0.8;ctx.fillStyle='#efa871';ctx.beginPath();ctx.ellipse(0,X(3),X(3+opening*2),X(4),0,0,Math.PI*2);ctx.fill();}
+  }else{
+    const opening=!bossDying&&b.y>=b.ty&&bay.ct<=30?1-bay.ct/30:0;
+    const width=30+opening*6+Math.sin(b.t*.08+bay.dx)*1.2;
+    ctx.rotate(.32*bossFlinch(bay));
+    ctx.drawImage(art,a.bayX,a.bayY,a.bayW,a.bayH,-width*K/2,X(-16),width*K,X(33));
+    ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha*=.25+opening*.66;
+    ctx.drawImage(FOUNDRY_HEAT,X(-15),X(-11),X(30),X(30));
   }
   ctx.restore();
 }
@@ -541,12 +542,12 @@ function drawPhaseForm(b,front){
       }else if(k===4){
         // Wing membranes open in sequence from the top of the spine down.
         for(let j=0;j<5;j++){
-          const p=ramp(j*7,34),x=40+p*(78-j*3),y=-55+j*22;
+          const p=ramp(j*7,34),x=40+p*(78-j*3),y=-14+j*14;
           if(IMG.boss_parts){
             const span=x-22;
             ctx.save();ctx.translate(22,y);ctx.rotate(.04*Math.sin(b.t*.12-j));
             bossPart('wing',0,-19,span,64);
-            glow(span*.84,1,5+beat);
+            if(j===1||j===4)glow(span*.84,1,4+beat);
             ctx.restore();continue;
           }
           const wing=ctx.createLinearGradient(35,y,x,y);
@@ -584,9 +585,9 @@ function drawPhaseForm(b,front){
       }
       glow(0,4,9+beat);
     }else if(k===4){
-      for(let j=0;j<9;j++){
-        ctx.globalAlpha=ramp(j*5,22);
-        glow(0,-46+j*18,7+3*Math.sin(b.t*.14-j));
+      for(const y of [4,45,99]){
+        ctx.globalAlpha=ramp(y*.3,22)*.6;
+        glow(0,y,5+2*Math.sin(b.t*.12-y));
       }
     }else{
       // The central eye opens vertically on the flower and horizontally on the Warden.
@@ -807,7 +808,6 @@ function drawBossArrival(b){
         }
       }
     }else{
-      y+=32*Math.sin(p*Math.PI);
       for(const side of [-1,1]){
         ctx.save();ctx.scale(side,1);
         for(let i=0;i<6;i++){
@@ -888,7 +888,6 @@ function drawBossArrival(b){
     }
   }else{
     // A ribbed membrane parts around the emerging brood ship.
-    y+=32*Math.sin(p*Math.PI);
     for(const s of [-1,1])for(let i=0;i<9;i++){
       const v=i*29-100,tip=s*(12+185*p+9*Math.sin(i+a)+17*Math.cos(i*.86));
       ctx.beginPath();ctx.moveTo(s*230,v-25);
@@ -903,6 +902,11 @@ function drawBossArrival(b){
     }
   }
   ctx.restore();
+  if(k===4){
+    // Settle below the warning strip before the ribs finish withdrawing.
+    const descent=arrivalRamp(p/.67);
+    y=-268*(1-descent*descent*(3-2*descent));
+  }
   ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size,size);
   // The projected shadow follows the actual entrance pose and meets the flight pass at p=1.
   castFlightShadow(BOSS_MASKS[k],0,k===1?7:0,22+18*(1-p),0,.73*p);

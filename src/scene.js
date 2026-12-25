@@ -208,9 +208,7 @@ function flightMask(spec){
   if(!art){
     g.beginPath();g.ellipse(w/2,h/2,w*.43,h*.36,0,0,Math.PI*2);g.fill();
   }else if(id==='mothership_body'){
-    const a=MOTHER_ART,cut=h*a.cut/art.height;
-    g.drawImage(art,0,0,art.width,a.cut,0,0,w,cut);
-    g.drawImage(art,a.spineX,a.cut,a.spineW,art.height-a.cut,w*a.spineX/art.width,cut,w*a.spineW/art.width,h-cut);
+    g.translate(w/2,h/2);paintMotherHull(g,art);
   }else g.drawImage(art,sx,sy,sw||art.width,sh||art.height,0,0,w,h);
   const result={art,mask};
   flightMasks.set(spec,result);
