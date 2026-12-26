@@ -1,13 +1,17 @@
 # Spore Wars | 640K Games
 
-## Pass 45 storefront
+## Pass 46 private draft
+
+Use `Spore-Wars-Pass46.zip` as the sole browser build. Keep the 640K Games pixel avatar, Wilds launch image, gallery and Draft visibility. The Pass 45 promotional captures predate the revised Core artwork. Refresh any visible old coins before public release. Omar confirmed hosted fullscreen on the previous build.
+
+## Pass 45 storefront reference
 
 [Open the local concept](itch/preview.html). The play button opens GitHub Pages. This is a layout preview, not a screenshot of itch.io. Use [description.html](itch/description.html) in the description source editor. Insert loop.gif after the second paragraph using the editor. The GIF is a silent 54-frame Matriarch sequence captured at five simulation ticks per frame. The gallery uses the actual package renderer with scripted loadouts, invulnerability and encounter shortcuts. No HUD retouching.
 
 - Title: Spore Wars
 - Short description: The machines have started growing teeth. Dodge living walls, salvage homing rockets and take on five bosses in a vertical arcade shooter.
 - Creator brand: 640K Games. Keep visibility Draft. Free HTML, no external payments. Single player. English. Genre Shooter. Suggested tags shoot-em-up, arcade, sci-fi, retro, singleplayer, vertical-scroller.
-- Game upload: Spore-Wars-RC-6c5be8b.zip only. Run in browser, click to launch, fullscreen, 960 by 540, no scrollbars. Keep Mobile Friendly off pending physical iframe checks.
+- Previous upload: Spore-Wars-RC-6c5be8b.zip. Run in browser, click to launch, fullscreen, 960 by 540, no scrollbars. Keep Mobile Friendly off pending physical iframe checks.
 - Upload cover.jpg (1260 by 1000), six numbered JPGs, transparent banner.png and space.jpg as a centred fixed background with no repeat. Page #040814, panel #091425, text #E5EDF5, accent #FFBD53. Keep native navigation visible. Use the default sans serif.
 - Declare generative AI for visuals, audio and code. The cover uses OpenAI image generation based on the existing player, mothership and title artwork. The banner uses the existing title. The star field uses original procedural art. Music is credited separately. Keep the full credits link in the listing.
 - The promotional pack is separate from the game. Do not upload it as playable content or publish the preview as a second store.

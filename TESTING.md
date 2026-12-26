@@ -1,5 +1,17 @@
 # Testing
 
+## Pass 46 - pickup motion and Core art
+
+Passed on the extracted ZIP in Chrome: general, campaign, ship, world, ecosystem, audio (silent sink), startup, credits and flight. Ads and high scores passed against source. First content / cold title / warm title in seconds: 0.26 / 14.33 / 0.62 at 4 Mbps and 0.09 / 7.30 / 0.57 at 12 Mbps. The automatic cold title still exceeds five seconds. The live itch.io Draft reached wave one, collected W and two Cores, showed Twin and the new HUD coin, and paused. The prior ZIP is hidden with downloads disabled. No physical phone or speaker check this pass.
+
+Standard ZIP `Spore-Wars-Pass46.zip`, 13,337,718 bytes, SHA-256 `93b3e6c15f388704591e56f1ac78bf3c9448ace48e06a4cd3fab70b4e89e1996`. Both builders passed the release audit (93 assets, 53 AI disclosures). The extracted ZIP matched both builds. Use this archive instead of the older root dist folder.
+
+Campaign smoke checks the drift bound over 360 ticks, all 25 cached angles, aspect ratio, reduced effects, fallback, score and collection. Inspect 46-coins, 46-pickups and 46-prices. Compare a Repair and single Core together, all four denominations and the smallest price icons. Test on a phone in landscape before publishing.
+
+Local Chrome comparison against the Pass 45 ZIP used identical scripted drops at 1280 × 720 and 800 × 450. A separate canvas probe sampled 100 frames per setting at widths 960, 1920 and 720. B, S, W and single Core centres advanced 1.3707–1.4293 logical units per tick, 1.4 with reduced effects (0.0001 tolerance for float transforms). No reversal. The probe supplied 1.4 units of descent each tick.
+
+Software Chrome at 800 × 450, 80 coins with values 1/1/1/2/1/1/5/10 repeated, 8 batches of 60 draws with one pixel readback per frame. Median of the last seven batches was 0.893 ms per frame previously and 0.208 ms with cached faces and badges. First batch 0.930 vs 0.788 ms. One local drawing benchmark only. Physical hardware performance may differ.
+
 ## Pass 45 - game revision 6c5be8b
 
 Clean standard builds from Node and Python matched the extracted ZIP across all 54 files. Spore-Wars-RC-6c5be8b.zip is 13,335,773 bytes. SHA-256 6d364bd36cf789d04a0ffd4b8da18d4c4e7beaecb4487b4a307d0b19c5bcd16b. Both audits passed at 3.02 MiB initial with 93 credited assets and 53 AI disclosures.

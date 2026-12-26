@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-26 - Pass 46 pickup motion and currency
+- Removed the position-driven vibration from falling rewards. Kept fractional coin and Repair positions, slowed the capsule pulse and disabled these flourishes under reduced effects.
+- Reworked Core artwork across flight, the HUD and Exchange with a gold stamp, cut rim, shallow turn and integrated quantity badge. Cache poses on demand at the current rendering resolution.
+- Preserved gameplay timing, rewards, collection radii, prices, saves and controls. Updated campaign checks and release instructions. Keep itch.io in Draft.
+
+## 2026-12-26 - Private itch.io storefront
+- Uploaded Spore-Wars-RC-6c5be8b.zip to the 640K Games draft. Added the Wilds launch image. Replaced the initial AI-assisted avatar with the studio master 640k-icon@8x.png to match the in-game DOS badge. No public release.
+- The extracted ZIP passed the release audit and eight local Chrome suites including silent audio. The existing dist folder differed from the ZIP and was left untouched.
+- Checked hosted launch, movement, bomb, pause/resume and mute persistence. Restored music and effects. Automated Chrome stayed at 960 by 540, but Omar confirmed fullscreen works in manual play and approved the branding. Speaker and phone checks remain open.
+
 ## 2026-12-26 - Pass 45 itch.io preparation
 - Built and verified the Core coin release from 6c5be8b. Fixed a width-dependent campaign test without changing gameplay. See TESTING.md for package checks.
 - Added a storefront concept, original AI-assisted cover, branded banner, background, six gameplay stills, silent loop, listing and rights review under docs/itch and docs/store-hd.md. Keep itch.io in Draft. No portal release.

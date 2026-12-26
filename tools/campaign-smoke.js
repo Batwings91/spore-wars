@@ -514,13 +514,16 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(!sheet||sheet.width!==512||sheet.height!==512)throw Error('trial sheet');
     ctx.drawImage=function(im,...args){
       if(im===sheet){if(args[1]===0)blades++;else throw Error('old core crop');}
-      // Tilt narrows the face to 84%. Height alone separates drops from the HUD.
-      if([...coreCoins.values()].includes(im)&&args[3]>18*K)coresDrawn++;
+      // Destination width excludes HUD. Multi-value sprites include the badge below the face.
+      if([...coreCoins.values()].includes(im)&&args[2]>18*K){
+        if(args[2]*im.height!==args[3]*im.width)throw Error('coin aspect');
+        coresDrawn++;
+      }
       return draw.call(this,im,...args);
     };
     try{render();delete IMG.trial_parts;render();}
     finally{ctx.drawImage=draw;IMG.trial_parts=sheet;}
-    if(blades!==4||coresDrawn!==8||coreCoins.size!==4||JSON.stringify([boss,drops])!==state)throw Error('trial paint or fallback');
+    if(blades!==4||coresDrawn!==8||JSON.stringify([boss,drops])!==state)throw Error('trial paint or fallback');
     render();
   `);
   await shot('painted-trial');
@@ -528,7 +531,21 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     newRun();mode='play';level=4;resetWorld(4);worldNotice=hint=evt=0;cores=63;
     drops=[{x:292,y:99,k:'h'},{x:318,y:106,k:'core'},...[2,5,10].map((value,i)=>({x:220+i*90,y:190,k:'core',value}))];
     render();
-  `);await shot('44-coins');
+  `);await shot('46-coins');
+  await check(`
+    const old=reduceEffects;reduceEffects=false;
+    for(let i=1;i<=360;i++){
+      const dy=1.4+pickupBob(i)-pickupBob(i-1);
+      if(!(dy>1.37&&dy<1.43))throw Error('uneven pickup descent');
+    }
+    drops=['b','s','w','h','o','core'].map((k,i)=>({x:175+i*58,y:140.25,k}));
+    const state=JSON.stringify(drops);
+    coreCoins.clear();
+    for(let i=0;i<360;i++){t++;drawCoreDrop(drops[5],pickupBob(t));}
+    if(coreCoins.size!==25||JSON.stringify(drops)!==state)throw Error('coin pose cache');
+    for(const k of ['b','s','w'])drawCapsule({k,x:210},130,1);
+    reduceEffects=old;render();
+  `);await shot('46-pickups');
   await check(`
     const old=reduceEffects;reduceEffects=true;
     const frame=()=>{ctx.clearRect(0,0,cv.width,cv.height);for(const d of drops.slice(1))drawCoreDrop(d,t);return cv.toDataURL();};
@@ -539,6 +556,6 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       if(cores!==value||score!==5*value)throw Error('coin accounting '+value);
     }
     mode='shop';shopFromSector=true;shopInstalled=null;shopSel=shopItem=3;save.cores=1234;render();
-  `);await shot('44-prices');
+  `);await shot('46-prices');
   console.log('PASS 25-wave roster, five worlds/bosses, projectiles, checkpoints/shop/travel, final banking, victory wait/replay/menu, debug finale');console.log(errors);ws.close();finish(errors.length?1:0);
 })().catch(e=>{console.error(e);finish(2);});

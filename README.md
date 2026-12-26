@@ -29,9 +29,15 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
-## Pass 45 - itch.io preparation
+## Pass 46 - pickup motion and Core artwork
 
-[Storefront materials and settings](docs/store-hd.md) and [local visual concept](docs/itch/preview.html). Use the standard Spore-Wars-RC-6c5be8b.zip for the game. Spore-Wars-Store-45.zip is a separate working pack. Keep itch.io in Draft. This pass leaves the Pass 44 game and saves intact.
+[Family playtest and feedback](https://batwings91.github.io/spore-wars/) · [Private itch.io draft](https://640kgames.itch.io/spore-wars)
+
+Use `Spore-Wars-Pass46.zip` for the draft. Falling rewards now drift gently and the gold Core has a raised stamp, moving reflection and integrated quantity badge. Reduced effects stops the drift, capsule pulse and coin turn. No changes to collection, scoring, saves or prices. See [release checks](TESTING.md).
+
+## Pass 45 - previous itch.io preparation
+
+[Storefront materials and settings](docs/store-hd.md) and [local visual concept](docs/itch/preview.html). Spore-Wars-RC-6c5be8b.zip was the previous candidate. Spore-Wars-Store-45.zip is a separate working pack. Keep itch.io in Draft.
 
 ## Pass 44 - Core coins
 
