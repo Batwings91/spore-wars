@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Pass 32 Harder Replay
+
+- Replay adds paired flanking frigates, a mirrored Battleship sweep, wider Mech rails, armed Matriarch escorts, denser Warden fangs and alternating Brood Mother shot speeds. Normal campaign rules and saves unchanged.
+- All eight suites and release audit passed. Fully equipped scripted replay clears fell from 189/200 to 137/200 against 034cecc. All 50 normal campaign results matched. Human review recommended on waves 18–19 (31 of 63 replay losses).
+
 ## 2026-12-26 — Pass 31 weapon progression and boss balance
 
 - Storm lasts through the Battleship. Its victory W can unlock Siege. Starting gun ranks shorten later recovery and engine ranks extend core collection. The Brood Mother reverses her gap path and fires faster in phase two until bays fall. Hull health, 10% pod cap and prices unchanged.

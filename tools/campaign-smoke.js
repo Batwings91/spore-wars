@@ -309,6 +309,31 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   `);
   await check("if(!highScoreEntry)throw Error('victory high-score entry');highScoreEntry.letters=['T','S','T'];submitHighScore();render()");await shot('campaign-victory');
   await check("const w=level;for(let i=0;i<200;i++)stepLogic();if(level!==w||mode!=='victory')throw Error('end must wait');chooseSector(0);if(mode!=='play'||level!==0||worldStage!==0||campaignLoop!==1||bankedCores!==0)throw Error('hard replay reset');spawnWave();if(enemies[0].hp!==2)throw Error('harder HP');mode='victory';chooseSector(1);if(mode!=='title')throw Error('victory menu');newRun();if(campaignLoop)throw Error('normal launch resets challenge');");
+  await check(`
+    for(const loop of [1,0]){
+      newRun(loop);mode='play';level=1;formationGroup=2;spawnFormationGroup();
+      enemies=enemies.filter(e=>e.flank);
+      if(enemies.length!==2*loop)throw Error('flank formation '+loop);
+      if(loop){
+        waveT=999;groundTimer=999;fireT=999;
+        for(let i=0;i<90;i++)update();
+        if(eshots.length!==2||eshots[0].vx<=0||eshots[1].vx>=0)throw Error('crossfire');
+        for(let i=0;i<90;i++)update();
+        if(enemies.filter(e=>e.flank&&e.ct===Infinity).length!==2)throw Error('flank exit');
+      }
+      for(let k=0;k<5;k++){
+        newRun(loop);mode='play';level=5*(k+1);spawnBoss();
+        const b=boss;b.y=b.ty;b.phase=2;b.t=15;
+        b.fireT=b.volT=1;b.aimX=ship.x;b.aimY=ship.y;b.gap=3;
+        updateBoss();
+        if(k===0&&eshots.filter(s=>s.weapon==='sweep').length!==1+loop)throw Error('mirror sweep');
+        if(k===1&&eshots.length!==6+4*loop)throw Error('rail width');
+        if(k===2&&(!enemies.length||!!enemies[0].ct!==!!loop))throw Error('armed escort');
+        if(k===3&&(eshots.length!==4+2*loop||eshots.some(s=>s.x<PX+PW/3)))throw Error('fang lanes');
+        if(k===4&&(eshots.filter(s=>s.vy>3).length!==3*loop||eshots.some(s=>Math.abs(s.x-LW/2)<(PW-64)/7)))throw Error('staggered brood');
+      }
+    }
+  `);
   await check("newRun();mode='play';level=25;sectorPending=true;completeSector();t=120");
   await key('Enter');
   await check(`

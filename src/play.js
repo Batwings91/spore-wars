@@ -182,7 +182,13 @@ function update(){
       for(const tn of e.tent){const tipx=e.x+Math.sin(e.t*0.05+tn.ph)*tn.len*1.2,tipy=e.y+18+tn.len*1.6;if(ship.inv<=0&&!GOD&&Math.abs(tipx-ship.x)<14&&Math.abs(tipy-ship.y)<16){boom(tipx,tipy,false);hitShip();}}}
     if(e.k===4){e.y+=0.9;if(e.lunge>0){e.lunge--;e.x+=e.dir*5;}else{e.x+=e.dir*0.6;if(Math.abs(e.y-ship.y)<30&&Math.random()<0.03){SFX.creature('chirp',1.14);e.lunge=22;e.dir=ship.x>e.x?1:-1;}}
       if(e.x<PX+16){e.x=PX+16;e.dir=1;}if(e.x>PX+PW-16){e.x=PX+PW-16;e.dir=-1;}}
-    if(e.k===2){e.y+=0.6;e.ct--;if(e.ct<=0&&e.y>0){e.ct=90;const a=Math.atan2(ship.y-e.y,ship.x-e.x);eshots.push({x:e.x,y:e.y+8,vx:Math.cos(a)*2.4,vy:Math.sin(a)*2.4});SFX.creature('ratchet',1.2);SFX.plasma();}}
+    if(e.k===2){
+      if(e.flank){
+        // Close in between volleys, then exit without firing into the player at point blank.
+        e.y+=e.t>180?2.5:0.9;
+        if(e.t>90&&e.t<=180)e.x-=e.flank*0.85;
+      }else e.y+=0.6;
+      e.ct--;if(e.ct<=0&&e.y>0){e.ct=e.flank&&e.t>=180?Infinity:90;const a=Math.atan2(ship.y-e.y,ship.x-e.x);eshots.push({x:e.x,y:e.y+8,vx:Math.cos(a)*2.4,vy:Math.sin(a)*2.4});SFX.creature('ratchet',1.2);SFX.plasma();}}
     if(Math.abs(e.x-ship.x)<R[e.k]+6&&Math.abs(e.y-ship.y)<R[e.k]+10){e.hp=0;boom(e.x,e.y,false,e.k>=3);hitShip();}}
   if(!sectorPending)updateSideLasers();
   // One hit per shot per tick; spent shots (y=-99) must not test enemies still queued above the screen.

@@ -94,6 +94,8 @@ Campaign smoke checks each entrance against its existing attack clock, renders w
 
 ## Campaign ending
 
+Campaign smoke compares replay and normal flankers, volleys and gap safety for all five bosses. On replay check both flankers charge together, killing one cancels its fire, the second volley is closer and neither shoots on exit. Check the wave 18 island routes and wave 19 crossfire with a human pilot.
+
 Campaign smoke checks final banking, the four scenes with and without artwork, the parked pose, natural completion, initials, skip input and replay. From Wave 25, watch the Heart rupture, the fighter bank across the horizon and the colony appear. Check the shell separates against a continuous starfield and the landing gear extends, compresses and settles on the deck. Check the captions on a phone and listen for the blast, flight and arrival cues. Repeat with reduced effects and mute enabled. A single tap or Enter should skip to results without starting a new run.
 
 ## Combat clarity on the HD branch

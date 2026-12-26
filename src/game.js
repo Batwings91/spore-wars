@@ -80,6 +80,11 @@ function spawnFormationGroup(){
     else if(kind>=6)enemies.push({k:kind,x:x+i*32,y:-32-i*65,hp:ENEMY_HP[kind],t:0,ph:i*1.7,ct:120+i*30,state:0,vx:0,vy:0});
     else{const edge=i%2?1-lane:lane;enemies.push({k:4,x:PX+PW*edge,y:-30-i*60,hp:4,t:0,dir:edge<0.5?1:-1,lunge:0});}
   }
+  // Once per replay wave, two flankers cover the third group. They share
+  // a fire clock but either can be shot down independently.
+  if(campaignLoop&&formationGroup===3){
+    for(const side of [-1,1])enemies.push({k:2,x:PX+PW/2+side*(PW/2-30),y:-24,hp:3,t:0,ct:90,flank:side});
+  }
   for(let i=first;i<enemies.length;i++)enemies[i].hp=Math.ceil(enemies[i].hp*(1+campaignLoop*0.25));
   // Launch the next pair one second sooner in the two scout-only waves.
   // The existing two-enemy gate still limits overlap.
