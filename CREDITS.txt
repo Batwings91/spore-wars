@@ -159,7 +159,7 @@ Wall fauna (assets/wall_fauna.png): original AI-assisted artwork generated with 
 Sampled impacts:
   impact.wav: thud2.wav by Brian MacIntosh (BMacZero), CC0.
   https://opengameart.org/content/metal-impact-sounds
-  contact.wav: five computer announcements and five creature and machine cues
+  contact.wav: five female ship computer announcements and five creature and machine cues
   generated with OpenAI Sound for 640K Games, edited to 24 kHz mono.
   enemy-burst.wav: mechanical_explosion.wav by Spring Spring, CC0.
   https://opengameart.org/content/mechanical-explosion

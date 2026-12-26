@@ -162,7 +162,7 @@ In sectors 1 and 2, scene.js scrolls eight fan and ram instances on four tracks.
 
 ## Enemy audio
 
-audio.js decodes contact.wav on audio unlock. The effects bus plays at most one enemy call every 520 ms, with a 1.35 s cooldown on consecutive repeats. Boss warnings lower the siren under the spoken name at tick 30. Missing audio leaves the original warning intact. Pause cancels active calls.
+audio.js decodes contact.wav on audio unlock. The effects bus plays at most one enemy call every 520 ms, with a 1.35 s cooldown on consecutive repeats. At warning tick 30 the female computer voice bypasses the combat low-pass but follows the sound level and mute controls. Both music paths and combat effects fade to 36% under each name and recover on a per-name timer. Stopping announcements releases this attenuation. The main gun alone falls to half gain during a lance burst. Missing audio leaves the original warning intact. Pause cancels active calls.
 
 ## Half-health defences
 

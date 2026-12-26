@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Combat mix and ship computer
+
+- Increased lance charge and discharge levels, added a brighter harmonic and lowered the main gun during bursts.
+- Replaced all five boss announcements with a calm female computer voice and dipped music and effects during speech. Preserved creature samples, settings and gameplay timing.
+
 ## 2026-12-26 — Boss half-health defences
 
 - Added timed hull protection, painted armour, deflection feedback and a shield countdown for all five bosses. Each advances its signature attack. Turrets and bays stay vulnerable.

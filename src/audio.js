@@ -11,16 +11,22 @@ const SFX=(function(){
   function loadSamples(a){if(sampleLoading||!a)return;sampleLoading=true;for(const [k,file] of [['impact','impact.wav'],['burst','enemy-burst.wav'],['contact','contact.wav']])fetch('assets/'+file).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(b=>a.decodeAudioData(b)).then(b=>samples[k]=b).catch(()=>{});}
   // contact.wav: five 1.6 s names in campaign order, then five 1.1 s calls.
   const calls={chirp:0,gulp:1,hiss:2,servo:3,ratchet:4};
+  // Keep the announcer outside the combat low-pass and duck both music paths.
+  let background=null,voiceBus=null,gunBus=null;
   const contacts=new Set();
   let nextCall=0,lastCall='',repeatAt=0;
   function stopContacts(){
     for(const source of contacts)source.stop();
     contacts.clear();nextCall=repeatAt=0;
+    if(background&&ac){
+      background.gain.cancelScheduledValues(ac.currentTime);
+      background.gain.setTargetAtTime(1,ac.currentTime,.025);
+    }
   }
-  function contact(offset,length,level,rate){
+  function contact(offset,length,level,rate,bus=pcmBus){
     const s=ac.createBufferSource(),gain=ac.createGain();
     s.buffer=samples.contact;s.playbackRate.value=rate;
-    gain.gain.value=level;s.connect(gain);gain.connect(pcmBus);
+    gain.gain.value=level;s.connect(gain);gain.connect(bus);
     contacts.add(s);s.onended=()=>{contacts.delete(s);gain.disconnect();};
     s.start(ac.currentTime,offset,length);
   }
@@ -34,11 +40,15 @@ const SFX=(function(){
   function announce(kind){
     if(!samples.contact||muted||!volume.sound||!ctx())return;
     stopContacts();nextCall=ac.currentTime+1.85;
-    contact(kind*1.6,1.6,1,.96);
+    const now=ac.currentTime,duck=background.gain;
+    duck.setTargetAtTime(.36,now,.018);
+    duck.setTargetAtTime(1,now+[.76,1.31,1.48,1.46,1.23][kind],.085);
+    contact(kind*1.6,1.6,1.12,1,voiceBus);
   }
   function sample(k,rate=1){const a=ctx();if(!a||!samples[k])return false;if(k==='impact'&&a.currentTime-lastImpact<0.045)return true;if(k==='impact')lastImpact=a.currentTime;if(k==='burst'&&a.currentTime-lastBurst<0.06)return true;if(k==='burst')lastBurst=a.currentTime;
     const src=a.createBufferSource();src.buffer=samples[k];src.playbackRate.value=rate;src.connect(pcmBus);src.start();return true;}
   function setVolume(k,v){if(!(k in volume))return;volume[k]=Math.max(0,Math.min(1,Math.round(v*10)/10));try{localStorage.setItem('640k.volume.'+k,String(volume[k]));}catch(e){}
+    if(voiceBus)voiceBus.gain.value=muted?0:volume.sound;
     if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;if(previewBus)previewBus.gain.value=0.8*volume.sound;
     if(musicBus)musicBus.gain.value=mainOn?0.5*volume.music:0;
     const tr=TR.main;if(tr.g&&ac){tr.g.gain.cancelScheduledValues(ac.currentTime);tr.g.gain.setTargetAtTime(mainOn?Math.max(0.0001,tr.gain*volume.music):0.0001,ac.currentTime,0.06);}}
@@ -49,8 +59,11 @@ const SFX=(function(){
   function stopPreview(){previewUntil=0;}
 
   function ctx(){if(document.hidden||audioBlocked||externalMuted)return null;if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;ac=new A();master=ac.createGain();master.gain.value=0.6;master.connect(ac.destination);
-      musicBus=ac.createGain();musicBus.gain.value=0.5*volume.music;musicBus.connect(master);
-      pcmBus=ac.createGain();pcmBus.gain.value=muted?0:0.8*volume.sound;pcmLP=ac.createBiquadFilter();pcmLP.type='lowpass';pcmLP.frequency.value=5200;pcmBus.connect(pcmLP);pcmLP.connect(master);loadSamples(ac);}
+      background=ac.createGain();background.connect(master);
+      voiceBus=ac.createGain();voiceBus.gain.value=muted?0:volume.sound;voiceBus.connect(master);
+      musicBus=ac.createGain();musicBus.gain.value=0.5*volume.music;musicBus.connect(background);
+      pcmBus=ac.createGain();pcmBus.gain.value=muted?0:0.8*volume.sound;pcmLP=ac.createBiquadFilter();pcmLP.type='lowpass';pcmLP.frequency.value=5200;pcmBus.connect(pcmLP);pcmLP.connect(background);
+      gunBus=ac.createGain();gunBus.connect(pcmBus);loadSamples(ac);}
     if(ac.state==='suspended')ac.resume();return ac;}
 
   // --- OPL2-style 2-op FM voice with ADSR, sine operators, optional vibrato ---
@@ -100,6 +113,10 @@ const SFX=(function(){
   let lanceSource=null;
   function stopLance(){
     if(lanceSource){lanceSource.stop();lanceSource=null;}
+    if(ac&&gunBus){
+      gunBus.gain.cancelScheduledValues(ac.currentTime);
+      gunBus.gain.setTargetAtTime(1,ac.currentTime,.02);
+    }
   }
   function lanceSound(firing,ticks,remaining=ticks){
     stopLance();
@@ -122,22 +139,29 @@ const SFX=(function(){
           if(firing){
             const arc=Math.sin(phase+1.7*Math.sin(phase*3.04)+low*2);
             const snap=Math.exp(-t*33)*(.4*noise+.17*Math.sin(phase*.5));
-            const sustain=(.16*arc+.31*low+.18*(mid-low))*(.8+.2*Math.cos(20*Math.PI*t));
-            d[i]=edge*(snap+sustain*Math.exp(-Math.max(0,t-hold)*19));
+            // Keep a distinct upper harmonic on phone speakers.
+            const edgeTone=Math.sin(phase*5+.8*Math.sin(phase*2));
+            const sustain=(.32*arc+.17*edgeTone+.48*low+.28*(mid-low))*(.8+.2*Math.cos(20*Math.PI*t));
+            d[i]=edge*(1.35*snap+sustain*Math.exp(-Math.max(0,t-hold)*19));
           }else{
             const sweep=Math.sin(phase+.7*Math.sin(phase*2.01));
-            d[i]=edge*u*(.1*sweep+.11*(mid-low))*(.8+.2*Math.sin(35*t+80*t*t));
+            d[i]=edge*u*(.16*sweep+.16*(mid-low))*(.8+.2*Math.sin(35*t+80*t*t));
           }
         }
       }
       cache[key]=buffer;
+    }
+    // Leave hostile tells alone while making space for a short or full discharge.
+    if(firing){
+      gunBus.gain.setTargetAtTime(.5,a.currentTime,.012);
+      gunBus.gain.setTargetAtTime(1,a.currentTime+remaining/60,.05);
     }
     lanceSource=a.createBufferSource();lanceSource.buffer=cache[key];
     lanceSource.connect(pcmBus);lanceSource.start(0,Math.max(0,ticks-remaining)/60);
   }
   const S={
     lanceSound,stopLance,creature,announce,stopContacts,
-    shot:(w)=>{const f=[900,1250,700][w];pcm('shot'+w,0.12,(t)=>Math.sign(Math.sin(2*Math.PI*f*Math.pow(0.35,t/0.12)*t))*0.5*env(t,0.002,0.03)+rnd()*0.15*env(t,0.001,0.015));},
+    shot:(w)=>{const f=[900,1250,700][w];pcm('shot'+w,0.12,(t)=>Math.sign(Math.sin(2*Math.PI*f*Math.pow(0.35,t/0.12)*t))*0.5*env(t,0.002,0.03)+rnd()*0.15*env(t,0.001,0.015),11025,127,gunBus);},
     hit:()=>{if(!sample('impact'))pcm('hit',0.1,(t)=>rnd()*0.7*env(t,0.002,0.03));},
     boom:(big)=>{if(sample('burst',big?0.9:1.15))return;const v=Math.floor(Math.random()*3);pcm('boom'+(big?'B':'S')+v,big?1.1:0.55,explosion(big?1:0.55,v));},
     core:()=>pcm('core',0.18,(t)=>{const f=t<0.09?1320:1760;return Math.sin(2*Math.PI*f*t)*0.5*env(t%0.09,0.003,0.04);}),
@@ -200,7 +224,7 @@ const SFX=(function(){
     t.delay=a.createDelay(1);t.delay.delayTime.value=60/140*0.75;
     t.echo=a.createGain();t.echo.gain.value=0;t.feedback=a.createGain();t.feedback.gain.value=0.22;
     t.g=a.createGain();t.g.gain.setValueAtTime(0.0001,a.currentTime);t.g.gain.exponentialRampToValueAtTime(mainOn?Math.max(0.0001,t.gain*volume.music):0.0001,a.currentTime+1.0);
-    t.src.connect(t.filter);t.filter.connect(t.bass);t.bass.connect(t.g);t.bass.connect(t.delay);t.delay.connect(t.echo);t.echo.connect(t.g);t.delay.connect(t.feedback);t.feedback.connect(t.delay);t.g.connect(master);
+    t.src.connect(t.filter);t.filter.connect(t.bass);t.bass.connect(t.g);t.bass.connect(t.delay);t.delay.connect(t.echo);t.echo.connect(t.g);t.delay.connect(t.feedback);t.feedback.connect(t.delay);t.g.connect(background);
     setMusicStage(musicStage);t.src.start();}
   function stop(k){const t=TR[k];if(!t.src)return;t.src.stop();for(const n of ['src','filter','bass','delay','echo','feedback','g']){t[n].disconnect();t[n]=null;}delete t.stage;}
   function select(k){if(cur===k)return;if(cur)stop(cur);cur=k;if(!k)return;loadTrack(k);if(TR[k].buf)play(k);else if(k==='main'){step=0;melPos=0;melWait=0;if(!seq)seq=setInterval(tick,STEP*1000);}}
@@ -231,7 +255,7 @@ const SFX=(function(){
   function bossTheme(on){/* boss track removed: main theme plays throughout */}
   function loadBoss(){loadTrack('main');}
   function setExternalMute(on){externalMuted=!!on;if(externalMuted)silenceAudio();else if(!document.hidden&&!audioBlocked){if(master)master.gain.value=0.6;if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});}}
-  function toggleMute(){muted=!muted;if(muted){stopLance();stopContacts();}if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;try{localStorage.setItem('640k.mute',muted?'1':'0');}catch(e){}return muted;}
+  function toggleMute(){muted=!muted;if(muted){stopLance();stopContacts();}if(voiceBus)voiceBus.gain.value=muted?0:volume.sound;if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;try{localStorage.setItem('640k.mute',muted?'1':'0');}catch(e){}return muted;}
   // Only the off side is handled here: stepLogic() calls music() every step, so switching back on takes effect
   // on the next step for whichever mode is current.
   function toggleMusic(){musicMuted=!musicMuted;if(musicMuted)music(false);try{localStorage.setItem('640k.musicMute',musicMuted?'1':'0');}catch(e){}return musicMuted;}

@@ -4,6 +4,10 @@
 
 Ship smoke checks Space discharge and repeat suppression, last-hit input, the first 30 ticks of keyboard and pointer protection, Continue selection, upgrade shortfall, full equipment and Workshop focus. Manually check entering initials and immediately pressing Space before selecting Continue. Check Space also resumes from pause without firing.
 
+## Pass 24 audio mix
+
+Compare at fixed playback volume in Chrome. Render a 48-tick charge and 36-tick burst alone, then repeat over rapid main fire and a short 12-tick burst. Check the gun level recovers after firing, pause and mute. At default settings the isolated mono 24 kHz offline render measured charge RMS −38.2 to −34.3 dBFS and full burst −28.3 to −22.2 dBFS versus 3fa5405. Check each spoken name over music and impacts, with sound at zero, and with external mute. Confirm the backing level returns after each name and after cancellation. Check small speakers on a real phone separately.
+
 ## Enemy audio
 
 Check waves 5, 10, 15, 20 and 25 for one spoken name per warning. Compare the spider ratchet with a spitter gulp. Check dense formations, pause during speech, sound mute, music-only mute, external mute and a blocked contact.wav request. Existing plasma and siren cues should survive a missing file.
