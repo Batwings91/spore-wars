@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Painted boss weapons and living scenery
+
+- Added painted boss shots and muzzle flashes, corrected Assault Mech pad proportions and animated wall flowers around fixed roots.
+- Replaced duplicate Wave 18 labels with one route cue and lit lanes. Kept the solid island edges visible and added campaign and world regression checks.
+
 ## 2026-12-26 — Salvage Exchange progression
 
 - Replaced MAX with distinct installed and full-tier labels. Added permanent upgrade progress, purchase previews and clearer costs.

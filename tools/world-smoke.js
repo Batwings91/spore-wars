@@ -82,6 +82,26 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("const painted=IMG.wall_fauna;IMG.wall_fauna=null;render();IMG.wall_fauna=painted;");await shot('phase3-salvage-fauna-fallback');
   await check("worldStage=worldFrom=2;wallFauna=[];let a=spawnWallFauna('spitter',1);a.y=140;a.ct=22;render();");await shot('phase3-wilds-fauna');
   await check("worldStage=worldFrom=3;level=18;routeSegment=spawnRouteSegment();routeSegment.y=24;wallFauna=[];ship.x=PX+80;render();");await shot('phase3-labyrinth-split');
+  await check(`
+    const label=hangarText,seen=[],state=JSON.stringify(routeSegment);
+    try{
+      hangarText=(s,...args)=>{seen.push(s);label(s,...args);};
+      routeSegment.y=-90;drawRouteSegments();
+      if(seen.length!==1||!seen[0].includes('PASS EITHER SIDE'))throw Error('route guidance');
+    }finally{routeSegment.y=24;hangarText=label;}
+    if(JSON.stringify(routeSegment)!==state)throw Error('route geometry changed');
+    for(const kind of ['spitter','snap']){
+      const e={kind,id:0,ct:WALL_FAUNA[kind].tell,flash:0};
+      let prev=0;
+      for(;e.ct>0;e.ct--){
+        const value=wallFaunaOpen(e),before=JSON.stringify(e);
+        drawBloom(e,IMG.wall_fauna);
+        if(value<prev||value-prev>.1||JSON.stringify(e)!==before)throw Error('bloom opening');
+        prev=value;
+      }
+    }
+    render();
+  `);
   await send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});await sleep(250);await shot('phase3-labyrinth-split-small');await send('Emulation.clearDeviceMetricsOverride');await sleep(250);
   await check("worldStage=worldFrom=4;level=21;routeSegment=null;wallFauna=[];let a=spawnWallFauna('snap',-1);a.y=170;a.ct=12;render();");await shot('phase3-brood-fauna');
   await check("for(const kind of ['spitter','snap']){const e={kind,id:0,ct:WALL_FAUNA[kind].tell};if(wallFaunaOpen(e)!==0)throw Error('pose starts closed');e.ct-=9;const mid=wallFaunaOpen(e);if(mid<=0||mid>=1)throw Error('pose must ease');e.ct=1;if(wallFaunaOpen(e)!==1)throw Error('attack pose');e.ct=WALL_FAUNA[kind].cycle-9;if(wallFaunaOpen(e)!==0.5)throw Error('recovery pose');}const anchor=19.35,before=groundRenderY(anchor);worldScroll+=1.1;if(Math.abs(groundRenderY(anchor)-before-1.1)>1e-9)throw Error('subpixel scroll');worldScroll-=1.1;");

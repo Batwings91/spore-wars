@@ -94,6 +94,20 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   `);
   await check(`
     newRun();mode='play';
+    const ammo=IMG.boss_ordnance;
+    if(!ammo||ammo.width!==768)throw Error('missing boss ordnance');
+    for(const weapon of ['turret','bow','sweep','rail','fang','brood']){
+      const s={weapon,x:300,y:122,ox:300,oy:110,vx:0,vy:2};
+      const draw=ctx.drawImage,state=JSON.stringify(s);
+      let calls=0;
+      try{
+        ctx.drawImage=function(image,...args){if(image===ammo)calls++;return draw.call(this,image,...args);};
+        drawBossShot(s);
+        if(calls!==(reduceEffects?1:2))throw Error('painted weapon '+weapon);
+        delete IMG.boss_ordnance;drawBossShot(s);
+        if(JSON.stringify(s)!==state)throw Error('weapon render mutation');
+      }finally{IMG.boss_ordnance=ammo;ctx.drawImage=draw;}
+    }
     const sheet=IMG.ordnance,original=ctx.drawImage,seen=[];
     if(!sheet||sheet.width!==768||sheet.height!==512)throw Error('pickup and seed sheet');
     drops=['b','w','s'].map((k,i)=>({k,x:220+60*i,y:200}));

@@ -653,11 +653,37 @@ function launchBossShot(weapon,s){
   eshots.push(s);
 }
 // Local +Y follows flight. The bright centre marks the damaging point.
+// Source bounds and hot centres in the original 1254 square painting.
+const BOSS_BOLTS={
+  turret:[78,0,284,384,221,276,16],
+  bow:[503,0,245,398,627,275,15],
+  sweep:[948,0,174,398,1035,267,10],
+  rail:[111,401,217,402,220,670,13],
+  fang:[500,408,240,396,605,656,15],
+  brood:[894,411,292,398,1036,665,17]
+};
+function paintedBossShot(w,d){
+  const art=IMG.boss_ordnance,cell=BOSS_BOLTS[w];
+  if(!art||!cell)return false;
+  const [x,y,width,height,cx,cy,size]=cell,k=art.width/1254,scale=size/width;
+  ctx.imageSmoothingEnabled=true;
+  if(d<23&&!reduceEffects){
+    const col=w==='rail'?1:w==='brood'?2:0;
+    const radius=10+d*.53;
+    ctx.save();ctx.translate(0,-d);ctx.globalCompositeOperation='lighter';
+    ctx.globalAlpha*=(1-d/23)*(w==='bow'||w==='rail' ? .26 : .8);
+    ctx.drawImage(art,(col*410+17)*k,835*k,395*k,390*k,-radius,-radius,2*radius,2*radius);
+    ctx.restore();
+  }
+  ctx.drawImage(art,x*k,y*k,width*k,height*k,(x-cx)*scale,(y-cy)*scale,size,height*scale);
+  return true;
+}
 function drawBossShot(s){
   const w=s.weapon,ink=BOSS_INK[w],a=Math.atan2(s.vy,s.vx)-Math.PI/2;
   const d=Math.hypot(s.x-s.ox,s.y-s.oy),pulse=Math.sin(t*.28+s.ox);
   ctx.save();ctx.translate(s.x*K,s.y*K);ctx.scale(K,K);ctx.rotate(a);
   ctx.lineJoin='round';ctx.lineCap='round';
+  if(paintedBossShot(w,d)){ctx.restore();return;}
   if(w==='seed'&&IMG.ordnance){
     ctx.imageSmoothingEnabled=true;
     ctx.drawImage(IMG.ordnance,305,242,148,261,-6,-9,12,19);
@@ -814,11 +840,11 @@ function drawBossArrival(b){
       const drop=arrivalRamp((p-.34)/.42),impact=arrivalRamp((p-.76)/.24);
       y=-148*(1-drop*drop)+Math.sin(impact*Math.PI*2)*11*(1-impact);
       size=.65+.35*drop;
-      ctx.drawImage(sheet,526,8,486,474,-113,-75,226,154);
+      ctx.drawImage(sheet,526,8,486,474,-80,-62,160,156);
       if(impact>0){
         const r=80+155*impact;
         ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=1-impact;
-        ctx.drawImage(sheet,1024,512,512,512,-r,-r*.62,2*r,1.24*r);
+        ctx.drawImage(sheet,1024,512,512,512,-r,16-r,2*r,2*r);
       }
     }else if(k===2){
       y=-88*(1-p)**2;size=.16+.84*Math.sin(p*Math.PI/2);angle=-2*(1-p)**2;
@@ -882,7 +908,7 @@ function drawBossArrival(b){
     size=.65+.35*drop;
     for(let i=0;i<4;i++){
       const start=i*Math.PI/2+a*.4;
-      arc(115-62*drop,65-30*drop,start,start+1.12,2);
+      arc(80-27*drop,80-27*drop,start,start+1.12,2);
     }
     if(drop>0&&drop<1)for(const side of [-1,1]){
       const jet=ctx.createLinearGradient(0,y,0,y-66);
@@ -890,7 +916,7 @@ function drawBossArrival(b){
       ctx.fillStyle=jet;ctx.beginPath();ctx.moveTo(side*32-6,y);ctx.lineTo(side*32,y-66);ctx.lineTo(side*32+6,y);ctx.fill();
     }
     if(impact>0){
-      arc(52+impact*108,35+impact*38,0,Math.PI*2,3-2*impact);
+      arc(52+impact*108,52+impact*108,0,Math.PI*2,3-2*impact);
       for(let i=0;i<28;i++){
         const r=50+impact*(70+i%5*12);
         ctx.fillStyle=i%2?ink:'#fff5d7';ctx.fillRect(Math.cos(i*2.4)*r,Math.sin(i*2.4)*r*.64,3,2);

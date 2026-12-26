@@ -4,6 +4,10 @@
 
 Ship smoke checks Space discharge and repeat suppression, last-hit input, the first 30 ticks of keyboard and pointer protection, Continue selection, upgrade shortfall, full equipment and Workshop focus. Manually check entering initials and immediately pressing Space before selecting Continue. Check Space also resumes from pause without firing.
 
+## Pass 26 visual checks
+
+Check round pad proportions, painted shots and missing-sheet fallback in campaign play. Watch a full flower attack for drifting roots or doubled outlines. Wave 18 should give one PASS EITHER SIDE cue and show tissue at every solid edge. Run campaign, world and ecosystem smoke tests together for coverage.
+
 ## Pass 25 Exchange
 
 Check a fresh balance of 95 cores. Pods should be five short, Orb should show Buy 85, and previewing either must preserve the bank. With engine 3, primary 1, shield 1 and pods installed, check 6/10, FULL 3/3 and FITTED. Check receipts, resale, spare ships and that all ten permanent tiers cost 1,270 in total.

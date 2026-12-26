@@ -419,16 +419,41 @@ function drawWallSpider(e){
   if(e.flash){ctx.globalAlpha=e.flash/7;ctx.drawImage(FOUNDRY_HEAT,-18,-18,36,36);}
   ctx.restore();
 }
+// Stem stays planted. Closed petals hinge away from the painted mouth as it expands.
+function drawBloom(e,art){
+  const cell=art.width/4,base=wallFaunaFrame(e.kind,false)*cell;
+  const open=wallFaunaOpen(e),snap=e.kind==='snap';
+  const breath=reduceEffects?0:Math.sin(t*.047+e.id*1.23)*(1-open);
+  const hinge=54,mid=art.height/2;
+  ctx.save();ctx.imageSmoothingEnabled=true;
+  ctx.translate(-20*K,0);ctx.scale(76*K/cell,92*K/art.height);
+  ctx.drawImage(art,base,0,hinge,art.height,0,-mid,hinge,art.height);
+  ctx.translate(hinge,0);
+  const width=cell-hinge;
+  ctx.scale(1+breath*.022-e.flash*.003,1-breath*.035);
+  if(open>0){
+    ctx.save();
+    ctx.scale(.78+.22*open,.52+.48*open);
+    ctx.drawImage(art,base+cell+hinge,0,width,art.height,0,-mid,width,art.height);
+    ctx.restore();
+  }
+  if(open<1)for(const side of [-1,1]){
+    ctx.save();
+    ctx.rotate(side*(open*(snap?.63:.51)+breath*.032));
+    ctx.globalAlpha*=1-open*open;
+    const sy=side<0?0:mid;
+    ctx.drawImage(art,base+hinge,sy,width,mid,-1,sy-mid,width+1,mid);
+    ctx.restore();
+  }
+  ctx.restore();
+}
 function drawWallFauna(){
   for(const e of wallFauna){
     if(e.kind==='spider'){drawWallSpider(e);continue;}
     const profile=WALL_FAUNA[e.kind],tell=e.ct<=profile.tell,charge=tell?1-e.ct/profile.tell:0;
     ctx.save();ctx.translate(e.x*K,e.y*K);ctx.scale(e.side,1);ctx.lineCap='round';ctx.lineJoin='round';
     const painted=IMG.wall_fauna;
-    if(painted){const cell=painted.width/4,frame=wallFaunaFrame(e.kind,false),open=wallFaunaOpen(e),phase=(t+e.id*23)*0.055;
-      ctx.save();ctx.translate(-20*K,0);ctx.transform(1+Math.sin(phase)*0.028+open*0.025-e.flash*0.004,Math.sin(phase*0.63)*0.025,0,1-Math.sin(phase)*0.018,0,0);ctx.imageSmoothingEnabled=true;
-      ctx.globalAlpha=1-open;if(open<1)ctx.drawImage(painted,frame*cell,0,cell,painted.height,0,-46*K,76*K,92*K);
-      ctx.globalAlpha=open;if(open>0)ctx.drawImage(painted,(frame+1)*cell,0,cell,painted.height,0,-46*K,76*K,92*K);ctx.restore();}
+    if(painted)drawBloom(e,painted);
     else{
       ctx.strokeStyle='#241728';ctx.lineWidth=X(7);ctx.beginPath();ctx.moveTo(X(-18),X(-20));ctx.quadraticCurveTo(X(2),0,X(-16),X(22));ctx.stroke();
       if(e.kind==='spitter'){
@@ -443,12 +468,19 @@ function drawWallFauna(){
       }
     }
     if(e.kind==='spitter'){
-      if(tell){ctx.globalAlpha=0.45+charge*0.45;ctx.strokeStyle='#ffd0a0';ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(X(painted?36:10),0,X(19-charge*7),0,Math.PI*2);ctx.stroke();}
+      if(tell&&painted){
+        const r=(11+charge*9)*K;
+        ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.23+.52*charge;
+        ctx.drawImage(ORGAN_LIGHT,32*K-r,-r,2*r,2*r);ctx.restore();
+      }else if(tell){ctx.globalAlpha=0.45+charge*0.45;ctx.strokeStyle='#ffd0a0';ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(X(painted?36:10),0,X(19-charge*7),0,Math.PI*2);ctx.stroke();}
     }else{
       const active=e.ct<=profile.active,open=tell?Math.min(1,(profile.tell-e.ct)/(profile.tell-profile.active)):0;
       if(active&&IMG.snap_barb){const root=painted?30:12;ctx.imageSmoothingEnabled=true;ctx.drawImage(IMG.snap_barb,root*K,-5*K,(profile.reach-root)*K,10*K);}
       else if(active){const root=painted?34:12;ctx.strokeStyle='#35182c';ctx.lineWidth=X(9);ctx.beginPath();ctx.moveTo(X(root),0);ctx.bezierCurveTo(X(root+10),X(-4),X(profile.reach-12),X(4),X(profile.reach),0);ctx.stroke();ctx.strokeStyle='#b85c78';ctx.lineWidth=X(4);ctx.stroke();ctx.strokeStyle='#e3a58f';ctx.lineWidth=X(1);ctx.stroke();ctx.fillStyle='#ead0a1';ctx.beginPath();ctx.moveTo(X(profile.reach+5),0);ctx.lineTo(X(profile.reach-3),X(-4));ctx.lineTo(X(profile.reach-1),0);ctx.lineTo(X(profile.reach-3),X(4));ctx.closePath();ctx.fill();}
-      else if(tell){ctx.globalAlpha=0.5+open*0.35;ctx.strokeStyle='#f0c893';ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(X(painted?34:0),0,X(21+open*5),0,Math.PI*2);ctx.stroke();}
+      else if(tell&&painted){
+        // The two lit teeth separate as the barbed tongue prepares to strike.
+        for(const side of [-1,1])organLight(36,side*(4+open*12),.46+.54*open);
+      }else if(tell){ctx.globalAlpha=0.5+open*0.35;ctx.strokeStyle='#f0c893';ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(X(painted?34:0),0,X(21+open*5),0,Math.PI*2);ctx.stroke();}
     }
     if(e.flash>0){ctx.globalAlpha=e.flash/8;ctx.fillStyle='#ffe0b5';ctx.beginPath();ctx.arc(X(painted?38:12),0,X(6),0,Math.PI*2);ctx.fill();}
     ctx.restore();
@@ -466,6 +498,11 @@ function paintedIslandRibs(){
     const half=144+64*Math.min(1,Math.max(0,(edge-42)/20));
     g.drawImage(IMG.brood_tissue,5,6+946*y/c.height,432,946/c.height,208-half,y,half*2,1);
   }
+  // Feather the painted ends once. Keep the collision shoulders opaque.
+  const mask=g.createLinearGradient(0,0,0,c.height);
+  mask.addColorStop(0,'transparent');mask.addColorStop(.025,'black');
+  mask.addColorStop(.975,'black');mask.addColorStop(1,'transparent');
+  g.globalCompositeOperation='destination-in';g.fillStyle=mask;g.fillRect(0,0,c.width,c.height);
   islandRibs=c;
   return c;
 }
@@ -473,32 +510,36 @@ function drawRouteSegments(){
   if(!routeSegment)return;
   const segment=routeSegment,primitives=routePrimitives(segment),front=Math.max(...primitives.map(r=>r.y+r.h));
   ctx.save();
-  // Leave the obstacle exposed. Soft light follows both clear corridors.
-  const tellY=front+42,fade=Math.max(0,Math.min(1,(tellY+30)/70,(LH+35-tellY)/70));
+  // One early direction cue, with a soft pool of light in each navigable lane.
+  const tellY=Math.max(52,front+38);
+  const fade=Math.max(0,Math.min(1,(front+104)/40,(LH-48-tellY)/70));
   if(fade>0){
     ctx.save();ctx.globalAlpha=fade;
+    const pulse=reduceEffects?1:.86+.14*Math.cos(t*.085);
     for(const side of [-1,1]){
-      const cx=segment.x+side*110;
-      const light=ctx.createRadialGradient(X(cx),X(tellY),0,X(cx),X(tellY),X(65));
-      light.addColorStop(0,'#50ffee55');light.addColorStop(1,'#38eadd00');
-      ctx.fillStyle=light;ctx.fillRect(X(cx-65),X(tellY-65),X(130),X(130));
-      ctx.shadowColor='#031920';ctx.shadowBlur=X(4);
-      hangarText('CLEAR',cx,tellY,11,'#bcfff3','center',700);
+      ctx.save();ctx.translate(X(segment.x+side*113),X(tellY-18));ctx.scale(K,K*1.8);
+      ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=pulse;
+      const light=ctx.createRadialGradient(0,0,0,0,0,48);
+      light.addColorStop(0,'#62ffe15e');light.addColorStop(1,'#38dcc900');
+      ctx.fillStyle=light;ctx.fillRect(-48,-48,96,96);
+      ctx.restore();
     }
+    ctx.shadowColor='#031920';ctx.shadowBlur=X(4);
+    hangarText('←   PASS EITHER SIDE   →',segment.x,tellY,12,'#c6fff1','center',800);
     ctx.restore();
   }
   if(IMG.brood_tissue){
     ctx.translate(segment.x*K,segment.y*K);ctx.scale(K,K);
     ctx.imageSmoothingEnabled=true;
-    // Keep a recessed backing at every solid edge. Taper the tips inside the
-    // narrower collision steps so the outer ribs finish without a hard crop.
+    // Keep a faint tissue backing wherever the feathered tips are solid.
     ctx.beginPath();
     for(const p of segment.template.primitives)ctx.rect(p.x,p.y,p.w,p.h);
     ctx.clip();
-    ctx.globalAlpha=.28;
+    ctx.globalAlpha=.14;
     ctx.drawImage(IMG.brood_tissue,65,32,310,865,-52,0,104,260);
     ctx.globalAlpha=1;
-    ctx.drawImage(paintedIslandRibs(),-52,0,104,260);
+    const ribs=paintedIslandRibs();
+    ctx.drawImage(ribs,-52,0,104,260);
     ctx.restore();return;
   }
   // Cached ribs and embedded organs share the exact stepped silhouette used by collision.

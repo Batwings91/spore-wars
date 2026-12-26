@@ -171,3 +171,7 @@ damageHull in bosses.js clamps incoming shots, rockets, bombs and lance damage a
 ## Exchange progression
 
 The header counts permanent tiers owned across non-virtual items. Multi-tier equipment shows current tier and capacity. FITTED denotes a single installation. Reserve ships are temporary and excluded. The price catalogue in weapons.js controls purchases, the defeat goal and resale (half of current tier price, rounded down). Existing saves keep ownership. The Seeker Orb uses the same 90-tick reload for its initial delay and later shots, including pickup copies. Its one damage and two live missiles are unchanged.
+
+## Painted attacks and routes
+
+Boss rounds and muzzle flashes use the deferred boss_ordnance sheet with procedural fallbacks. Wall flowers pivot around a fixed stem. Wave 18 clips a faint tissue backing to the collision steps behind the feathered ribs.
