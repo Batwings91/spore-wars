@@ -5,9 +5,9 @@ const CAMPAIGN_BOSSES=['BATTLESHIP','ASSAULT MECH','SEED MATRIARCH','TENDRIL WAR
 const campaignBossKind=()=>Math.min(4,Math.max(0,Math.floor(level/5)-1));
 function startBossWarning(){bossWarn=150;level++;eshots=[];SFX.siren(level>=15);addFloat(LW/2,150,'',C.red);}
 function spawnBoss(){bossCount++;const kind=campaignBossKind(),mech=kind>=1&&kind<=3,mother=kind===4;
-  const hpMax=Math.round([300,360,380,700,1050][kind]*(1+campaignLoop*.25));
+  const hpMax=Math.round([360,500,560,700,1050][kind]*(1+campaignLoop*.25));
   boss={kind,name:CAMPAIGN_BOSSES[kind],mech,mother,x:PX+PW/2,y:mother?-180:-120,ty:88,hp:hpMax,hpMax,t:0,phase:1,dir:1,fireT:90,volT:kind===0?145:200,flash:0,
-    turrets:mother?[{dx:-68,dy:76,hp:24,ct:90},{dx:68,dy:76,hp:24,ct:150}]:mech?[]:[{dx:-52,dy:26,hp:12,ct:60},{dx:52,dy:26,hp:12,ct:120},{dx:0,dy:58,hp:16,ct:180}]};
+    turrets:kind===2?[-1,1].map(side=>({dx:side*46,dy:32,hp:20,ct:90})):mother?[{dx:-68,dy:76,hp:24,ct:90},{dx:68,dy:76,hp:24,ct:150}]:mech?[]:[{dx:-52,dy:26,hp:12,ct:60},{dx:52,dy:26,hp:12,ct:120},{dx:0,dy:58,hp:16,ct:180}]};
   SFX.bossTheme(true);}
 // The existing sector clock drives the blast, score reveal and salvage flight.
 const VICTORY_TICKS=200,BLAST_TICKS=40,SALVAGE_START=60,SALVAGE_RECALL=88;
@@ -71,7 +71,7 @@ function sweepXs(tick){
   const offset=(tick*38)%PW;
   return campaignLoop?[PX+offset,PX+PW-offset]:[PX+offset];
 }
-function railSpread(b){return campaignLoop&&b.phase===2?2:1;}
+function railSpread(b){return b.phase===2&&(campaignLoop||b.wide)?2:1;}
 // Progress is shared by the illustrated and fallback entrances and their sound.
 const PAD_LOCK=.32,MECH_DROP=.34,MECH_LAND=.76;
 const entranceCues=[
@@ -110,13 +110,16 @@ function updateBoss(){
   }
   if(b.kind===2||b.kind===3)updateCampaignBoss(b);else if(b.mother)updateMothership(b);else if(b.mech)updateMech(b);else{
   // sway
-  b.x+=b.dir*(b.phase===2?0.9:0.55);if(b.x<PX+110){b.dir=1;}if(b.x>PX+PW-110){b.dir=-1;}
+  b.x+=b.dir*(b.phase===2?1.1:0.55);if(b.x<PX+110){b.dir=1;}if(b.x>PX+PW-110){b.dir=-1;}
   // Normal turrets start 60 ticks apart. Keep that spacing through both phases.
   const turretSpeed=!campaignLoop?1.9:bossCount===1?2.2:2.6;
   const turretInterval=!campaignLoop?180:bossCount===1?(b.phase===2?85:130):(b.phase===2?70:110);
   for(const tu of b.turrets){if(tu.hp<=0)continue;tu.ct--;if(tu.ct<=0){tu.kick=10;tu.ct=turretInterval;const tx=b.x+tu.dx,ty=b.y+tu.dy;const a=Math.atan2(ship.y-ty,ship.x-tx);launchBossShot('turret',{x:tx,y:ty,vx:Math.cos(a)*turretSpeed,vy:Math.sin(a)*turretSpeed});SFX.plasma();}}
   // bow volley: fan of plasma
-  b.volT--;if(b.volT<=0){b.kick=12;b.volT=b.phase===2?150:230;const n=2*bowHalf(b)+1;for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*0.22;launchBossShot('bow',{x:b.x,y:b.y+70,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
+  b.volT--;if(b.volT<=0){b.kick=12;b.volT=b.phase===2?150:230;
+    // Destroying the central mount prevents the post-volley turn.
+    if(b.phase===2&&b.turrets[2].hp>0)b.dir*=-1;
+    const n=2*bowHalf(b)+1;for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*0.22;launchBossShot('bow',{x:b.x,y:b.y+70,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
   // phase 2 sweep: a line of shots that walks across
   if(b.t%16===0&&sweepReady(b,0)){for(const sx of sweepXs(b.t/16))launchBossShot('sweep',{x:sx,y:b.y+40,vx:0,vy:3.2});}
   }
@@ -137,13 +140,17 @@ function updateBoss(){
 function updateMech(b){
   if(b.fireFlash>0)b.fireFlash--;
   b.fireT--;
-  if(b.fireT>45){b.x+=b.dir*(b.phase===2?1.2:0.85);if(b.x<PX+80)b.dir=1;if(b.x>PX+PW-80)b.dir=-1;}
+  if(b.fireT>45){
+    const stride=b.phase===2?1.85:1.1;
+    b.x+=b.dir*stride*Math.min(1,(b.fireT-45)/12);if(b.x<PX+80)b.dir=1;if(b.x>PX+PW-80)b.dir=-1;}
   // Lock aim before firing: moving out of the marked area is the counterplay.
   if(b.fireT===45){b.aimX=ship.x;b.aimY=Math.max(b.y+100,ship.y);}
   if(b.fireT<=0){
     for(const dx of [-40,40]){const x=b.x+dx,y=b.y+18,a=Math.atan2(b.aimY-y,b.aimX-x);
       for(let i=-railSpread(b);i<=railSpread(b);i++)launchBossShot('rail',{x,y,vx:Math.cos(a+i*0.16)*2.6,vy:Math.sin(a+i*0.16)*2.6,blue:true});}
-    b.fireFlash=12;b.fireT=b.phase===2?110:150;SFX.plasma();}
+    b.fireFlash=12;
+    if(b.phase===2){b.dir=b.x>LW/2?-1:1;b.wide=!b.wide;}
+    b.fireT=b.phase===2?110:150;SFX.plasma();}
 }
 function updateMothership(b){
   b.x+=b.dir*0.3;if(b.x<PX+140)b.dir=1;if(b.x>PX+PW-140)b.dir=-1;
@@ -156,7 +163,15 @@ function updateMothership(b){
     for(let i=0;i<8;i++){if(i===b.gap||i===b.gap+1)continue;launchBossShot('brood',{x:PX+32+i*spacing,y:b.y+135,vx:0,vy:campaignLoop&&b.phase===2&&(i+(b.salvo||0))%2?3.2:b.phase===2?2.4:2,blue:true});}
     b.salvo=(b.salvo||0)+1;b.kick=12;b.volT=b.phase===2?105+15*b.turrets.filter(bay=>bay.hp<=0).length:210;SFX.plasma();}
 }
-function bombBoss(){if(!boss||bossDying)return;if(damageHull(boss,25,boss.x,boss.y+25)){boss.hurt=10;boss.flash=6;}for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;tu.hurt=10;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false,boss.kind>=2);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
+function bombBoss(){if(!boss||bossDying)return;
+  // Bombs still clear bullets. Give the first three hulls three seconds to
+  // recover between full blasts. Guarded hits never spend the full blast.
+  const rapid=boss.kind<3&&boss.t<boss.bombRecovery;
+  if(damageHull(boss,rapid?10:25,boss.x,boss.y+25)){
+    if(boss.kind<3)boss.bombRecovery=boss.t+180;
+    boss.hurt=10;boss.flash=6;
+  }
+  for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;tu.hurt=10;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false,boss.kind>=2);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
 function damageBossWithSideLaser(x,halfWidth,damage){
   if(!boss||bossDying||boss.y<boss.ty)return false;const b=boss,bio=b.kind>=2||b.mother;
   for(const tu of b.turrets){if(tu.hp>0&&Math.abs(x-(b.x+tu.dx))<=halfWidth+14){tu.hp-=damage;tu.hurt=10;if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}return true;}}
@@ -670,7 +685,16 @@ function drawBossBody(b){
   else if(b.mother){drawMothershipFallback(b);}
   else if(b.mech){drawMechFallback(b);}
   else{ctx.fillStyle='#a03030';ctx.fillRect(X(b.x)-140,X(b.y)-100,280,200);}
-  for(const tu of b.turrets){if(motherArt){drawMothershipBay(b,tu);continue;}if(illustrated){drawBattleshipTurret(b,tu);continue;}if(b.mother){const x=b.x+tu.dx,y=b.y+tu.dy;bevel(x-12,y-10,24,20,true);ctx.fillStyle=tu.hp<=0?C.s0:(tu.ct<=30&&!bossDying?C.yellow:C.cyan);ctx.fillRect(X(x-8),X(y-6),X(16),X(12));continue;}if(tu.hp<=0){ctx.fillStyle='#201010';ctx.beginPath();ctx.arc(X(b.x+tu.dx),X(b.y+tu.dy),12,0,6.283);ctx.fill();continue;}
+  for(const tu of b.turrets){
+    if(b.kind===2){
+      if(IMG.mothership_body)drawMothershipBay(b,tu);
+      else if(tu.hp>0){
+        ctx.fillStyle='#913052';ctx.beginPath();ctx.ellipse(X(b.x+tu.dx),X(b.y+tu.dy),X(13),X(15),0,0,Math.PI*2);ctx.fill();
+        organLight(b.x+tu.dx,b.y+tu.dy,.9);
+      }
+      continue;
+    }
+    if(motherArt){drawMothershipBay(b,tu);continue;}if(illustrated){drawBattleshipTurret(b,tu);continue;}if(b.mother){const x=b.x+tu.dx,y=b.y+tu.dy;bevel(x-12,y-10,24,20,true);ctx.fillStyle=tu.hp<=0?C.s0:(tu.ct<=30&&!bossDying?C.yellow:C.cyan);ctx.fillRect(X(x-8),X(y-6),X(16),X(12));continue;}if(tu.hp<=0){ctx.fillStyle='#201010';ctx.beginPath();ctx.arc(X(b.x+tu.dx),X(b.y+tu.dy),12,0,6.283);ctx.fill();continue;}
     const hot=tu.ct<25;ctx.fillStyle='#3a1418';ctx.beginPath();ctx.arc(X(b.x+tu.dx),X(b.y+tu.dy),16,0,6.283);ctx.fill();
     ctx.fillStyle=hot?C.magenta:'#c04050';ctx.beginPath();ctx.arc(X(b.x+tu.dx),X(b.y+tu.dy),10,0,6.283);ctx.fill();ctx.fillStyle=C.white;ctx.fillRect(X(b.x+tu.dx)-3,X(b.y+tu.dy)-3,6,6);}
   if(b.flash>0&&(b.kind===2||b.kind===3||motherArt||mechArt||illustrated||im)){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.25;if(b.kind===2||b.kind===3)drawCampaignBoss(b,false);else if(motherArt)drawMothershipArt(b);else if(mechArt)drawMechArt(b);else if(illustrated)drawBattleshipHull(b);else ctx.drawImage(im,X(b.x)-im.width/2,X(b.y)-im.height/2);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
@@ -1098,10 +1122,19 @@ const wardenFangs=()=>campaignLoop?3:2;
 function updateCampaignBoss(b){
   if(b.recoil>0)b.recoil--;
   b.x=LW/2+Math.sin(b.t*0.012)*(b.kind===2?65:110);b.fireT--;
+  if(b.kind===2)for(const pod of b.turrets)pod.ct=b.fireT;
   if(b.fireT===45){b.aimX=ship.x;b.aimY=ship.y;}
   if(b.fireT<=0){
     if(b.kind===2){const a=Math.atan2(b.aimY-b.y,b.aimX-b.x);for(let j=-2;j<=2;j++)launchBossShot('seed',{x:b.x,y:b.y+26,vx:Math.cos(a+j*0.25)*1.7,vy:Math.sin(a+j*0.25)*1.7,ground:true,bio:true});
-      if(enemies.length<4)enemies.push({k:5,x:b.x,y:b.y+38,hp:Math.ceil(4*(1+campaignLoop*0.25)),t:0,ph:0,...(campaignLoop?{ct:72,aim:Math.PI/2}:{})});
+      // The surviving pods launch alternately, then together after half hull.
+      const pods=b.turrets.filter(p=>p.hp>0);
+      if(b.phase===1&&pods.length===2)pods.splice((b.salvo||0)%2,1);
+      for(const pod of pods){
+        if(enemies.length>=4)break;
+        enemies.push({k:5,x:b.x+pod.dx,y:b.y+pod.dy+6,hp:Math.ceil(4*(1+campaignLoop*.25)),t:0,
+          ph:pod.dx<0?Math.PI:0,...(campaignLoop?{ct:72,aim:Math.PI/2}:{})});
+      }
+      b.salvo=(b.salvo||0)+1;
     }else{const gap=(b.salvo||0)%3;for(let lane=0;lane<3;lane++){if(lane===gap)continue;for(let j=0;j<wardenFangs();j++)launchBossShot('fang',{x:wardenShotX(lane,j),y:b.y+30,vx:0,vy:2,ground:true,bio:true});}b.salvo=(b.salvo||0)+1;}
     b.recoil=12;b.fireT=b.phase===2?130:180;SFX.plasma();
   }

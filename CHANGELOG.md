@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 - Pass 41 Foundry pacing and boss counters
+- Shortened the opening with three ships, added crossing patrols, a staggered battery and frigate escorts, and retained longer recovery intervals after a loss.
+- Added Battleship feints, alternating Mech volleys and destructible Matriarch pods. Raised the first three hulls and reduced rapid repeat bomb damage while preserving bullet clearance.
+- All ten Chrome suites passed, including new campaign checks. Source audit counted 93 assets and 53 AI entries. Desktop render probe on waves 6/11 recorded 0.56/0.67 ms painted and 0.80/0.69 ms fallback. See TESTING.md for scripted results and human checks.
+- Family playtest requested on a separate GitHub Pages snapshot. No portal release or Pass 42 changes.
+
 ## 2026-12-26 - Pass 40 turret warnings and organic wreckage
 - Replaced ground warning rings with heated vents and muzzle flares, plus a Foundry charging sound. Preserved the 45-tick warning, aim and firing rules.
 - Replaced three organic wrecks with four painted designs and contact shadows. Removed detached organic hit dots, anchored Wilds fans and moved flight shadows above floor debris.

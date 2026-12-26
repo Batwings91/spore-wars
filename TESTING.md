@@ -1,5 +1,20 @@
 # Testing
 
+## Pass 41
+
+Campaign smoke exercises crossings, staggered battery, escort recovery, blast chains and reset, bow feints, locked alternating rail widths and pod loss. Ship smoke checks rocket damage against all five updated hull values. In a fresh human run, check the first weapon still comes early, crossings and battery feel readable, and wave 4 builds towards the ship. Compare four quick bombs with spaced blasts. Try dodging both rail widths, then compare leaving both pods alive with breaking them. Check whether the extra time means more decisions, especially with upgraded weapons.
+
+Scripted tuning trial against Pass 40 (8ed5699), before the final battery overlap check. Audit fast.js and bot.js, seeds starting at 1, fresh normal kits, balanced purchases, no Continue or doubles. Times use the upper middle sorted result at 60 ticks/s. The first Exchange includes opening play and combat.
+
+| Measure | Pass 40 | Pass 41 |
+| --- | --- | --- |
+| Novice first Exchange | 76/100 | 68/100 |
+| Learner first Exchange / Mech / Matriarch clears (60) | 60 / 51 / 39 | 59 / 51 / 43 |
+| Casual first Exchange seconds (30) | 127.1 | 107.5 |
+| Casual active boss seconds (30), first three | 10.1 / 10.7 / 10.9 | 11.0 / 13.1 / 12.9 |
+
+Pass 41 full clears were 30/30 casual, 30/30 competent, 24/60 learner and 4/60 fully equipped first replay learners. Of the replay runs, 30 ended on waves 18-19. The casual pilot took fewer Mech hits (0.77 to 0.20 per fight). Longer fights do not establish human difficulty. Recheck novice attrition and the Mech with Omar. These are simulations, not release acceptance.
+
 ## Pass 40
 
 Desktop render probe on waves 6 and 11, milliseconds per frame. Painted before 0.51 / 0.76, after 0.69 / 0.53. Fallback before 0.64 / 0.50, after 0.50 / 0.53. Single diagnostic runs with three ground units and no wrecks. Wrecks are exercised by the separate visual fixtures. These timings do not measure phone performance.
@@ -325,7 +340,7 @@ Defeat each boss: LEVEL COMPLETE appears during the existing 200-tick salvage sw
 Smoke driver: waits for the actual boot asset gate and checks play/pause/resume states. Set SMOKE_PORT to a free debugging port when running an isolated second test.
 
 ## Opening formations
-Play a normal run. Waves 1–4 each have seven groups. Scout pairs launch every 240 ticks on waves 1 and 2, then groups use 300 ticks in waves 3 and 4. More than two air enemies hold the next group. The last group still gets 120 ticks and must clear before advancing. Verify a 28-scout clear across the first two waves, dives on wave 3 and frigates in wave 4. Check pause, Continue, fresh launch and ?wave=4. Compare actual kill counts separately from ground fixtures.
+Play a normal run. Waves 1–4 each have seven groups. Check 152/180/196/212 ticks with three ships and 240/240/300/300 for subsequent groups after loss. More than two air enemies hold the next group. The last group still gets 120 ticks and must clear before advancing. Verify a 28-scout clear across the first two waves, dives on wave 3 and frigates in wave 4. Check pause, Continue, fresh launch and ?wave=4. Compare actual kill counts separately from ground fixtures.
 
 ## Later-sector pacing
 Play through from the first boss or use ?god=1&wave=5 / ?god=1&wave=10 to inspect formations (debug starts use the saved starting gun, not a carried run loadout). Verify four groups per non-boss wave, single lurker introductions, crawlers in wave 9, and biological enemies throughout waves 11–14. No more than two lurkers should coexist. Pause freezes group timers; Continue retains completed-group tracking; Workshop/checkpoint return waits for Next level. ?wave=9 and ?wave=14 still enter their boss warning immediately. Check that waves 1–4 and 16+ retain their previous formations and enemy stats.

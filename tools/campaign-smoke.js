@@ -59,6 +59,47 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   const check=async code=>{const r=await evalJs('(()=>{'+code+';return true})()');if(r!==true)throw Error('Check failed '+code+' '+errors.join(' | '));};
   await check("newRun();mode='play';if(WORLDS.length!==5||AUTHORED_WAVES.length!==25)throw Error('campaign length');for(let w=1;w<=25;w++){if(worldForWave(w)!==Math.floor((w-1)/5))throw Error('world mapping');if(w%5===0){if(AUTHORED_WAVES[w-1]!==null)throw Error('boss slot');continue;}level=w;formationGroup=0;enemies=[];while(formationGroup<AUTHORED_WAVES[w-1].length){enemies=[];spawnFormationGroup();for(const e of enemies)if(!R[e.k]||!Number.isFinite(e.hp))throw Error('enemy definition');}worldStage=worldForWave(w);render();}");
   await check(`
+    newRun();mode='play';level=2;resetWorld(2);formationGroup=0;spawnFormationGroup();
+    fireT=groundTimer=waveT=999;ship.inv=999;
+    for(let i=0;i<96;i++)update();
+    if(enemies.length!==2||enemies.some(e=>!e.cross||(e.x-LW/2)*e.cross>=0))throw Error('crossing pair');
+    level=3;formationGroup=2;spawnFormationGroup();updateGround();
+    if(ground.length!==3||ground[0].variant!==2||new Set(ground.map(g=>g.ct)).size!==3)throw Error('battery');
+    for(const life of [3,2]){
+      level=4;lives=life;formationGroup=0;enemies=[];spawnFormationGroup();
+      if(enemies.filter(e=>e.bankOut).length!==(life===3?2:0))throw Error('frigate screen');
+    }
+    for(const wave of [5,10,15,20,25]){
+      newRun();mode='play';level=wave;spawnBoss();const b=boss;b.y=b.ty;
+      const hp=b.hp;
+      for(let i=0;i<4;i++){bombBoss();b.t+=40;}
+      if(hp-b.hp!==(wave<=15?55:100)||b.turrets.some(p=>p.hp>0))throw Error('bomb chain '+wave);
+      b.t+=140;const before=b.hp;bombBoss();if(before-b.hp!==25)throw Error('blast recovery');
+    }
+    newRun();mode='play';level=5;spawnBoss();boss.y=boss.ty;boss.phase=2;
+    for(const hp of [16,0]){
+      boss.turrets[2].hp=hp;boss.dir=1;boss.volT=1;updateBoss();
+      if(boss.dir!==(hp?-1:1))throw Error('bow feint');
+    }
+    newRun();mode='play';level=10;spawnBoss();boss.y=boss.ty;boss.phase=2;
+    for(const count of [6,10,6]){
+      eshots=[];boss.fireT=46;updateBoss();const x=boss.x;ship.x+=15;
+      for(let i=0;i<45;i++)updateBoss();
+      if(boss.x!==x||eshots.length!==count)throw Error('locked rails '+count);
+    }
+    newRun();mode='play';level=15;spawnBoss();boss.y=boss.ty;
+    let last;
+    for(const count of [1,1,2,1,0]){
+      enemies=[];eshots=[];boss.fireT=1;updateBoss();
+      if(eshots.length!==5||enemies.length!==count)throw Error('seed launch '+count);
+      if(boss.phase===1){
+        if(last===enemies[0].ph)throw Error('pod alternation');
+        if(last!==undefined)boss.phase=2;
+        last=enemies[0].ph;
+      }else if(count)boss.turrets[count-1].hp=0;
+    }
+  `);
+  await check(`
     newRun();mode='play';level=25;spawnBoss();boss.y=boss.ty;
     const b=boss;
     b.volT=45;b.gap=3;

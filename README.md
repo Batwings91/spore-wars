@@ -29,6 +29,15 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 41 - Foundry and first three bosses
+
+With three ships, the Foundry moves from quick scout kills to crossing patrols, a staggered gun battery and escorted frigates. Losing a ship restores longer gaps for subsequent groups and drops the extra formations.
+
+- Battleship. Break the centre gun to stop its second-phase feints after bow volleys.
+- Assault Mech. Let it lock on, then move. Watch for alternating narrow and wide volleys in the second phase on a normal run.
+- Seed Matriarch. Break the two pods to stop escorts. The seed fan stays dangerous.
+- Bombs still clear hostile shots. Against these three hulls, wait three seconds of game time after a damaging blast to get full damage again.
+
 ## Pass 40 - terrain and turret warnings
 
 Watch for the vents lighting up and a bright flare where each shot will emerge. Foundry guns also make a rising electrical sound. Aim still locks for 45 ticks. In the Spore Wilds the edge plants now move with the floor. Broken shells leave painted debris without stray coloured dots.

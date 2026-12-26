@@ -86,8 +86,7 @@ const FLIGHT_SHAPES={
 const REPLAY_GROUP=[3,5,2,4,0, 4,2,5,3,0, 2,4,3,5,0, 4,3,3,3,0, 3,4,5,2,0];
 function formationInterval(){
   // Keep the original recovery time after losing a ship in the opening.
-  if(lives===3&&level===2)return 204;
-  if(lives===3&&level===3)return 216;
+  if(lives===3&&level>=1&&level<=4)return [0,152,180,196,212][level];
   return level<=2?240:level<=4?300:270;
 }
 function supportFlight(){
@@ -110,15 +109,26 @@ function spawnFormationGroup(){
   const groups=AUTHORED_WAVES[level-1],[kind,count,lane]=groups[formationGroup];
   if(kind===3&&enemies.filter(e=>e.k===3).length+count>2)return;
   const first=enemies.length;formationGroup++;
+  const fresh=lives===3;
+  // Break up the straight columns with alternating diagonal attack runs.
+  const crossing=fresh&&level===2&&formationGroup%2===1;
+  if(fresh&&level===3&&formationGroup===3)groundTimer=1;
   for(let i=0;i<count;i++){
     const x=PX+PW*lane+(kind===2||kind===3?(i-(count-1)/2)*110:0);
-    if(kind===0)enemies.push({k:0,x,y:-24-i*80,ph:i*0.6,hp:1,t:0});
+    if(crossing){
+      const side=(i?1:-1)*(formationGroup%4===1?1:-1);
+      enemies.push({k:0,x:LW/2+side*150,y:-24-i*36,ph:0,hp:1,t:0,cross:side});
+    }else if(kind===0)enemies.push({k:0,x,y:-24-i*80,ph:i*0.6,hp:1,t:0});
     else if(kind===1)enemies.push({k:1,x:x+(i?24:-24),y:-24-i*90,hp:1,t:0});
     else if(kind===2)enemies.push({k:2,x,y:-24-i*30,hp:3,t:0,ct:60+i*20});
     else if(kind===3)enemies.push({k:3,x,y:-40-i*30,hp:8,t:i*20,ct:80,ty:50+i*12,tent:[0,1,2,3].map(j=>({ph:j*1.7+i,len:26+j*4}))});
     else if(kind===5)enemies.push({k:5,x:x+i*40,y:-30-i*80,hp:ENEMY_HP[5],t:0,ph:i*Math.PI,ct:110+i*24,aim:Math.PI/2});
     else if(kind>=6)enemies.push({k:kind,x:x+i*32,y:-32-i*65,hp:ENEMY_HP[kind],t:0,ph:i*1.7,ct:120+i*30,state:0,vx:0,vy:0});
     else{const edge=i%2?1-lane:lane;enemies.push({k:4,x:PX+PW*edge,y:-30-i*60,hp:4,t:0,dir:edge<0.5?1:-1,lunge:0});}
+  }
+  // A pair of scouts screens the two heavy waves, then peels away.
+  if(fresh&&level===4&&(formationGroup===1||formationGroup===5)){
+    for(const side of [-1,1])enemies.push({k:0,x:PX+PW*lane+side*68,y:-8,ph:Math.PI/2,hp:1,t:0,bankOut:side});
   }
   // Once per replay wave, two flankers cover the selected group. They share
   // a fire clock but either can be shot down independently.
@@ -129,7 +139,11 @@ function spawnFormationGroup(){
   // The existing two-enemy gate still limits overlap.
   waveT=formationGroup<groups.length?formationInterval():(level<=4?120:150);
 }
-function spawnWave(){if(level>=CAMPAIGN_WAVES)return;level++;if(level>1)SFX.wave();if(AUTHORED_WAVES[level-1]){formationGroup=0;spawnFormationGroup();return;}waveT=90;const n=Math.min(8,3+Math.floor(level/2));
+function spawnWave(){if(level>=CAMPAIGN_WAVES)return;level++;if(level>1)SFX.wave();
+  if(lives===3&&level>=2&&level<=4&&evt<=0){
+    evt=78;evtText=['CROSSING PATROLS','GUN BATTERY','BATTLESHIP ESCORT'][level-2];evtCol=C.cyan;
+  }
+  if(AUTHORED_WAVES[level-1]){formationGroup=0;spawnFormationGroup();return;}waveT=90;const n=Math.min(8,3+Math.floor(level/2));
   let kind=level%4===3?2:(level%3===0?1:0);
   if(level>=6&&level%3===0)kind=3;if(level>=9&&level%4===1)kind=4;if(level>=16&&level%5===1)kind=5;
   const base=level===1?PX+PW/2:PX+56+Math.random()*(PW-112);

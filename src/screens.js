@@ -116,9 +116,9 @@ function drawPanels(){
 function bossInstruction(b){
   if(bossDying||b.y<b.ty)return '';
   switch(b.kind){
-    case 0:return b.volT<=30?'BOW VOLLEY / MOVE CLEAR':'';
-    case 1:return b.fireT<=45&&b.aimX!==undefined?'AIM LOCKED / MOVE CLEAR':'';
-    case 2:return b.fireT<=45?'SEED VOLLEY / KEEP MOVING':'';
+    case 0:return b.volT<=30?'BOW VOLLEY / MOVE CLEAR':b.phase===2&&b.turrets[2].hp>0?'BREAK CENTRE GUN / STOP FEINTS':'';
+    case 1:return b.fireT<=45&&b.aimX!==undefined?(b.wide&&!campaignLoop?'WIDE VOLLEY / MOVE CLEAR':'AIM LOCKED / MOVE CLEAR'):'';
+    case 2:return b.fireT<=45?'SEED VOLLEY / KEEP MOVING':b.turrets?.some(p=>p.hp>0)?'BREAK THE SEED PODS':'PODS DESTROYED';
     case 3:return b.fireT<=45?['LEFT LANE SAFE','CENTRE LANE SAFE','RIGHT LANE SAFE'][(b.salvo||0)%3]:'';
     case 4:
       if(b.volT<=45&&b.gap!==undefined)return 'MOVE TO THE GAP';

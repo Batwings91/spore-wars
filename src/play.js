@@ -163,7 +163,7 @@ function update(){
   updateRockets();
   for(const s of shots){s.x+=s.vx;s.y+=s.vy;}shots=shots.filter(s=>s.y>-12&&s.y<LH+20&&s.x>PX&&s.x<PX+PW);
   waveT--;
-  if(boss||bossWarn>0||bossDying>0){ if(boss&&!boss.mother&&(campaignLoop||boss.kind!==0)&&!bossDying&&t%240===0&&enemies.length<3){for(let i=0;i<2;i++)enemies.push({k:0,x:PX+60+Math.random()*(PW-120),y:-30-i*40,ph:i,hp:1,t:0});} }
+  if(boss||bossWarn>0||bossDying>0){ if(boss&&!boss.mother&&(campaignLoop||boss.kind===3)&&!bossDying&&t%240===0&&enemies.length<3){for(let i=0;i<2;i++)enemies.push({k:0,x:PX+60+Math.random()*(PW-120),y:-30-i*40,ph:i,hp:1,t:0});} }
   else if(!sectorPending&&AUTHORED_WAVES[level-1]&&formationGroup<AUTHORED_WAVES[level-1].length){
     if(waveT===formationInterval()/2)supportFlight();
     if(waveT<=0&&enemies.length<=2)spawnFormationGroup();
@@ -179,6 +179,9 @@ function update(){
       e.x=Math.max(PX+26,Math.min(PX+PW-26,e.x+e.bankOut*Math.sin(Math.min(Math.PI,e.retreat*.065))*2));
       e.y+=Math.max(-3,2-e.retreat*.17);
       if(e.y<-45)e.hp=0;
+    }else if(e.cross){
+      e.y+=1.95;
+      e.x=LW/2+e.cross*150*Math.cos(Math.PI*Math.min(1,e.t/164));
     }else if(e.k===0){e.y+=1.1+level*0.04;e.x+=Math.sin(e.t*0.05+e.ph)*1.8;}
     else if(e.k===1){e.y+=2.8+level*0.06;}
     if(e.k===9){
@@ -198,7 +201,7 @@ function update(){
       if(e.y>20&&e.y<LH-100&&--e.ct<=0){const a=Math.atan2(ship.y-e.y,ship.x-e.x),fan=e.k===8?[-0.45,0,0.45]:e.k===6?[-0.18,0.18]:[0];for(const d of fan)eshots.push({x:e.x,y:e.y+12,vx:Math.cos(a+d)*1.8,vy:Math.sin(a+d)*1.8,ground:true,bio:true});e.recoil=10;e.ct=e.k===8?210:e.k===6?180:999;SFX.creature('gulp',e.k===8?.82:1.12);SFX.plasma();}
     }
     if(e.k===5){e.y+=1.28+Math.sin(e.t*0.09+e.ph)*0.22;e.x=Math.max(PX+30,Math.min(PX+PW-30,e.x+Math.sin(e.t*0.045+e.ph)*2.15));
-      if(e.y>24&&e.y<LH-105){if(e.ct===36)e.aim=Math.atan2(ship.y-e.y,ship.x-e.x);if(--e.ct<=0){for(const d of [-0.24,0,0.24])eshots.push({x:e.x,y:e.y+13,vx:Math.cos(e.aim+d)*1.65,vy:Math.sin(e.aim+d)*1.65,ground:true,bio:true,family:'ray'});e.recoil=10;e.ct=168+(Math.floor(e.ph*10)&15);SFX.creature('hiss');SFX.plasma();}}}
+      if(e.ct!==undefined&&e.y>24&&e.y<LH-105){if(e.ct===36)e.aim=Math.atan2(ship.y-e.y,ship.x-e.x);if(--e.ct<=0){for(const d of [-0.24,0,0.24])eshots.push({x:e.x,y:e.y+13,vx:Math.cos(e.aim+d)*1.65,vy:Math.sin(e.aim+d)*1.65,ground:true,bio:true,family:'ray'});e.recoil=10;e.ct=168+(Math.floor(e.ph*10)&15);SFX.creature('hiss');SFX.plasma();}}}
     if(e.k===3){if(e.y<e.ty)e.y+=0.8;else e.x+=Math.sin(e.t*0.02)*1.2;e.ct--;
       if(e.ct<=0&&e.y>0){e.recoil=10;e.ct=110;for(let j=-1;j<=1;j++){const a=Math.atan2(ship.y-e.y,ship.x-e.x)+j*0.35;eshots.push({x:e.x,y:e.y+20,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.creature('chirp');SFX.plasma();}
       for(const tn of e.tent){const tipx=e.x+Math.sin(e.t*0.05+tn.ph)*tn.len*1.2,tipy=e.y+18+tn.len*1.6;if(ship.inv<=0&&!GOD&&Math.abs(tipx-ship.x)<14&&Math.abs(tipy-ship.y)<16){boom(tipx,tipy,false);hitShip();}}}
@@ -266,15 +269,26 @@ function updateGround(){
   if(level<1)return;
   const progress=Math.min(3,(level-1)%5),cap=6+progress;
   if(!suppress&&--groundTimer<=0&&ground.length<cap){
-    const n=groundCount,variant=n%3===2?2:Math.floor(n/3)%2,edge=variant?72:45;
+    const n=groundCount,battery=level===3&&lives===3&&formationGroup===3&&waveT===formationInterval();
+    const variant=battery||n%3===2?2:Math.floor(n/3)%2,edge=variant?72:45;
     const anchor=worldScroll+X(28),preferred=groundSide?1:-1;
     const side=variant===2?preferred:worldStage===0?spiderFreeEdge(preferred):freeWallEdge(preferred,anchor,false);
     if(side){
       const x=variant===2?PX+PW/2:side<0?PX+edge:PX+PW-edge;
       if(variant!==2)groundSide=side<0?1:0;
       groundCount++;
-      ground.push({x,y:-28,anchor,stage:Math.min(2,worldStage),world:worldStage,visualSeed:(n*97+variant*31+level*17)%997,variant,hp:Math.ceil(4*(1+campaignLoop*0.25)),ct:150,aim:Math.PI/2,flash:0});
+      const unit={x,y:-28,anchor,stage:Math.min(2,worldStage),world:worldStage,visualSeed:(n*97+variant*31+level*17)%997,variant,hp:Math.ceil(4*(1+campaignLoop*0.25)),ct:150,aim:Math.PI/2,flash:0};
+      if(!battery||!ground.some(g=>Math.abs(g.x-x)<60&&Math.abs(g.anchor-anchor)<X(60)))ground.push(unit);
       groundTimer=150-progress*20;
+      if(battery){
+        // One central bunker flanked by staggered guns. Respect occupied edges.
+        for(const side of [-1,1]){
+          const at=anchor+X(side<0?36:70),x=LW/2+side*105;
+          if(ground.length>=cap||ground.some(g=>Math.abs(g.x-x)<60&&Math.abs(g.anchor-at)<X(60)))continue;
+          ground.push({...unit,x,y:(worldScroll-at)/K,anchor:at,variant:0,ct:130+side*12,visualSeed:n*17+side});
+        }
+        groundTimer=300;
+      }
     }
   }
   for(const e of ground){e.y=(worldScroll-e.anchor)/K;if(e.flash>0)e.flash--;
@@ -914,14 +928,15 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   for(const e of enemies){
     // The legacy PNGs point up, opposite the painted fleet.
     const reverse=e.bankOut&&!IMG.foundry_fleet&&IMG[e.k===0?'scout':'bomber'];
-    if(e.retreat||reverse){
+    if(e.retreat||reverse||e.cross){
       ctx.save();ctx.translate(e.x*K,e.y*K);
-      ctx.rotate((reverse?Math.PI:0)-e.bankOut*Math.min(Math.PI,(e.retreat||0)*.10));
+      ctx.rotate(e.cross?(IMG.foundry_fleet?0:Math.PI)+e.cross*.86*Math.sin(Math.PI*Math.min(1,e.t/164)):
+        (reverse?Math.PI:0)-e.bankOut*Math.min(Math.PI,(e.retreat||0)*.10));
       ctx.translate(-e.x*K,-e.y*K);
     }
     drawAirEnemy(e);
     if(e.flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(e.flash,4)*0.07;drawAirEnemy(e);ctx.restore();}
-    if(e.retreat||reverse)ctx.restore();
+    if(e.retreat||reverse||e.cross)ctx.restore();
   }
 
   drawBoss();drawSideLaserBeams();
