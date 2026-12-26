@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26 - Pass 45 itch.io preparation
+- Built and verified the Core coin release from 6c5be8b. Fixed a width-dependent campaign test without changing gameplay. See TESTING.md for package checks.
+- Added a storefront concept, original AI-assisted cover, branded banner, background, six gameplay stills, silent loop, listing and rights review under docs/itch and docs/store-hd.md. Keep itch.io in Draft. No portal release.
+
 ## 2026-12-26 - Pass 44 Core coins
 - Replaced the ambiguous spiked Core with a bevelled gold credit mark, denomination labels and metallic pickup sound. Matched the run and bank totals and Exchange prices.
 - Preserved rewards, reach, difficulty, saves, other pickups and threats. Added regression checks, updated credits and reviewed touch layouts. See TESTING.md for results and human checks.

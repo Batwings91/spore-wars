@@ -514,7 +514,8 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(!sheet||sheet.width!==512||sheet.height!==512)throw Error('trial sheet');
     ctx.drawImage=function(im,...args){
       if(im===sheet){if(args[1]===0)blades++;else throw Error('old core crop');}
-      if([...coreCoins.values()].includes(im)&&args[2]>18*K)coresDrawn++;
+      // Tilt narrows the face to 84%. Height alone separates drops from the HUD.
+      if([...coreCoins.values()].includes(im)&&args[3]>18*K)coresDrawn++;
       return draw.call(this,im,...args);
     };
     try{render();delete IMG.trial_parts;render();}

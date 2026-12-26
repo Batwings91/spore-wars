@@ -1,5 +1,25 @@
 # Spore Wars | 640K Games
 
+## Pass 45 storefront
+
+[Open the local concept](itch/preview.html). The play button opens GitHub Pages. This is a layout preview, not a screenshot of itch.io. Use [description.html](itch/description.html) in the description source editor. Insert loop.gif after the second paragraph using the editor. The GIF is a silent 54-frame Matriarch sequence captured at five simulation ticks per frame. The gallery uses the actual package renderer with scripted loadouts, invulnerability and encounter shortcuts. No HUD retouching.
+
+- Title: Spore Wars
+- Short description: The machines have started growing teeth. Dodge living walls, salvage homing rockets and take on five bosses in a vertical arcade shooter.
+- Creator brand: 640K Games. Keep visibility Draft. Free HTML, no external payments. Single player. English. Genre Shooter. Suggested tags shoot-em-up, arcade, sci-fi, retro, singleplayer, vertical-scroller.
+- Game upload: Spore-Wars-RC-6c5be8b.zip only. Run in browser, click to launch, fullscreen, 960 by 540, no scrollbars. Keep Mobile Friendly off pending physical iframe checks.
+- Upload cover.jpg (1260 by 1000), six numbered JPGs, transparent banner.png and space.jpg as a centred fixed background with no repeat. Page #040814, panel #091425, text #E5EDF5, accent #FFBD53. Keep native navigation visible. Use the default sans serif.
+- Declare generative AI for visuals, audio and code. The cover uses OpenAI image generation based on the existing player, mothership and title artwork. The banner uses the existing title. The star field uses original procedural art. Music is credited separately. Keep the full credits link in the listing.
+- The promotional pack is separate from the game. Do not upload it as playable content or publish the preview as a second store.
+
+## Rights review, 26 December 2026
+
+The source links in CREDITS.txt confirmed both Skorpio kits (CC BY-SA 3.0), chabull (CC BY 3.0), LuminousDragonGames, MintoDog, Brian MacIntosh and Spring Spring (CC0). Keep attribution, licence links and share-alike notices for the modified kit art. Kenney is reserved and unused. [Daniel Cook's original post](https://lostgarden.com/2007/04/05/free-game-graphics-tyrian-ships-and-tiles/) permits use in games but does not establish the precise CC BY 3.0 version stated in the credits. Check the source archive before public release. The manifest does not establish rights. Review the [cover guidance](https://itch.io/docs/creators/getting-started), [AI disclosure](https://itch.io/docs/creators/quality-guidelines) and [draft controls](https://itch.io/docs/creators/access-control) before publication.
+
+## Earlier copy and production notes (superseded)
+
+# Spore Wars | 640K Games
+
 ## Short description
 
 Fly from a silent orbital foundry into the heart of a living colony. Salvage weapons, dodge snapping walls and fight five bosses in a retro vertical shooter.

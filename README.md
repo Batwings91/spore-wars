@@ -29,6 +29,10 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 45 - itch.io preparation
+
+[Storefront materials and settings](docs/store-hd.md) and [local visual concept](docs/itch/preview.html). Use the standard Spore-Wars-RC-6c5be8b.zip for the game. Spore-Wars-Store-45.zip is a separate working pack. Keep itch.io in Draft. This pass leaves the Pass 44 game and saves intact.
+
 ## Pass 44 - Core coins
 
 [Family playtest and feedback](https://batwings91.github.io/spore-wars/). Collect the gold C coins to spend in the Salvage Exchange. The same mark appears by the run total, bank and prices. An unmarked coin is worth one Core. Larger coins show their value. Reduced effects keeps the faces still.

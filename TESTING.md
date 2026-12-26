@@ -1,5 +1,13 @@
 # Testing
 
+## Pass 45 - game revision 6c5be8b
+
+Clean standard builds from Node and Python matched the extracted ZIP across all 54 files. Spore-Wars-RC-6c5be8b.zip is 13,335,773 bytes. SHA-256 6d364bd36cf789d04a0ffd4b8da18d4c4e7beaecb4487b4a307d0b19c5bcd16b. Both audits passed at 3.02 MiB initial with 93 credited assets and 53 AI disclosures.
+
+Chrome passed general, ship, campaign, world, ecosystem, audio (SILENT_SINK=1), credits and startup checks against the extracted package. Scores and ad stubs passed their source checks. The campaign fixture previously counted coins by width and missed tilted faces. The corrected test counts by invariant height and still requires all eight draws across both rendering paths. Flight passed with first content / cold title / warm title at 0.41 / 14.37 / 0.62 seconds (4 Mbps) and 0.08 / 7.33 / 0.70 (12 Mbps). One local throttled run each.
+
+The first embedded launch probe sent Enter before the menu was ready. Waiting for the title input window confirmed wave one in fullscreen and return to 960 by 540. Store preview images loaded at 1280 and 390 CSS pixels with no horizontal overflow. The 14 promotional files matched their archive after reopening. Physical speakers, phone and Safari checks, real itch.io embed acceptance and rights sign-off remain open. Do not infer player feedback from scripted captures.
+
 ## Pass 44 - Core recognition
 
 A returning phone tester identified the Core beside Repair as the specific source of confusion. Ask what the coin does before explaining it. Check that the amount collected matches the run total and that players connect it to Workshop prices. The new design still needs human feedback.
