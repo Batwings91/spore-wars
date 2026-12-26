@@ -806,60 +806,82 @@ function drawCapsule(d,y,p){
   ctx.restore();
 }
 
-// Mint the four faces once. The cut C stays legible even at minimum tilt.
-const coreCoins=new Map();
-function coreCoin(value){
-  if(coreCoins.has(value))return coreCoins.get(value);
-  const coin=document.createElement('canvas');coin.width=coin.height=96;
-  const c=coin.getContext('2d');
-  c.translate(48,46);
-  function metal(...colours){
-    const g=c.createLinearGradient(-24,-36,24,36);
-    colours.forEach((v,i)=>g.addColorStop(i/(colours.length-1),v));
+// Small, time-only drift. Position-dependent phases jump during descent and salvage recall.
+function pickupBob(tick){return reduceEffects?0:Math.sin(tick*.045)*.65;}
+
+// Cache each turn at display resolution. The face and its badge travel as a single sprite.
+const coreCoins=new Map(),COIN_MID=12;
+let coinStep=0;
+function coreCoin(value,pose,size){
+  if(coinStep!==displayStep){coreCoins.clear();coinStep=displayStep;}
+  const key=(value*64+size)*32+pose;
+  if(coreCoins.has(key))return coreCoins.get(key);
+  const coin=document.createElement('canvas'),side=size*displayStep;
+  coin.width=side;coin.height=side+(value>1?10*displayStep:0);
+  const c=coin.getContext('2d'),turn=(pose-COIN_MID)/COIN_MID;
+  const angle=.32*turn,dx=5*Math.sin(angle);
+  c.save();c.scale(side/96,side/96);c.translate(48,46);
+  function gold(...stops){
+    const g=c.createLinearGradient(-27+turn*28,-38,27+turn*28,38);
+    stops.forEach((v,i)=>g.addColorStop(i/(stops.length-1),v));
     return g;
   }
-  function disc(r,fill,y=0){
-    c.fillStyle=fill;c.beginPath();c.arc(0,y,r,0,Math.PI*2);c.fill();
+  function disc(r,fill,x=0,y=0){
+    c.fillStyle=fill;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
   }
-  disc(45,'#211308',2);
-  disc(42,metal('#874111','#ffdf85','#753000','#e58c18','#703008'),3);
-  const rim=value===10?'#fffaff':value===5?'#fff2bc':value===2?'#ffe580':'#ffc444';
-  disc(42,metal('#ffffdf',rim,'#b26508',rim,'#dc7306'));
-  disc(36,'#8a4104');
-  disc(33,metal('#df7a05','#ffca39','#fff294','#ffbc1b','#cd6104'));
-  for(let i=0;i<32;i++){
-    c.rotate(Math.PI/16);c.fillStyle=i%4?'#79350088':'#fffce0';
-    c.fillRect(-1,-41,2,4);
+  c.scale(Math.cos(angle),1);
+  disc(45,'#1d1009',-dx,3);
+  disc(43,gold('#562407','#ffba32','#793001','#f7a623','#5c2403'),-dx,3);
+  c.translate(dx,-1);
+  const rim=value===10?'#fffefa':value===5?'#fff3ca':value===2?'#ffe189':'#ffc449';
+  disc(43,gold('#ffbd26','#fffed2',rim,'#ab4c06','#fff7ac','#ff990a'));
+  disc(40,gold('#a84b06','#ffe661','#c16a08','#ffb627','#7f3200'));
+  c.save();
+  for(let i=0;i<24;i++){
+    c.rotate(Math.PI/12);
+    c.fillStyle=i%3?'#672900':'#fff9bd';
+    c.fillRect(-2,-40,4,6);
   }
-  // Recessed stamp with a lit lower bevel.
-  for(const [y,ink] of [[3,'#fffac6'],[0,'#542407']]){
-    c.strokeStyle=ink;c.lineWidth=10;c.beginPath();
-    c.arc(1,y,19,.23*Math.PI,1.77*Math.PI);c.stroke();
-    c.fillStyle=ink;c.fillRect(-4,y-29,8,11);c.fillRect(-4,y+18,8,11);
+  c.restore();
+  disc(35,gold('#884402','#fda211','#fff096','#d87301','#fff8ad'));
+  disc(32,gold('#391704','#6b2900','#2b1409','#8a3800'));
+  // Raised gold currency stamp over a recessed bronze field.
+  for(const [y,ink,width] of [[2,'#190e06',13],[0,'#d07403',12],[-1,gold('#ffbb13','#ffffc4','#ffcb30','#fff694'),10]]){
+    c.strokeStyle=ink;c.lineWidth=width;c.beginPath();
+    c.arc(0,y,18,.225*Math.PI,1.775*Math.PI);c.stroke();
+    c.fillStyle=ink;c.fillRect(-4,y-28,8,9);c.fillRect(-4,y+19,8,9);
   }
-  coreCoins.set(value,coin);return coin;
+  c.strokeStyle='#fffce1';c.lineWidth=3;c.beginPath();
+  c.arc(0,0,41,3.72+turn*.63,4.14+turn*.63);c.stroke();
+  if(pose>=17&&pose<=23){
+    const light=1-Math.abs(pose-20)/4;
+    c.translate(21,-31);c.scale(light,light);c.fillStyle='#fffde6';
+    c.beginPath();c.moveTo(0,-14);c.lineTo(3,-3);c.lineTo(12,0);c.lineTo(3,3);
+    c.lineTo(0,14);c.lineTo(-3,3);c.lineTo(-12,0);c.lineTo(-3,-3);c.fill();
+  }
+  c.restore();
+  if(value>1){
+    const w=value===10?24:18;
+    c.scale(displayStep/K,displayStep/K);c.translate(size,2*size+6);
+    c.fillStyle='#241602';c.strokeStyle='#ffcf66';c.lineWidth=1.5;
+    c.beginPath();c.roundRect(-w,-12,2*w,24,8);c.fill();c.stroke();
+    c.font='800 21px "Segoe UI", Arial, sans-serif';
+    c.textBaseline='middle';c.textAlign='center';c.fillStyle='#fff0b2';
+    c.fillText('×'+value,0,0,2*w-4);
+  }
+  coreCoins.set(key,coin);return coin;
 }
-function drawCoin(x,y,size,value=1,phase=0){
-  const w=size*(1-.16*Math.sin(phase)**2);
-  ctx.save();ctx.translate(X(x),X(y));ctx.imageSmoothingEnabled=true;
-  ctx.drawImage(coreCoin(value),-w*K/2,-size*K/2,w*K,size*K);
-  const shine=Math.max(0,Math.cos(phase))**20;
-  if(phase&&shine>.02){
-    ctx.globalAlpha*=shine;ctx.fillStyle='#fffde2';
-    ctx.fillRect(X(-w*.34),X(-size*.36),X(w*.25),X(1));
-    ctx.fillRect(X(-w*.24),X(-size*.45),X(1),X(size*.24));
-  }
-  ctx.restore();
+function drawCoin(x,y,size,value=1,turn=0){
+  const pose=COIN_MID+Math.round(turn*COIN_MID),side=size*K;
+  const coin=coreCoin(value,pose,size),smooth=ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(coin,x*K-side/2,y*K-side/2,side,coin.height*K/displayStep);
+  ctx.imageSmoothingEnabled=smooth;
 }
 function drawCoreDrop(d,bob){
   const value=d.value||1,y=d.y+(reduceEffects?0:bob);
   const size=value>=10?28:value>=5?25:value===2?23:21;
-  drawCoin(d.x,y,size,value,reduceEffects?0:t*.061+d.x*.03);
-  if(value>1){
-    const width=value===10?24:18,cy=y+size/2+3;
-    ctx.fillStyle='#241602';ctx.fillRect(X(d.x-width/2),X(cy-6),X(width),X(12));
-    hangarText('x'+value,d.x,cy,11,'#ffe69b','center',800);
-  }
+  drawCoin(d.x,y,size,value,reduceEffects?0:Math.sin(t*.036+d.x*.03));
 }
 
 // Draw-only effects. Smoke clears before the last armour fragments cool.
@@ -1011,12 +1033,12 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
     else{const f=b.life/24;ctx.fillStyle=f>0.6?C.white:f>0.35?C.yellow:f>0.15?C.orange:C.red;const sz=f>0.5?9:6;ctx.fillRect(X(b.x),X(b.y),sz,sz);}}
   for(const d of drops){
     if(sectorPending&&victoryAge()<(d.scatter?SALVAGE_START:BLAST_TICKS))continue;
-    const bob=Math.sin(t*0.15+d.y)*2,p=1+Math.sin(t*0.2+d.x)*0.08;
+    const bob=pickupBob(t),p=reduceEffects?1:1+Math.sin(t*.05+d.x*.02)*.018;
     if(d.k==='core'){drawCoreDrop(d,bob);}
     else if(d.k==='o'){drawSeekerOrb(d.x,d.y+bob,t,0,true);txt('ORB',d.x,d.y+bob+16,C.cyan,8,'center');}
     else if(d.k==='h'){
       if(IMG.flight_kit){
-        ctx.save();flightPart(9,X(d.x),X(d.y+bob),54*p,54*p);ctx.restore();
+        ctx.save();flightPart(9,d.x*K,(d.y+bob)*K,54*p,54*p);ctx.restore();
       }else{
         blit(CAP_H,d.x,d.y+bob,2*p);txt('+',d.x,d.y+bob-4,'#f0fff2',10,'center');
       }

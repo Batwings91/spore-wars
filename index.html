@@ -7,7 +7,7 @@ a,button,label{display:inline-block;background:#12263a;color:inherit;border:1px 
 a,button.primary,label:has(:checked){background:#ffcb69;color:#0a1421;font-weight:bold;border-color:#ffcb69}
 fieldset{border:none;margin:20px 0;padding:0}legend{font-weight:650;margin-bottom:7px}label{margin:3px 4px 3px 0}input{accent-color:#0d2338}textarea{display:block;width:100%;background:#102236;border:1px solid #55738e;color:white;padding:10px;font:inherit;border-radius:8px}p{color:#bad0de}h2{margin-top:36px;border-top:1px solid #34536c;padding-top:24px}button{margin:4px}small{color:#83e8ff}
 </style>
-<main><header>640K / PLAYTEST 45 <button id="lang" type="button">Magyar</button></header>
+<main><header>640K / PLAYTEST 46 <button id="lang" type="button">Magyar</button></header>
 <img src="assets/title_mark.webp" alt="Spore Wars">
 <p data-t="Try a run. Stop whenever you want. The game opens in a new tab. Come back here afterwards.|Próbáld ki a játékot! Bármikor abbahagyhatod. A játék új lapon nyílik meg. Utána térj vissza ide."></p>
 <a href="play.html" target="_blank" rel="noopener" data-t="Play Spore Wars ↗|Játék indítása ↗"></a>
@@ -38,7 +38,7 @@ fields.forEach(([q,...opts],i)=>{
 function translate(){document.documentElement.lang=hu?'hu':'en';el('lang').textContent=hu?'English':'Magyar';document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t));}
 el('lang').onclick=()=>{hu=!hu;translate()};translate();
 function answers(){
- const a=['Spore Wars · 45'];
+ const a=['Spore Wars · 46'];
  fields.forEach(([q,...opts],i)=>{const v=el('survey').elements['q'+i].value;if(v!=='')a.push(q.split('|')[0]+' — '+opts[v].split('|')[0])});
  if(el('note').value.trim())a.push(el('note').value.trim());
  if(a.length===1){el('status').textContent=tr('Choose an answer first.|Előbb válassz egy választ!');return}
