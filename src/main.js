@@ -41,7 +41,7 @@ function stepLogic(){const gameplay=(mode==='play'||mode==='travel')&&(!paused||
   if(shake>0)shake--;if(flash>0)flash--;
   if(mode==='boot'){
     if(!returningPilot)bootBeep();
-    if((assetsReady||assetsFailed)&&(returningPilot||t>=230||(tapped&&t>60)))enterTitle();
+    if(tapped||(menuReady&&(returningPilot||t>=120||performance.now()>=3200)))enterTitle();
   }
   else if(mode==='title'){
     if(tapped&&t>10){
