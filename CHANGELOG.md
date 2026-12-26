@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Pass 28 startup and publication checks
+
+- Prioritised opening art during DOS, added progress and timeout handling, and enlarged compact flight labels. Cold Chrome tests at 4 and 12 Mbps showed the painted title and first floor.
+- Added backup recovery, save validation, practice isolation and startup regressions. Corrected the generated audio disclosure in the credits and draft listing. Physical phone, listening and host checks remain open.
+
 ## 2026-12-26 — Living side scenery
 
 - Added painted swinging cargo claws and three sector-specific nests. Shots, bombs and lances leave empty grabs or ruptured shells without adding salvage.

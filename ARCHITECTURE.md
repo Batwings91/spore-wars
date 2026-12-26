@@ -176,6 +176,12 @@ The header counts permanent tiers owned across non-virtual items. Multi-tier equ
 
 Boss rounds and muzzle flashes use the deferred boss_ordnance sheet with procedural fallbacks. Wall flowers pivot around a fixed stem. Wave 18 clips a faint tissue backing to the collision steps behind the feathered ribs.
 
+## Opening art and recovery
+
+The DOS prompt waits for the opening group in core.js to settle, with a nine-second timeout. Later groups load independently of the prompt, with the finale last. Timed-out images can still replace fallbacks. The reported HTML size excludes external artwork.
+
+input.js validates v3 progress against EQUIPMENT, mirrors saved balances to the same key with a .backup suffix, and preserves unreadable records under .damaged before recovery. If storage cannot be read or the damaged copy cannot be written, the session stays in memory. Practice sessions (god, positive wave start or pod trial) retain normal preferences but keep earnings and score changes out of the standard save and leaderboard.
+
 ## Wall cranes and nests
 
 The machinery array also tracks recessed four-hit cargo rigs in sectors 1–2 and living nests in 3–5. They share projectile, lance and bomb damage but never attract rockets, consume shots or pay out. Each recycles offscreen. Reduced effects holds the crane angle and nest pulse steady.

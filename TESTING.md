@@ -4,6 +4,10 @@
 
 Ship smoke checks Space discharge and repeat suppression, last-hit input, the first 30 ticks of keyboard and pointer protection, Continue selection, upgrade shortfall, full equipment and Workshop focus. Manually check entering initials and immediately pressing Space before selecting Continue. Check Space also resumes from pause without firing.
 
+## Pass 28 startup and progress
+
+Run the seven release suites plus `node tools/startup-smoke.js` with Playwright, Chrome and URL set to the local package. The extra check uses disposable profiles. It covers missing and stalled opening art, damaged records with and without a backup, invalid tiers, blocked storage and practice runs. Check a cold launch on 4 Mbps with 80 ms latency and 12 Mbps with 45 ms latency. Press Enter promptly and check for the painted hangar and Foundry. Verify the 800 × 450 lance panel with a full loadout.
+
 ## Pass 27 side scenery
 
 World smoke checks five sector fixtures, penetration, burst count, rewards, missing art and recycling. Check swinging grabs in waves 1 and 6, then breathing nests in 11, 16 and 21. Verify a bomb leaves empty shells and normal flower rewards.
@@ -112,7 +116,7 @@ Do **not** open `index.html` by double-clicking: `file://` blocks the music fetc
 | `?god=1` | player never takes damage |
 | `?wave=N` | start at wave N (level counter = N). Bosses trigger when `(level+1)%5===0`, so `?wave=4`, `?wave=9`, `?wave=14` give an immediate boss |
 | `?god=1&wave=4` | both — the standard boss-testing URL |
-Mute state persists in `localStorage['640k.mute']`; save data in `localStorage['640k.sporewars.v3']`. Clear via browser devtools → Application → Local Storage to reset upgrades/cores. Existing v3 records without `rockets` migrate to Mk I pods; a fresh save starts without them.
+Mute state persists in `localStorage['640k.mute']`; save data in `localStorage['640k.sporewars.v3']`. When deliberately resetting a test profile, clear the primary record and its .backup and .damaged siblings. Positive wave starts, god mode and the pod trial read the normal loadout but cannot persist progression or scores. Existing v3 records without `rockets` migrate to Mk I pods; a fresh save starts without them.
 
 ## Rewarded ads
 

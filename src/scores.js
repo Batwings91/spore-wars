@@ -14,7 +14,7 @@ let storedScores=null,hadStoredScores=false;
 try{const raw=localStorage.getItem(SCORES_KEY);if(raw!==null){hadStoredScores=true;storedScores=JSON.parse(raw);}}catch(e){}
 let highScores=cleanHighScores(storedScores);
 if(!hadStoredScores&&save.best>0)highScores=[{initials:'---',score:save.best,id:'legacy-best'}];
-function persistHighScores(){try{localStorage.setItem(SCORES_KEY,JSON.stringify(highScores));}catch(e){}}
+function persistHighScores(){if(ASSISTED)return;try{localStorage.setItem(SCORES_KEY,JSON.stringify(highScores));}catch(e){}}
 if(hadStoredScores||highScores.length)persistHighScores();
 let highScoreEntry=null,scoreRunBaseline=save.best,scoreRunId='',scoreRunInitials='';
 function startScoreRun(){scoreRunBaseline=save.best;scoreRunId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);scoreRunInitials='';highScoreEntry=null;}
@@ -24,6 +24,7 @@ function recordHighScore(initials,score,id=scoreRunId){
   highScores.sort((a,b)=>b.score-a.score);highScores=highScores.slice(0,10);persistHighScores();
 }
 function considerHighScore(score){
+  if(ASSISTED)return false;
   score=Math.max(0,Math.floor(score));if(score<=scoreRunBaseline)return false;
   if(scoreRunInitials){recordHighScore(scoreRunInitials,score);return false;}
   if(!highScoreEntry)highScoreEntry={letters:['A','A','A'],position:0,score};else highScoreEntry.score=Math.max(highScoreEntry.score,score);

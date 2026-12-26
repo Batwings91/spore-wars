@@ -1,19 +1,67 @@
 'use strict';
 // Save data, keyboard, pointer/touch handlers, pause-on-blur.
 const KEY='640k.sporewars.v3',SAVE_DEFAULTS=Object.freeze({cores:0,best:0,weapon:0,shield:0,engine:0,orb:0,rockets:0,sideLaser:0});
+const ASSISTED=GOD||STARTWAVE>0||POD_TRIAL;
+const BACKUP_KEY=KEY+'.backup',DAMAGED_KEY=KEY+'.damaged';
+let sessionOnly=false,saveNotice='';
+function saveStatus(){
+  if(ASSISTED)return 'PRACTICE   /   PROGRESS AND SCORES NOT SAVED';
+  if(sessionOnly)return 'SESSION ONLY   /   STORAGE UNAVAILABLE';
+  return saveNotice;
+}
 function migrateSaveData(raw,legacy=false){
-  const source=raw&&typeof raw==='object'?raw:{},next=Object.assign({},SAVE_DEFAULTS,source);
-  next.orb=next.orb===1?1:0;
-  // Every v3 player previously received gun-linked pods during a run. Granting Mk I preserves that capability.
-  next.rockets=Object.prototype.hasOwnProperty.call(source,'rockets')?(source.rockets===1?1:0):(legacy?1:0);
-  next.sideLaser=next.sideLaser===1?1:0;
+  const source=raw&&typeof raw==='object'&&!Array.isArray(raw)?raw:{};
+  const next={...SAVE_DEFAULTS};
+  for(const key of ['cores','best']){
+    if(Number.isSafeInteger(source[key])&&source[key]>=0)next[key]=source[key];
+  }
+  for(const {saveKey,maxOwned} of Object.values(EQUIPMENT)){
+    const value=source[saveKey];
+    if(Number.isInteger(value))next[saveKey]=Math.min(maxOwned,Math.max(0,value));
+  }
+  // Old v3 saves predate separately purchased rocket pods.
+  if(legacy&&!Object.prototype.hasOwnProperty.call(source,'rockets'))next.rockets=1;
   return next;
 }
-let storedSave=null,hadStoredSave=false;
-try{const s=localStorage.getItem(KEY);if(s){storedSave=JSON.parse(s);hadStoredSave=true;}}catch(e){}
-let save=migrateSaveData(storedSave,hadStoredSave);
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
-if(hadStoredSave&&(!Object.prototype.hasOwnProperty.call(storedSave,'rockets')||!Object.prototype.hasOwnProperty.call(storedSave,'sideLaser')))persist();
+function parseProgress(text){
+  if(text===null)return null;
+  try{
+    const obj=JSON.parse(text);
+    if(obj&&typeof obj==='object'&&!Array.isArray(obj)&&
+      Object.keys(SAVE_DEFAULTS).some(k=>Number.isSafeInteger(obj[k])))return obj;
+  }catch(e){}
+  return null;
+}
+function readProgress(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    let record=parseProgress(raw);
+    if(!record){
+      record=parseProgress(localStorage.getItem(BACKUP_KEY));
+      if(raw!==null||record){
+        saveNotice=record?'SAVE RESTORED FROM BACKUP':'SAVE UNREADABLE   /   STARTING FRESH';
+        // Never overwrite unreadable data if the quarantine copy cannot be written.
+        if(raw!==null&&!ASSISTED){
+          try{localStorage.setItem(DAMAGED_KEY,raw);}catch(e){sessionOnly=true;}
+        }
+      }
+    }
+    const clean=migrateSaveData(record,!!record);
+    if(record&&Object.keys(clean).some(k=>k in record&&record[k]!==clean[k])){
+      saveNotice='SAVE REPAIRED   /   CHECK YOUR EQUIPMENT';
+    }
+    return clean;
+  }catch(e){sessionOnly=true;return {...SAVE_DEFAULTS};}
+}
+let save=readProgress();
+function persist(){
+  if(ASSISTED||sessionOnly)return;
+  const text=JSON.stringify(save);
+  try{localStorage.setItem(KEY,text);}catch(e){sessionOnly=true;return;}
+  try{localStorage.setItem(BACKUP_KEY,text);}catch(e){saveNotice='PROGRESS SAVED   /   BACKUP UNAVAILABLE';}
+}
+// Store legacy conversions and establish a recovery copy on first launch.
+persist();
 
 // Store presentation preferences separately from the run and score tables.
 const COMFORT_KEY='640k.sporewars.reduceEffects';

@@ -335,6 +335,12 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("worldScroll=0;enemies=[{k:8,x:280,y:110,hp:8,t:60,ph:0,ct:22},{k:8,x:360,y:130,hp:8,t:80,ph:0,ct:80,flash:4}];if(!IMG.colony_body)throw Error('Colony missing');const before=JSON.stringify(enemies);render();if(JSON.stringify(enemies)!==before)throw Error('Colony render mutation');if(ctx.globalAlpha!==1||ctx.globalCompositeOperation!=='source-over')throw Error('Colony canvas leak');");await shot('colony-painted');
   await check("const art=IMG.colony_body;delete IMG.colony_body;render();IMG.colony_body=art;");await shot('colony-fallback');
   await check(`
+    const before=[KEY,BACKUP_KEY,SCORES_KEY].map(k=>localStorage.getItem(k));
+    newRun();mode='play';cores=900;score=9999999;quitRun();
+    if(highScoreEntry||before.some((v,i)=>v!==localStorage.getItem([KEY,BACKUP_KEY,SCORES_KEY][i])))throw Error('practice run persisted');
+  `);
+  await go(BASE);await evalJs('requestAnimationFrame=()=>0');await sleep(100);
+  await check(`
     newRun();mode='play';save.cores=11;save.best=0;cores=37;score=9999;paused=true;
     const hide=()=>window.dispatchEvent(new Event('pagehide'));
     const stored=()=>JSON.parse(localStorage.getItem(KEY));

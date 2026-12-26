@@ -8,7 +8,7 @@ function drawLancePanel(){
   const fill=active?sideLaserT/(lanceBurst||EQUIPMENT.sideWeapon.tiers[1].duration):pct/100;
   ctx.fillStyle=ready?'#103740':'#102334';ctx.fillRect(X(x),X(y),X(w),X(h));
   glassPanel(x,y,w,h,ink);
-  hangarText('ION LANCES',centre,y+8,9,ink,'center',800);
+  hangarText('ION LANCES',centre,y+8,10,ink,'center',800);
   const status=active?'FIRING':pct+'%   '+(Math.ceil(lanceRemaining()/6)/10).toFixed(1)+'s';
   hangarText(status,centre,y+21,12,'#f2fcff','center',700,w-8);
   ctx.fillStyle='#294c60';ctx.fillRect(X(x+6),X(y+29),X(w-12),X(5));
@@ -18,7 +18,7 @@ function drawLancePanel(){
   }
   const action=!enabled?'STANDBY':active?(lanceBurst===EQUIPMENT.sideWeapon.tiers[1].duration?'FULL POWER':'EARLY BURST'):
     ready?(TOUCH?'TAP TO FIRE':'SPACE  FIRE'):(TOUCH?'TAP AT 40%':'SPACE  40%+');
-  hangarText(action,centre,y+44,ready?10:8,ready?'#ffdf89':ink,'center',800,w-6);
+  hangarText(action,centre,y+44,10,ready?'#ffdf89':ink,'center',800,w-6);
 }
 function drawPanels(){
   ctx.save();
@@ -47,11 +47,11 @@ function drawPanels(){
   if(sideLaserOwned()){
     panel(rx,8,rw,50);
     for(const [i,name,value] of [[0,'GUN',GUN[wpn].n],[1,'SHIELD',shield+'/2']]){
-      hangarText(name,rx+5,20+i*24,8,'#a2bece');
+      hangarText(name,rx+5,20+i*24,10,'#a2bece');
       hangarText(value,rx+rw-5,20+i*24,10,i&&!shield?'#ffab89':C.cyan,'right',700,43);
     }
     glassPanel(rx,63,rw,39,coreNotice?'#ffd978':'#52d9db');
-    hangarText('RUN CORES',rx+rw/2,72,9,'#ccebf1','center',700);
+    hangarText('RUN CORES',rx+rw/2,72,10,'#ccebf1','center',700);
     hangarText(String(cores),rx+rw/2,90,19,coreNotice?'#ffd978':'#71ffef','center',800,rw-6);
     drawLancePanel();
   }else{
@@ -60,7 +60,7 @@ function drawPanels(){
   txt(shield+' '+(shield===1?'hit left':'hits left'),rx+rw/2,99,shield?'#91cbd3':'#e5a08e',7,'center');
   const bright=coreNotice>0;
   glassPanel(rx,116,rw,44,bright?'#ffd978':'#52d9db');
-  hangarText('RUN CORES',rx+rw/2,126,9,'#ccebf1','center',700);
+  hangarText('RUN CORES',rx+rw/2,126,10,'#ccebf1','center',700);
   hangarText(String(cores),rx+rw/2,145,22,bright?'#ffd978':'#71ffef','center',800,rw-6);
   }
   box(rx,168,rw,80,'BOMBS');
@@ -73,7 +73,7 @@ function drawPanels(){
   }
   if(!TOUCH){
     key('B',rx+rw-15,171);
-    hangarText('B / X   BOMB',rx+rw/2,256,9,'#ffda8c','center',700);
+    hangarText('B / X   BOMB',rx+rw/2,256,10,'#ffda8c','center',700);
   }
   for(let i=0;i<6;i++){
     const bx=rx+16+(i%3)*22,by=197+Math.floor(i/3)*26;
@@ -183,7 +183,7 @@ function bootScreen(){
   }
   if(t>60){
     const ready=assetsReady||assetsFailed;
-    const prompt=ready?(TOUCH?'Tap to continue':'Press Enter to continue'):'Loading graphics...';
+    const prompt=ready?(TOUCH?'Tap to continue':'Press Enter to continue'):'Loading graphics... '+openingPercent+'%';
     line(prompt,311,ready?'#ffda8e':'#b8cbd1');
     if(t>230){row=311;cursor=left+ctx.measureText(prompt).width+X(8);}
   }
@@ -265,7 +265,8 @@ function titleScreen(){
   ctx.imageSmoothingEnabled=true;
   if(IMG.title_mark)ctx.drawImage(IMG.title_mark,X(26),X(13),X(328),X(137));
   else hangarText('SPORE WARS',190,89,45,'#ffdc92','center',900,318);
-  hangarText('B E Y O N D   T H E   L A S T   M A C H I N E',190,160,10,'#abcee0','center',600,292);
+  const status=saveStatus();
+  hangarText(status||'B E Y O N D   T H E   L A S T   M A C H I N E',190,160,10,status?'#ffd685':'#abcee0','center',600,292);
   if(titleScores)drawHighScoreTable(402,31,210,247,21);
   const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'Sound off':'Sound on',SFX.isMusicMuted()?'Music off':'Music on',titleScores?'CLOSE SCORES':'HIGH SCORES'];
   TITLE_BUTTONS.forEach(({x,y,w,h},i)=>{

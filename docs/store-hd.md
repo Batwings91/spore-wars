@@ -12,11 +12,11 @@ Take a single Pulse cannon into the Foundry. Catch the glowing W to upgrade your
 
 Fight through 25 waves across five worlds. Pick apart a battleship turret by turret, thread the safe lane through the Living Labyrinth and silence the Brood Mother. Bring your cores to the Salvage Exchange between sectors. Spend them on a faster engine, shields, homing rockets or twin ion lances. Some upgrades change the ship you launch with next time.
 
-Finish the campaign to take on a tougher run. Beat your best score and leave your initials on the local leaderboard. Progress is stored in this browser on this site. Clearing site data may remove it.
+Finish the campaign to take on a tougher run. Beat your best score and leave your initials on the local leaderboard. Progress is saved in this browser on this site when storage is available. Clearing site data may remove it.
 
 **Controls**
 
-Press Enter or tap to start. Steer with the arrow keys or WASD. Your ship fires automatically. X drops a bomb. P or Escape pauses. Q opens the Workshop from the title. M toggles effects and N toggles music. In landscape touch play, drag to move and tap the bomb panel to fire.
+Press Enter or tap to start. Steer with the arrow keys or WASD. Your ship fires automatically. B or X drops a bomb. With Twin Ion Lances fitted, press Space or L or tap the meter from 40% charge to fire early. P or Escape pauses. Q opens the Workshop from the title. M toggles effects and N toggles music. In landscape touch play, drag to move and tap the bomb panel to fire.
 
 **Feedback wanted**
 
@@ -26,7 +26,7 @@ Which upgrade did you buy first? When you lost a ship, could you tell what hit y
 
 - Title *Spore Wars*. Creator *640K Games*. Free HTML5 game. Start with a private draft and a 16:9 embed with fullscreen available. Hold the mobile-friendly flag until physical device tests.
 - Suggested tags include shoot-em-up, arcade, sci-fi, singleplayer and retro. Show the hangar cover, Battleship, merchant, Matriarch and Warden. Keep the GIF below the first paragraph.
-- 640K Games used OpenAI image generation for selected illustrations and AI coding assistants during development. The music, voice and sampled sounds were not AI-generated. Disclose generated graphics and coding assistance in the current form. No live AI or player data is needed to generate art.
+- 640K Games used OpenAI image generation for selected illustrations and AI coding assistants during development. OpenAI Sound generated the five spoken boss names and five creature and machinery cues. The main music is Space Adventure by MintoDog. Disclose generated graphics, voice, effects and coding assistance in the current form. No live AI or player data is needed to generate art.
 - Art by 640K Games with licensed work by Skorpio, Daniel Cook, chabull and LuminousDragonGames. Music by MintoDog. Impact recordings by Brian MacIntosh and Spring Spring. Include [the full credits](../CREDITS.txt) with the game and make the text accessible on the listing. Replace repository-relative links with the actual hosted credits before submission.
 
 ## Release preparation checked 24 December 2026

@@ -28,19 +28,52 @@ const ASSET_DATA={}; // dev: everything loads from ./assets/. dist: tools/build.
 const ASSET_EXT={wall_life:'webp',boss_ordnance:'webp',industrial_damage:'webp',foundry_spider:'webp',ordnance:'webp',foreground:'webp',touchdown:'webp',arrival:'webp',title_mark:'webp',epilogue:'webp',homebound:'webp',orbit:'webp',workshop_parts:'webp',boss_parts:'webp',brood_tissue:'webp',alien_parts:'webp',ray_wing:'webp',foundry_wrecks:'webp',armament:'webp',late_creatures:'webp',rupture:'webp',detonation:'webp',foundry_fleet:'webp',player_hd:'webp',trader_shop:'webp',menu_hangar:'webp',lurker_body:'webp',spore_skimmer:'webp',needle_body:'webp',colony_body:'webp',seeder_body:'webp',warden_body:'webp',matriarch_body:'webp',ground_sentries:'webp',ground_bunkers:'webp',wall_fauna:'png',ground_wrecks:'webp',spore_globule:'png',snap_barb:'png',crawler_body:'webp',battleship_hull:'webp',mech_body:'webp',mothership_body:'webp',world_labyrinth:'webp',world_wilds:'webp',world_foundry:'webp',world_salvage:'webp',world_brood:'webp',world_heart:'webp'};
 if(DBG.get('artTrial')!=='0')ASSET_EXT.trial_parts='webp';
 const MAIN_TRACK='assets/space-adventure.m4a';
-const IMG={},STRIP={};let assetsReady=false,assetsFailed=false;
+const IMG={},STRIP={};let assetsReady=false,assetsFailed=false,openingPercent=0;
 (function(){
-  // Core sprites gate the boot screen. The large WebP illustrations (ASSET_EXT) load in the background: every
-  // draw site falls back until they arrive, and keeping them out of the inline bundle holds the initial download
-  // under the portals' size guidance.
+  // Load the actual opening before the ending. A failed request must never strand DOS.
   const singles=["logo_prompt","logo_icon","px_nebula","px_haze1","px_haze2","px_stars_far","px_stars_mid","px_stars_near",'player','player_hull','scout','bomber','frigate','cruiser','destroyer','heavycruiser','boss_battleship','boss_mothership','boss_mech','boss_mech_fire','bolt0','bolt1','bolt2','bolt3','bolt4','plasma_red','plasma_blue','icon_w','icon_s','icon_b','icon_core','flash0','flash1'];
-  const deferred=Object.keys(ASSET_EXT);
+  const opening=['title_mark','menu_hangar','player_hd','armament','world_foundry','foundry_fleet',
+    'ordnance','trial_parts','foundry_spider','wall_life','foreground','industrial_damage'].filter(n=>ASSET_EXT[n]);
+  const next=['trader_shop','workshop_parts','ground_sentries','ground_bunkers','foundry_wrecks','rupture','detonation',
+    'arrival','boss_ordnance','battleship_hull','boss_parts','world_salvage'];
+  const ending=['epilogue','homebound','orbit','touchdown'];
+  const later=Object.keys(ASSET_EXT).filter(n=>!opening.includes(n)&&!next.includes(n)&&!ending.includes(n));
   const strips={exp_small:12,exp_big:12,exp_boss:16,exp_ring:12,smoke:8};
-  let todo=singles.length+Object.keys(strips).length;const done=()=>{if(--todo===0)assetsReady=true;};
-  const load=(n,onload,gate)=>{const im=new Image();im.onload=()=>{onload(im);if(gate)done();};im.onerror=()=>{if(gate){assetsFailed=true;done();}};im.src=ASSET_DATA[n]||('assets/'+n+'.'+(ASSET_EXT[n]||'png'));};
-  for(const n of singles)load(n,im=>{IMG[n]=im;},true);
-  for(const n in strips)load(n,im=>{STRIP[n]={img:im,n:strips[n],w:im.width/strips[n],h:im.height};},true);
-  for(const n of deferred)load(n,im=>{IMG[n]=im;},false);
+  function load(n,priority){
+    return new Promise(resolve=>{
+      const im=new Image();
+      im.fetchPriority=priority;
+      im.onload=()=>{
+        if(strips[n])STRIP[n]={img:im,n:strips[n],w:im.width/strips[n],h:im.height};
+        else IMG[n]=im;
+        resolve(true);
+      };
+      im.onerror=()=>resolve(false);
+      im.src=ASSET_DATA[n]||('assets/'+n+'.'+(ASSET_EXT[n]||'png'));
+    });
+  }
+  const first=[...opening,...singles,...Object.keys(strips)];
+  let completed=0;
+  async function batch(names,priority,timeout){
+    let timer;
+    const requests=names.map(async n=>{
+      const ok=await load(n,priority);
+      if(names===first)openingPercent=Math.floor(100*++completed/first.length);
+      return ok;
+    });
+    const results=await Promise.race([Promise.all(requests),new Promise(resolve=>{
+      timer=setTimeout(()=>resolve(null),timeout);
+    })]);
+    clearTimeout(timer);
+    return results!==null&&results.every(Boolean);
+  }
+  (async()=>{
+    const ready=await batch(first,'high',9000);
+    assetsReady=ready;assetsFailed=!ready;
+    await batch(next,'auto',6000);
+    await batch(later,'low',12000);
+    for(const n of ending)load(n,'low');
+  })();
 })();
 function img(name,x,y,sc,alpha){const im=IMG[name];if(!im)return false;sc=sc||1;if(alpha!==undefined)ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,x*K-im.width*sc/2,y*K-im.height*sc/2,im.width*sc,im.height*sc);ctx.imageSmoothingEnabled=false;if(alpha!==undefined)ctx.globalAlpha=1;return true;}
 function strip(name,frame,x,y,sc){const st=STRIP[name];if(!st)return false;sc=sc||1;const f=Math.max(0,Math.min(st.n-1,Math.floor(frame)));ctx.drawImage(st.img,f*st.w,0,st.w,st.h,X(x)-Math.round(st.w*sc/2),X(y)-Math.round(st.h*sc/2),Math.round(st.w*sc),Math.round(st.h*sc));return true;}

@@ -5,7 +5,7 @@ const root=path.dirname(__dirname),source=fs.readFileSync(path.join(root,'src','
 globalThis.__scores={cleanHighScores,startScoreRun,considerHighScore,submitHighScore,highScoreKey,highScoreTap,
   rows:()=>highScores,entry:()=>highScoreEntry,runInitials:()=>scoreRunInitials};`;
 function makeStorage(initial={}){const data=new Map(Object.entries(initial));return{getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,String(v)),read:k=>data.get(k)};}
-function load(best=0,initial={}){const localStorage=makeStorage(initial),save={best},sounds=[];const context=vm.createContext({console,Date,Math,JSON,String,Number,Array,localStorage,save,SFX:{ui:()=>sounds.push('ui'),power:()=>sounds.push('power')}});vm.runInContext(source,context,{filename:'src/scores.js'});return{api:context.__scores,localStorage,save,sounds};}
+function load(best=0,initial={}){const localStorage=makeStorage(initial),save={best},sounds=[];const context=vm.createContext({ASSISTED:false,console,Date,Math,JSON,String,Number,Array,localStorage,save,SFX:{ui:()=>sounds.push('ui'),power:()=>sounds.push('power')}});vm.runInContext(source,context,{filename:'src/scores.js'});return{api:context.__scores,localStorage,save,sounds};}
 
 const migrated=load(75),api=migrated.api;
 assert.deepStrictEqual(JSON.parse(JSON.stringify(api.rows())),[{initials:'---',score:75,id:'legacy-best'}],'legacy best must migrate without altering save');
