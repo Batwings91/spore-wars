@@ -3,10 +3,33 @@
 // ---------- Sound Blaster-style audio: OPL2 FM music + one 8-bit digitised channel ----------
 const SFX=(function(){
   let ac=null,master=null,musicBus=null,pcmBus=null,pcmLP=null,previewBus=null,muted=false,musicMuted=false,seq=null;
-  try{muted=localStorage.getItem('640k.mute')==='1';const m=localStorage.getItem('640k.musicMute');musicMuted=m===null?muted:m==='1';if(m===null)localStorage.setItem('640k.musicMute',musicMuted?'1':'0');}catch(e){}
   let audioBlocked=false,externalMuted=false,previewUntil=0;
   const volume={sound:1,music:1};
-  try{for(const k of ['sound','music']){const v=localStorage.getItem('640k.volume.'+k);if(v!==null&&Number.isFinite(Number(v)))volume[k]=Math.max(0,Math.min(1,Number(v)));}}catch(e){}
+  const PREFS='640k.sporewars.audio.v1';
+  function saveAudio(){
+    try{localStorage.setItem(PREFS,JSON.stringify({muted,musicMuted,...volume}));}catch(e){}
+  }
+  // All projects on the same Pages host share storage. Only import the
+  // old studio-wide keys for pilots with evidence of a previous visit.
+  try{
+    const raw=localStorage.getItem(PREFS);
+    let prefs=raw===null?{}:JSON.parse(raw);
+    if(raw===null&&(localStorage.getItem('640k.sporewars.bootSeen')==='1'||localStorage.getItem('640k.sporewars.v3'))){
+      const off=localStorage.getItem('640k.mute')==='1',music=localStorage.getItem('640k.musicMute');
+      prefs={muted:off,musicMuted:music===null?off:music==='1'};
+      for(const k of ['sound','music']){
+        const v=localStorage.getItem('640k.volume.'+k);
+        if(v?.trim())prefs[k]=Number(v);
+      }
+    }
+    muted=prefs?.muted===true;
+    musicMuted=prefs?.musicMuted===true;
+    for(const k of ['sound','music']){
+      const v=prefs?.[k];
+      if(Number.isFinite(v)&&v>=0&&v<=1)volume[k]=v;
+    }
+    if(raw===null)saveAudio();
+  }catch(e){} // Unavailable or malformed storage leaves both channels on.
   const samples={impact:null,burst:null};let sampleLoading=false,lastImpact=-1,lastBurst=-1;
   function loadSamples(a){if(sampleLoading||!a)return;sampleLoading=true;for(const [k,file] of [['impact','impact.wav'],['burst','enemy-burst.wav'],['contact','contact.wav']])fetch('assets/'+file).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer();}).then(b=>a.decodeAudioData(b)).then(b=>samples[k]=b).catch(()=>{});}
   // contact.wav: five 1.6 s names in campaign order, then five 1.1 s calls.
@@ -47,7 +70,7 @@ const SFX=(function(){
   }
   function sample(k,rate=1){const a=ctx();if(!a||!samples[k])return false;if(k==='impact'&&a.currentTime-lastImpact<0.045)return true;if(k==='impact')lastImpact=a.currentTime;if(k==='burst'&&a.currentTime-lastBurst<0.06)return true;if(k==='burst')lastBurst=a.currentTime;
     const src=a.createBufferSource();src.buffer=samples[k];src.playbackRate.value=rate;src.connect(pcmBus);src.start();return true;}
-  function setVolume(k,v){if(!(k in volume))return;volume[k]=Math.max(0,Math.min(1,Math.round(v*10)/10));try{localStorage.setItem('640k.volume.'+k,String(volume[k]));}catch(e){}
+  function setVolume(k,v){if(!(k in volume))return;volume[k]=Math.max(0,Math.min(1,Math.round(v*10)/10));saveAudio();
     if(titleBus)titleBus.gain.setTargetAtTime(volume.music,ac.currentTime,.025);
     if(voiceBus)voiceBus.gain.value=muted?0:volume.sound;
     if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;if(previewBus)previewBus.gain.value=0.8*volume.sound;
@@ -65,7 +88,7 @@ const SFX=(function(){
       musicBus=ac.createGain();musicBus.gain.value=0.5*volume.music;musicBus.connect(background);
       pcmBus=ac.createGain();pcmBus.gain.value=muted?0:0.8*volume.sound;pcmLP=ac.createBiquadFilter();pcmLP.type='lowpass';pcmLP.frequency.value=5200;pcmBus.connect(pcmLP);pcmLP.connect(background);
       gunBus=ac.createGain();gunBus.connect(pcmBus);loadSamples(ac);}
-    if(ac.state==='suspended')ac.resume();return ac;}
+    if(ac.state==='suspended'||ac.state==='interrupted')ac.resume().catch(()=>{});return ac;}
 
   // --- OPL2-style 2-op FM voice with ADSR, sine operators, optional vibrato ---
   function opl(f,t0,dur,p){const a=ac;if(!a)return;p=Object.assign({mod:1,idx:120,idxDecay:0.3,a:0.01,d:0.15,s:0.6,r:0.12,vol:0.3,vib:0,car:'sine',bus:musicBus,fb:0},p);
@@ -337,14 +360,16 @@ const SFX=(function(){
   for(const event of ['pointerdown','keydown'])addEventListener(event,()=>{if(audioBlocked)takeAudio();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){audioBlocked=true;silenceAudio();}else takeAudio();});
   addEventListener('pagehide',()=>{audioBlocked=true;silenceAudio();if(ac){ac.close().catch(()=>{});ac=null;}});
+  // Some touch browsers grant activation on release, after touchstart.
+  addEventListener('touchend',()=>{if(ac&&ac.state!=='running')ctx();},{passive:true});
   addEventListener('pageshow',takeAudio);
   takeAudio();
   function bossTheme(on){/* boss track removed: main theme plays throughout */}
   function loadBoss(){loadTrack('main');}
   function setExternalMute(on){externalMuted=!!on;if(externalMuted)silenceAudio();else if(!document.hidden&&!audioBlocked){if(master)master.gain.value=0.6;if(ac&&ac.state==='suspended')ac.resume().catch(()=>{});}}
-  function toggleMute(){muted=!muted;if(muted){stopLance();stopContacts();}if(voiceBus)voiceBus.gain.value=muted?0:volume.sound;if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;try{localStorage.setItem('640k.mute',muted?'1':'0');}catch(e){}return muted;}
+  function toggleMute(){muted=!muted;if(muted){stopLance();stopContacts();}if(voiceBus)voiceBus.gain.value=muted?0:volume.sound;if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;saveAudio();return muted;}
   // Only the off side is handled here: stepLogic() calls music() every step, so switching back on takes effect
   // on the next step for whichever mode is current.
-  function toggleMusic(){stopPreview();musicMuted=!musicMuted;if(musicMuted)music(false);try{localStorage.setItem('640k.musicMute',musicMuted?'1':'0');}catch(e){}return musicMuted;}
+  function toggleMusic(){stopPreview();musicMuted=!musicMuted;if(musicMuted)music(false);saveAudio();return musicMuted;}
   return Object.assign(S,{music,bossTheme,toggleMute,toggleMusic,setExternalMute,setVolume,getVolume:k=>volume[k],preview,stopPreview,needsGesture:()=>!musicMuted&&volume.music>0&&(!ac||ac.state!=='running'),isMuted:()=>muted,isMusicMuted:()=>musicMuted,unlock:ctx,preload:loadBoss});
 })();
