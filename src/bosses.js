@@ -119,10 +119,10 @@ function updateMothership(b){
   for(const bay of b.turrets){if(bay.hp<=0)continue;bay.ct--;
     if(bay.ct<=0){bay.ct=b.phase===2?150:210;if(enemies.length<6){bay.kick=10;enemies.push({k:0,x:b.x+bay.dx,y:b.y+bay.dy+10,ph:0,hp:1,t:0});SFX.wave();}}}
   b.volT--;
-  if(b.volT===45)b.gap=1+((b.salvo||0)%3)*2;
+  if(b.volT===45)b.gap=[1,3,5,3][(b.salvo||0)%4];
   if(b.volT<=0){const spacing=(PW-64)/7;
     for(let i=0;i<8;i++){if(i===b.gap||i===b.gap+1)continue;launchBossShot('brood',{x:PX+32+i*spacing,y:b.y+135,vx:0,vy:b.phase===2?2.4:2,blue:true});}
-    b.salvo=(b.salvo||0)+1;b.kick=12;b.volT=b.phase===2?160:210;SFX.plasma();}
+    b.salvo=(b.salvo||0)+1;b.kick=12;b.volT=b.phase===2?105+15*b.turrets.filter(bay=>bay.hp<=0).length:210;SFX.plasma();}
 }
 function bombBoss(){if(!boss||bossDying)return;if(damageHull(boss,25,boss.x,boss.y+25)){boss.hurt=10;boss.flash=6;}for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;tu.hurt=10;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false,boss.kind>=2);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
 function damageBossWithSideLaser(x,halfWidth,damage){

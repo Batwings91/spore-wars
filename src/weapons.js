@@ -18,13 +18,13 @@ const GUN=[
 const MAXW=GUN.length-1,GUN_PORTS=GUN.map(g=>g.shots.map(s=>s.slice(0,2)));
 const EQUIPMENT=Object.freeze({
   primary:{id:'primary',saveKey:'weapon',loadoutKey:'weapon',label:'PRIMARY',name:'Starting gun',maxOwned:2,costs:[80,225],tiers:GUN,
-    effect:t=>'Launch and respawn with at least '+GUN[t].n,note:'Pickups can raise your gun above this minimum.',
+    effect:t=>'Launch and respawn with at least '+GUN[t].n,note:'Sector 2 onwards, W drops 3 kills sooner per tier.',
     draw:(tier,x,y,v)=>{if(tier===5&&!IMG.armament)drawSiegeHousings(x,y,v.frame,v.flash);drawGunMounts(tier,x,y,v.flash);}},
   defence:{id:'defence',saveKey:'shield',loadoutKey:'shield',label:'SHIELD',name:'Shield emitters',maxOwned:2,costs:[60,150],tiers:[{capacity:0},{capacity:1},{capacity:2}],
     effect:t=>t+' shield '+(t===1?'charge':'charges')+' per ship',note:'Also recharges at sector departure. Maximum 2.',
     draw:(tier,x,y,v)=>drawShieldLayers(tier,x,y,v.frame,v.flash)},
   engine:{id:'engine',saveKey:'engine',loadoutKey:'engine',label:'ENGINE',name:'Engine tune',maxOwned:3,costs:[20,120,190],tiers:[{bonus:0},{bonus:0.5},{bonus:1},{bonus:1.5}],
-    effect:t=>'Flight speed +'+Math.round(EQUIPMENT.engine.tiers[t].bonus/3.7*100)+'%',note:'Installs immediately and persists.',
+    effect:t=>'Flight speed +'+Math.round(EQUIPMENT.engine.tiers[t].bonus/3.7*100)+'%',note:'Also adds 4 px of core reach per tier.',
     draw:(tier,x,y,v)=>drawEngines(tier,x,y,v.frame,v.bank)},
   ordnance:{id:'ordnance',saveKey:'rockets',loadoutKey:'rockets',label:'ROCKET PODS',name:'Twin rocket pods',maxOwned:1,costs:[100],tiers:[null,{reload:180,limit:2,damage:1,life:180,turn:0.055,maxSpeed:4.2,accel:0.06}],
     effect:t=>t?(POD_TRIAL?'Homing pods / 3.0 sec reload':'Twin homing pods / 3.0 sec reload'):'No ordnance fitted',

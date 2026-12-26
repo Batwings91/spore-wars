@@ -236,6 +236,16 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       if(eshots.length!==2||eshots[0].weapon!=='turret'||eshots[1].weapon!=='sweep')throw Error('secondary fire');
     }
     if(k===4&&eshots.some(s=>Math.abs(s.x-(PX+32+(b.gap+.5)*(PW-64)/7))<(PW-64)/7))throw Error('blocked gap');
+    if(k===4){
+      b.phase=2;b.salvo=0;
+      for(const [gap,broken] of [[1,0],[3,1],[5,2],[3,2],[1,2]]){
+        if(broken)b.turrets[broken-1].hp=0;
+        b.volT=46;eshots=[];updateMothership(b);
+        if(b.gap!==gap||eshots.length)throw Error('Brood warning');
+        for(let n=0;n<45;n++)updateMothership(b);
+        if(b.volT!==105+15*broken||eshots.length!==6)throw Error('Brood cadence');
+      }
+    }
     if(k===3&&eshots.some(s=>s.x<PX+PW/3))throw Error('unsafe gap');
     b.hp=0;updateBoss();
     if(bossDying!==110||eshots.length)throw Error('defeat start '+k);

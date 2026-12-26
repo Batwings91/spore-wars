@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Pass 31 weapon progression and boss balance
+
+- Storm lasts through the Battleship. Its victory W can unlock Siege. Starting gun ranks shorten later recovery and engine ranks extend core collection. The Brood Mother reverses her gap path and fires faster in phase two until bays fall. Hull health, 10% pod cap and prices unchanged.
+- All eight suites and release audit passed. Across 650 scripted attempts per build against 090622f, novice first shops stayed 12/50 and returning median Battleship wins took 8.70s vs 7.29s. Fully equipped first replay clears rose from 178/200 to 189/200. Check replay difficulty with people before release.
+
 ## 2026-12-26 — Pass 30 flight interface and mobile orientation
 
 - Updated status panels, segmented hull, multiplier, boss warnings and menus with scalable typography. Checkpoints now distinguish cores banked from the current spendable balance.

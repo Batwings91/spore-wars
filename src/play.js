@@ -41,10 +41,11 @@ function updateCombatHints(){
   }
 }
 function makeDrop(x,y,k){return{x,y,k,...(k==='core'?{value:rollCoreValue()}:{})};}
+// The Battleship reward unlocks Siege for the next sector.
+function weaponCeiling(){return level<=5&&!sectorPending?MAXW-1:MAXW;}
 function dropFor(e){kills++;
-  // Preserve the opening recovery rhythm. Siege needs more kills between drops.
-  const weaponGap=level<=5?(wpn<4?9:18):15;
-  if(wpn<MAXW&&(kills===1||kills-lastW>=weaponGap)){lastW=kills;return 'w';}
+  const weaponGap=level<=5?9:15-3*save.weapon;
+  if(wpn<weaponCeiling()&&(kills===1||kills-lastW>=weaponGap)){lastW=kills;return 'w';}
   const early=level<=4;const r=Math.random();bombDrought++;
   // Bombs keep their original 2% band, gain 2% from the no-drop range, and receive drought protection.
   // Guaranteed weapon drops do not count as eligible rolls and all other pickup probabilities stay fixed.
@@ -214,9 +215,9 @@ function update(){
         d.y=d.scatter.y+d.scatter.dy*spread;
         continue;
       }
-      const dx=ship.x-d.x,dy=ship.y-d.y,len=Math.hypot(dx,dy)||1;d.x+=dx/len*7;d.y+=dy/len*7;}else d.y+=1.4;if(Math.hypot(d.x-ship.x,d.y-ship.y)<34||(sectorPending&&waveT<=0)){const pickupX=d.x,pickupY=d.y;d.y=999;
+      const dx=ship.x-d.x,dy=ship.y-d.y,len=Math.hypot(dx,dy)||1;d.x+=dx/len*7;d.y+=dy/len*7;}else d.y+=1.4;if(Math.hypot(d.x-ship.x,d.y-ship.y)<34+(d.k==='core'?4*save.engine:0)||(sectorPending&&waveT<=0)){const pickupX=d.x,pickupY=d.y;d.y=999;
       if(d.k==='core'){const value=d.value||1;if(Math.floor((cores+value)/25)>Math.floor(cores/25))coreNotice=96;cores+=value;score+=5*value;SFX.core();if(!d.scatter)addFloat(pickupX,pickupY,'+'+value+' CORE'+(value===1?'':'S'),value>=5?C.G:C.cyan,value>=5);}
-      if(d.k==='w'){if(wpn<MAXW){wpn++;pickupEvent('GUN '+(wpn+1)+'/'+GUN.length+' / '+GUN[wpn].n,C.cyan);}else{score+=100;pickupEvent('GUN MAX / +100 SCORE',C.cyan);}SFX.power();}
+      if(d.k==='w'){if(wpn<weaponCeiling()){wpn++;pickupEvent('GUN '+(wpn+1)+'/'+GUN.length+' / '+GUN[wpn].n,C.cyan);}else{score+=100;pickupEvent(wpn===MAXW?'GUN MAX / +100 SCORE':'STORM / +100 SCORE',C.cyan);}SFX.power();}
       if(d.k==='o'){if(orbActive){score+=100;pickupEvent('ORB ONLINE / +100 SCORE',C.cyan);}else{orbActive=true;resetOrb();pickupEvent('SEEKER ORB ONLINE',C.cyan);}SFX.power();}
       if(d.k==='h'&&lives>0){const full=ship.hull>=MAX_HULL;ship.hull=Math.min(MAX_HULL,ship.hull+1);pickupEvent(full?'HULL FULL':'HULL REPAIRED', '#79e69b');SFX.power();}
       if(d.k==='s'){shield=Math.min(2,shield+1);pickupEvent('SHIELD',C.cyan);SFX.shield();}

@@ -225,8 +225,22 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(shield!==2||wpn!==2)throw Error('departure loadout');
     save.weapon=owned;save.shield=defence;
     newRun();level=1;wpn=4;kills=10;lastW=10;
-    for(let n=1;n<18;n++)if(dropFor({})==='w')throw Error('early Siege');
-    if(dropFor({})!=='w')throw Error('missing Siege');
+    for(let n=1;n<=40;n++)if(dropFor({})==='w')throw Error('early Siege');
+    mode='play';waveT=500;wpn=3;
+    drops=[0,1].map(()=>makeDrop(ship.x,ship.y,'w'));update();
+    if(wpn!==4||score!==100)throw Error('stacked W bypassed Storm');
+    const motor=save.engine;save.engine=0;
+    drops=[{k:'core',value:1,x:ship.x+36,y:ship.y}];update();
+    if(cores)throw Error('base core reach');
+    save.engine=1;update();save.engine=motor;
+    if(cores!==1)throw Error('engine core reach');
+    level=6;
+    for(const [rank,gap] of [[0,15],[1,12],[2,9]]){
+      save.weapon=rank;kills=lastW=10;
+      for(let n=1;n<gap;n++)if(dropFor({})==='w')throw Error('early recovery '+rank);
+      if(dropFor({})!=='w')throw Error('missing recovery '+rank);
+    }
+    save.weapon=owned;
     for(const [wave,hp,reward] of [[5,300,30],[10,360,35],[15,380,40],[20,390,45],[25,450,50]]){
       newRun();level=wave;spawnBoss();
       const pod={lethal:true};
@@ -234,6 +248,7 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       for(const mount of boss.turrets)if(shotDamage(pod,mount)!==mount.hp)throw Error('mount lethality');
       boss.hp=2;if(shotDamage(pod,boss)!==2)throw Error('pod finisher');
       finishBoss(boss);
+      if(wave===5&&weaponCeiling()!==MAXW)throw Error('Siege reward locked');
       if(reward&&drops.reduce((n,d)=>n+(d.value||0),0)!==reward)throw Error('salvage '+wave);
     }
     newRun();mode='play';level=1;waveT=500;cores=24;ship.inv=0;
