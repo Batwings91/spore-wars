@@ -218,7 +218,20 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       }
       if(destroyed<30||drops.length!==3||drops.some(d=>!d.cache||d.value!==2))throw Error('machine recycling or cache cap '+stage);
     }
-    resetWorld(11);if(machinery.length||hiddenCaches)throw Error('industrial state leaked');
+    for(const wave of [1,6,11,16,21]){
+      resetWorld(wave);drops=[];booms=[];
+      if(hiddenCaches||wave>=11&&machinery.some(m=>!m.bio))throw Error('industrial state leaked');
+      const f=machinery.find(m=>m.fixture&&m.y>0&&m.y<LH);
+      if(!f||f.bio!==(wave>=11)||!IMG.wall_life)throw Error('missing wall fixture '+wave);
+      shots=[{x:f.x,y:f.y,dmg:2}];shootMachinery();shootMachinery();
+      if(f.hp!==2||shots.length!==1)throw Error('wall penetration '+wave);
+      hitMachine(f,2);hitMachine(f,2);
+      if(f.hp||drops.length||booms.filter(b=>b.kind==='exp_small').length!==1)throw Error('wall burst '+wave);
+      const atlas=IMG.wall_life;IMG.wall_life=null;drawWorldDepth();IMG.wall_life=atlas;
+      f.y=LH+53;advanceMachinery(1);
+      if(f.hp!==4||f.y>=0)throw Error('wall recycling '+wave);
+    }
+    shots=[];
   `);
   if(errors.length)throw Error(errors.join('\n'));
   await check(`

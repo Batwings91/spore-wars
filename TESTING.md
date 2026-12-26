@@ -4,6 +4,10 @@
 
 Ship smoke checks Space discharge and repeat suppression, last-hit input, the first 30 ticks of keyboard and pointer protection, Continue selection, upgrade shortfall, full equipment and Workshop focus. Manually check entering initials and immediately pressing Space before selecting Continue. Check Space also resumes from pause without firing.
 
+## Pass 27 side scenery
+
+World smoke checks five sector fixtures, penetration, burst count, rewards, missing art and recycling. Check swinging grabs in waves 1 and 6, then breathing nests in 11, 16 and 21. Verify a bomb leaves empty shells and normal flower rewards.
+
 ## Pass 26 visual checks
 
 Check round pad proportions, painted shots and missing-sheet fallback in campaign play. Watch a full flower attack for drifting roots or doubled outlines. Wave 18 should give one PASS EITHER SIDE cue and show tissue at every solid edge. Run campaign, world and ecosystem smoke tests together for coverage.

@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Living side scenery
+
+- Added painted swinging cargo claws and three sector-specific nests. Shots, bombs and lances leave empty grabs or ruptured shells without adding salvage.
+- Extended world checks for destruction, pass-through shots and recycling. Preserved industrial cache limits and flower rewards across sectors.
+
 ## 2026-12-26 — Painted boss weapons and living scenery
 
 - Added painted boss shots and muzzle flashes, corrected Assault Mech pad proportions and animated wall flowers around fixed roots.

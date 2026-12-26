@@ -80,8 +80,17 @@ function pickupEvent(text,col){evt=50;evtText=text;evtCol=col;slow=10;rings.push
 // Recessed machinery never absorbs a shot meant for a live enemy.
 // Stashes are authored per passing fixture, independent of enemy drop RNG.
 function hitMachine(m,damage){
-  if(!m.hp||m.y<0||m.y>LH||worldStage>1||sectorPending)return;
+  if(!m.hp||m.y<0||m.y>LH||sectorPending||(worldStage>1&&!m.fixture))return;
   m.hp=Math.max(0,m.hp-damage);m.heat=m.hp?9:38;
+  if(m.fixture){
+    m.heat=9;
+    if(m.hp){addHitImpact(m.x,m.y,m.bio);SFX.hit();}
+    else{
+      SFX.boom(false);
+      booms.push({x:m.x,y:m.y,bio:m.bio,life:24,kind:'exp_small',sc:.8});
+    }
+    return;
+  }
   const x=m.x-m.side*9,y=m.y;
   if(m.hp){addHitImpact(x,y,false);SFX.hit();return;}
   SFX.boom(false);
@@ -97,13 +106,15 @@ function hitMachine(m,damage){
   }
 }
 function shootMachinery(){
-  if(worldStage>1||sectorPending)return;
+  if(sectorPending)return;
   for(const s of shots){
     if(s.y<0||s.y>LH||s.rocket&&s.target)continue;
     for(const m of machinery){
       if(!m.hp||m.y<0||m.y>LH||s.lastMachine===m||Math.abs(s.x-m.x)>(m.ram?21:28))continue;
       const dy=s.y-m.y;
-      if(m.ram?(dy< -19&&!(dy>=-49&&Math.abs(s.x-m.x)<=9)||dy>42):Math.abs(dy)>27)continue;
+      if(m.fixture){
+        if(Math.hypot(s.x-m.x,dy)>(m.bio?26:17))continue;
+      }else if(m.ram?(dy< -19&&!(dy>=-49&&Math.abs(s.x-m.x)<=9)||dy>42):Math.abs(dy)>27)continue;
       hitMachine(m,shotDamage(s,m));s.lastMachine=m;
     }
   }

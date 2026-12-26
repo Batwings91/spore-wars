@@ -149,16 +149,28 @@ const EDGE_ART=[
 let machinery=[],hiddenCaches=0;
 function resetMachinery(){
   machinery=[];hiddenCaches=0;
-  if(worldStage>1)return;
-  for(const side of [-1,1])for(const ram of [false,true])for(const row of [0,1]){
+  if(worldStage<2)for(const side of [-1,1])for(const ram of [false,true])for(const row of [0,1]){
     const x=(side<0?PX:PX+PW)-side*(ram?14:18);
     const y=(side<0?62:252)+(ram?111:0)-380*row;
     machinery.push({side,ram,x,y,id:row*4+(side>0?2:0)+Number(ram),hp:6,angle:0,heat:0});
+  }
+  // One cargo rig per wall between the rams, denser nests beyond the salvage belt.
+  for(const side of [-1,1])for(const row of [0,1]){
+    const bio=worldStage>=2,period=bio?244:380;
+    const y=(side<0?277:115)-period*row;
+    machinery.push({fixture:true,bio,period,side,y,x:(side<0?PX:PX+PW)-side*39,
+      hp:4,heat:0,angle:side+row*3});
   }
 }
 function advanceMachinery(scrollStep){
   for(const m of machinery){
     m.y+=scrollStep/K*(reduceEffects?1:1.18);
+    if(m.fixture){
+      if(m.y>LH+52){m.y-=2*m.period;m.hp=4;m.heat=0;}
+      if(m.heat>0)m.heat--;
+      if(m.hp&&!reduceEffects)m.angle+=m.bio ? .042 : .027;
+      continue;
+    }
     if(m.y>LH+74){
       m.y-=760;m.id+=8;m.hp=6;m.heat=0;m.angle=0;
     }
@@ -219,9 +231,35 @@ function drawMachine(m){
   }
   ctx.restore();
 }
+function drawWallFixture(m){
+  const art=IMG.wall_life,beat=reduceEffects?0:Math.sin(m.angle);
+  ctx.save();ctx.translate(m.x,m.y);ctx.scale(-m.side,1);
+  ctx.globalAlpha=(1-worldFade/150)*(m.hp ? .88 : .65);
+  if(!art){
+    ctx.fillStyle=!m.hp?'#201c22':m.bio?'#96566a':'#aa713a';
+    ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.fill();
+  }else if(m.bio){
+    const col=worldStage-2;
+    const pulse=m.hp?beat*.055:0;
+    ctx.rotate(m.side*.42+pulse);
+    const size=58*(1+pulse-(reduceEffects?0:m.heat*.012));
+    ctx.drawImage(art,256*col,m.hp?225:480,255,250,-size/2,-size/2,size,size);
+    if(m.hp&&!reduceEffects){
+      ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=.18+.14*beat;
+      ctx.drawImage(col===1?THRUST_LIGHT:FOUNDRY_HEAT,-24,-24,48,48);
+    }
+  }else{
+    ctx.translate(-34,0);
+    ctx.drawImage(art,282,10,204,211,-16,-18,32,36);
+    ctx.rotate(m.hp ? .23*beat : .7);
+    if(m.hp)ctx.drawImage(art,534,17,204,200,24,-11,22,22);
+    ctx.drawImage(art,10,68,242,116,-9,-12,51,24);
+  }
+  ctx.restore();
+}
 function drawFoundryMachinery(){
   for(const m of machinery){
-    if(m.y< -50||m.y>LH+74)continue;
+    if(m.fixture||m.y< -50||m.y>LH+74)continue;
     ctx.save();ctx.globalAlpha=(1-worldFade/150)*(worldStage===0 ? .84 : .6);
     ctx.translate(m.x,m.y);ctx.scale(-m.side,1);
     drawMachine(m);ctx.restore();
@@ -258,6 +296,7 @@ function drawWorldDepth(){
       }
     }
   }
+  for(const m of machinery)if(m.fixture&&m.y>-50&&m.y<LH+50)drawWallFixture(m);
   ctx.restore();
 }
 

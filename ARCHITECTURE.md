@@ -175,3 +175,7 @@ The header counts permanent tiers owned across non-virtual items. Multi-tier equ
 ## Painted attacks and routes
 
 Boss rounds and muzzle flashes use the deferred boss_ordnance sheet with procedural fallbacks. Wall flowers pivot around a fixed stem. Wave 18 clips a faint tissue backing to the collision steps behind the feathered ribs.
+
+## Wall cranes and nests
+
+The machinery array also tracks recessed four-hit cargo rigs in sectors 1–2 and living nests in 3–5. They share projectile, lance and bomb damage but never attract rockets, consume shots or pay out. Each recycles offscreen. Reduced effects holds the crane angle and nest pulse steady.
