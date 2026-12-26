@@ -1,5 +1,40 @@
 # Testing
 
+## Pass 36
+
+Use the Pass 35 pilot protocol below against 72cd890 and this pass. Extend novice to seeds 1-100 and stop after the first Exchange. For no purchases use an empty plan and kit. Active seconds use the upper middle winning duration at 60 ticks/s including the guard, excluding entry and death. These are scripted comparisons only.
+
+| Measure | Pass 35 | Pass 36 |
+| --- | ---: | ---: |
+| Novice first Exchange | 57/100 | 76/100 |
+| Learner wins | 14/60 | 19/60 |
+| Casual wins with / without purchases | 29 / 27 of 30 | 30 / 23 of 30 |
+| Competent wins with / without purchases | 30 / 30 of 30 | 30 / 30 of 30 |
+| Replay learner losses on 18-19 | 35/60 | 35/60 |
+| Replay learner wins | 8/60 | 5/60 |
+| Casual Battleship hits per attempt | 2.90 | 1.87 |
+| Casual Warden / Mother seconds | 9.9 / 8.6 | 13.9 / 13.8 |
+| Casual Warden / Mother seconds without purchases | 12.3 / 11.5 | 20.7 / 23.4 |
+| Competent Warden / Mother seconds | 9.2 / 8.8 | 13.9 / 13.8 |
+| Competent Warden / Mother seconds without purchases | 11.0 / 11.4 | 21.1 / 22.4 |
+
+Casual phase-two Mother volleys rose from two to four (minimum three this pass). A 760/1150 hull trial lasted 15.0/14.8 seconds but only 17/30 casual pilots won without purchases. Keep 700/1050 for human review. The 80/100 opening goal remains unmet, the Battleship still hits more than the Warden (0.43) and the finale is not consistently longest. Replay losses cluster before the changed late bosses. Test the split and crossfire separately before adjusting them.
+
+Gun probe during tuning, no purchases, invulnerable stationary ship, seven starting lanes from 20% to 80% in 10% steps, 180 updates each, drops cleared. Sum kills against isolated support flights (16 group 2, 24 groups 1 and 2), then hull damage against an active Mother before the guard. No primary damage or flight changes between trials.
+
+| Gun | Column | Pincer | Gapped line | Hull |
+| --- | ---: | ---: | ---: | ---: |
+| Pulse | 2 | 6 | 4 | 45 |
+| Twin | 5 | 7 | 6 | 93 |
+| Triple | 8 | 8 | 6 | 380 |
+| Spread | 10 | 12 | 10 | 358 |
+| Storm | 9 | 12 | 11 | 388 |
+| Siege | 9 | 12 | 11 | 558 |
+
+Siege leads on hull. Spread leads on the column and ties on the pincer. Storm has no unique win here. Leave guns unchanged pending moving-player tests.
+
+Campaign smoke compares warning bearings and sweep boundaries with actual shots, checks escorts, turret timing and rocket caps in both modes. Ship smoke checks hull, salvage and mount damage. Human checks still needed on keyboard and touch. Try a fresh run to the shop, read the Warden lane, break both Mother bays, count gap changes and repeat the finale without pods. Check whether the longer encounters reward dodging.
+
 ## Pass 35
 
 Campaign smoke checks every ordinary wave in both modes, group counts, exactly one replay flanking pair, flight timing, pause, bank-away exit, opening recovery, crowded fields, split and Lattice suppression. Inspect support-wave-2/6/16/24 and support-turn-fallback. Play waves 2 and 3 with all ships and after a loss. Check the approach to the wave 18 split and the wave 19 crossfire on replay with a human player.

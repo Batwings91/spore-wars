@@ -5,7 +5,7 @@ const CAMPAIGN_BOSSES=['BATTLESHIP','ASSAULT MECH','SEED MATRIARCH','TENDRIL WAR
 const campaignBossKind=()=>Math.min(4,Math.max(0,Math.floor(level/5)-1));
 function startBossWarning(){bossWarn=150;level++;eshots=[];SFX.siren(level>=15);addFloat(LW/2,150,'',C.red);}
 function spawnBoss(){bossCount++;const kind=campaignBossKind(),mech=kind>=1&&kind<=3,mother=kind===4;
-  const hpMax=Math.round([300,360,380,390,450][kind]*(1+campaignLoop*.25));
+  const hpMax=Math.round([300,360,380,700,1050][kind]*(1+campaignLoop*.25));
   boss={kind,name:CAMPAIGN_BOSSES[kind],mech,mother,x:PX+PW/2,y:mother?-180:-120,ty:88,hp:hpMax,hpMax,t:0,phase:1,dir:1,fireT:90,volT:kind===0?145:200,flash:0,
     turrets:mother?[{dx:-68,dy:76,hp:24,ct:90},{dx:68,dy:76,hp:24,ct:150}]:mech?[]:[{dx:-52,dy:26,hp:12,ct:60},{dx:52,dy:26,hp:12,ct:120},{dx:0,dy:58,hp:16,ct:180}]};
   SFX.bossTheme(true);}
@@ -60,6 +60,13 @@ function damageHull(b,damage,x,y){
   return dealt;
 }
 // Replay attacks share their bearings with the warning artwork.
+function bowHalf(b){return b.phase===1?2:campaignLoop?4:3;}
+// Predict the countdown at the next sweep tick for both the guide and shot.
+function sweepReady(b,ahead){
+  if(b.phase!==2)return false;
+  const remaining=b.volT-ahead;
+  return campaignLoop>0||(remaining>30&&remaining<=105);
+}
 function sweepXs(tick){
   const offset=(tick*38)%PW;
   return campaignLoop?[PX+offset,PX+PW-offset]:[PX+offset];
@@ -85,14 +92,14 @@ function updateBoss(){
   if(b.kind===2||b.kind===3)updateCampaignBoss(b);else if(b.mother)updateMothership(b);else if(b.mech)updateMech(b);else{
   // sway
   b.x+=b.dir*(b.phase===2?0.9:0.55);if(b.x<PX+110){b.dir=1;}if(b.x>PX+PW-110){b.dir=-1;}
-  // Give the first Battleship more dodge time between aimed shots.
-  const turretSpeed=bossCount===1?2.2:2.6;
-  // turrets: aimed plasma
-  for(const tu of b.turrets){if(tu.hp<=0)continue;tu.ct--;if(tu.ct<=0){tu.kick=10;tu.ct=bossCount===1?(b.phase===2?85:130):(b.phase===2?70:110);const tx=b.x+tu.dx,ty=b.y+tu.dy;const a=Math.atan2(ship.y-ty,ship.x-tx);launchBossShot('turret',{x:tx,y:ty,vx:Math.cos(a)*turretSpeed,vy:Math.sin(a)*turretSpeed});SFX.plasma();}}
+  // Normal turrets start 60 ticks apart. Keep that spacing through both phases.
+  const turretSpeed=!campaignLoop?1.9:bossCount===1?2.2:2.6;
+  const turretInterval=!campaignLoop?180:bossCount===1?(b.phase===2?85:130):(b.phase===2?70:110);
+  for(const tu of b.turrets){if(tu.hp<=0)continue;tu.ct--;if(tu.ct<=0){tu.kick=10;tu.ct=turretInterval;const tx=b.x+tu.dx,ty=b.y+tu.dy;const a=Math.atan2(ship.y-ty,ship.x-tx);launchBossShot('turret',{x:tx,y:ty,vx:Math.cos(a)*turretSpeed,vy:Math.sin(a)*turretSpeed});SFX.plasma();}}
   // bow volley: fan of plasma
-  b.volT--;if(b.volT<=0){b.kick=12;b.volT=b.phase===2?150:230;const n=b.phase===2?9:5;for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*0.22;launchBossShot('bow',{x:b.x,y:b.y+70,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
+  b.volT--;if(b.volT<=0){b.kick=12;b.volT=b.phase===2?150:230;const n=2*bowHalf(b)+1;for(let i=0;i<n;i++){const a=Math.PI/2+(i-(n-1)/2)*0.22;launchBossShot('bow',{x:b.x,y:b.y+70,vx:Math.cos(a)*2.2,vy:Math.sin(a)*2.2,blue:true});}SFX.plasma();}
   // phase 2 sweep: a line of shots that walks across
-  if(b.phase===2&&b.t%16===0){for(const sx of sweepXs(b.t/16))launchBossShot('sweep',{x:sx,y:b.y+40,vx:0,vy:3.2});}
+  if(b.t%16===0&&sweepReady(b,0)){for(const sx of sweepXs(b.t/16))launchBossShot('sweep',{x:sx,y:b.y+40,vx:0,vy:3.2});}
   }
   // player collision with hull
   if(b.mother?((Math.abs(ship.x-b.x)<28&&Math.abs(ship.y-b.y)<130)||(Math.abs(ship.x-b.x)<86&&Math.abs(ship.y-b.y)<62)):(Math.abs(ship.x-b.x)<(b.mech?44:70)&&Math.abs(ship.y-b.y)<(b.mech?30:55))){hitShip();}
@@ -757,10 +764,10 @@ function drawBossGuides(b){
       bossGuide(x,y,Math.atan2(ship.y-y,ship.x-x),20+20*q,q,BOSS_INK.turret);
     }
     if(b.volT<=30){
-      const q=1-b.volT/30,n=b.phase===2?4:2;
+      const q=1-b.volT/30,n=bowHalf(b);
       for(let i=-n;i<=n;i++)bossGuide(b.x,b.y+70,down+i*.22,30+22*q,q,BOSS_INK.bow);
     }
-    if(b.phase===2)for(const sx of sweepXs(Math.floor(b.t/16)+1))bossGuide(sx,b.y+40,down,24,b.t%16/16,BOSS_INK.sweep);
+    if(sweepReady(b,16-b.t%16))for(const sx of sweepXs(Math.floor(b.t/16)+1))bossGuide(sx,b.y+40,down,24,b.t%16/16,BOSS_INK.sweep);
   }else if(b.kind===1&&b.fireT<=45&&b.aimX!==undefined){
     const q=1-b.fireT/45;
     for(const dx of [-40,40]){

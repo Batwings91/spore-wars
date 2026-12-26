@@ -241,7 +241,7 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       if(dropFor({})!=='w')throw Error('missing recovery '+rank);
     }
     save.weapon=owned;
-    for(const [wave,hp,reward] of [[5,300,30],[10,360,35],[15,380,40],[20,390,45],[25,450,50]]){
+    for(const [wave,hp,reward] of [[5,300,30],[10,360,35],[15,380,40],[20,700,45],[25,1050,50]]){
       newRun();level=wave;spawnBoss();
       const pod={lethal:true};
       if(POD_TRIAL||boss.hp!==hp||shotDamage(pod,boss)!==hp/10)throw Error('pod impact '+wave);

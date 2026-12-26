@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 - Pass 36 boss pacing
+- Spaced Battleship turret shots, removed its normal escorts and separated the seven-shot fan from the sweep. Preserved replay opening pressure.
+- Extended only the Warden and Brood Mother fights. Preserved warnings, guard duration, pod limits and bay destruction.
+- Added campaign checks and recorded matched pilots, gun comparisons and remaining replay and no-purchase risks in TESTING.md.
+
 ## 2026-12-26 - Pass 35 formation pacing and replay variety
 - Added staggered pairs, chevrons, columns, pincers and gapped lines between existing groups. Foundry support banks away. Losing a ship restores breathing room. Replay varies the flanking window and retains the original middle-sector roster.
 - Protected split and Lattice choices. Kept bosses, collision rules, drop tables, equipment, debug starts and save format intact.

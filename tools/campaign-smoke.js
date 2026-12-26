@@ -232,7 +232,7 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     const volley=JSON.stringify(eshots);render();render();
     if(JSON.stringify(eshots)!==volley)throw Error('shot draw mutation '+k);
     if(k===0){
-      b.phase=2;b.t=15;b.turrets[0].ct=1;eshots=[];render();updateBoss();render();
+      b.phase=2;b.t=15;b.volT=90;b.turrets[0].ct=1;eshots=[];render();updateBoss();render();
       if(eshots.length!==2||eshots[0].weapon!=='turret'||eshots[1].weapon!=='sweep')throw Error('secondary fire');
     }
     if(k===4&&eshots.some(s=>Math.abs(s.x-(PX+32+(b.gap+.5)*(PW-64)/7))<(PW-64)/7))throw Error('blocked gap');
@@ -356,12 +356,41 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
         for(let i=0;i<90;i++)update();
         if(enemies.filter(e=>e.flank&&e.ct===Infinity).length!==2)throw Error('flank exit');
       }
+      for(const phase of [1,2]){
+        newRun(loop);mode='play';level=5;spawnBoss();t=239;fireT=999;
+        boss.y=boss.ty;boss.phase=phase;boss.turrets[0].ct=1;
+        update();
+        if(enemies.length!==2*loop)throw Error('Battleship escorts '+phase);
+        const shot=eshots.find(s=>s.weapon==='turret');
+        if(!shot||Math.abs(Math.hypot(shot.vx,shot.vy)-(loop?2.2:1.9))>1e-6||
+           boss.turrets[0].ct!==(loop?(phase===1?130:85):180))throw Error('turret rhythm');
+      }
       for(let k=0;k<5;k++){
         newRun(loop);mode='play';level=5*(k+1);spawnBoss();
         const b=boss;b.y=b.ty;b.phase=2;b.t=15;
+        if(shotDamage({lethal:true},b)!==Math.floor(b.hpMax/10))throw Error('rocket cap '+k);
         b.fireT=b.volT=1;b.aimX=ship.x;b.aimY=ship.y;b.gap=3;
         updateBoss();
-        if(k===0&&eshots.filter(s=>s.weapon==='sweep').length!==1+loop)throw Error('mirror sweep');
+        if(k===0){
+          if(eshots.filter(s=>s.weapon==='sweep').length!==2*loop)throw Error('mirror sweep');
+          const bows=eshots.filter(s=>s.weapon==='bow');
+          if(bows.length!==7+2*loop)throw Error('bow width');
+          const original=bossGuide;
+          try{
+            for(const countdown of [1,30,31,32,106,107,150]){
+              const fan=[],lanes=[];
+              bossGuide=(x,y,a,len,q,ink)=>{
+                if(ink===BOSS_INK.bow)fan.push(a);
+                if(ink===BOSS_INK.sweep)lanes.push(x);
+              };
+              b.t=15;b.volT=countdown;eshots=[];drawBossGuides(b);updateBoss();
+              const fired=eshots.filter(s=>s.weapon==='sweep').map(s=>s.x);
+              const expected=loop?2:countdown>=32&&countdown<=106?1:0;
+              if(fired.length!==expected||String(fired)!==String(lanes))throw Error('sweep cue '+countdown);
+              if(fan.length!==(countdown<=30?bows.length:0)||fan.some((a,i)=>Math.abs(a-Math.atan2(bows[i].vy,bows[i].vx))>1e-6))throw Error('bow cue');
+            }
+          }finally{bossGuide=original;}
+        }
         if(k===1&&eshots.length!==6+4*loop)throw Error('rail width');
         if(k===2&&(!enemies.length||!!enemies[0].ct!==!!loop))throw Error('armed escort');
         if(k===3&&(eshots.length!==4+2*loop||eshots.some(s=>s.x<PX+PW/3)))throw Error('fang lanes');

@@ -29,6 +29,10 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 36 - boss pacing
+
+On normal difficulty the Battleship fires slower, staggered turret shots without escorts. Its second phase sends seven shots in a fan and leaves a break in the sweep around each volley. Harder Replay keeps the original opening boss. The Tendril Warden and Brood Mother last longer in both modes. Watch the safe lanes and destroy the launch bays to slow the final attack.
+
 ## Pass 35 - supporting formations
 
 Look for staggered pairs, columns, Vs, pincers and lines with a centre gap. Opening support ships bank away before the lower lane. Losing a ship in the Foundry restores the earlier spacing for subsequent groups and stops extra flights there. Harder Replay varies when its flanking frigates arrive. Boss attacks and equipment prices are unchanged.
