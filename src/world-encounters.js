@@ -190,7 +190,9 @@ function spiderFreeEdge(preferred){
   return wallFauna.some(e=>e.kind==='spider'&&e.side===-preferred)?-preferred:preferred;
 }
 function updateSpiders(){
-  if(faunaSuppressed()||level<1||level>4){wallFauna=[];return;}
+  // Let the player settle into wave four before the first climb.
+  if(level<4)spiderTimer=200;
+  if(faunaSuppressed()||level!==4){wallFauna=[];return;}
   if(--spiderTimer<=0&&!wallFauna.length){
     for(const side of [spiderSide,-spiderSide]){
       const x=side===1?PX+34:PX+PW-34;

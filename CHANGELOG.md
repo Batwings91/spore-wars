@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Calmer opening waves
+
+- Deferred Foundry spiders to wave 4 and spaced ground sentries further apart on waves 1–3. Kept firing, rewards and bosses unchanged.
+- Extended world smoke and compared 240 matched pairs of simulated runs. Novice-like first Exchange visits rose from 2 to 33 in 100. See TESTING.md for all profiles.
+
 ## 2026-12-25 — Fleet Lost and lance controls
 
 - Protected Continue with a 30-tick input delay on defeat and after initials. Fleet Lost now shows the cheapest remaining permanent upgrade, cost and shortfall. Workshop opens on that item.

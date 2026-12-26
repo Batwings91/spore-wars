@@ -12,13 +12,25 @@ Check waves 5, 10, 15, 20 and 25 for one spoken name per warning. Compare the sp
 
 World smoke checks shot pass-through, one hit per passing shot, lance and bomb damage, the missing damage atlas, fixture recycling and the six-core ceiling in each industrial sector. Check waves 1 and 6 visually for slowing, sparks, broken blades and grounded ram wrecks.
 
+## Pass 22 opening comparison
+
+Use the supplied Opus playability archive's harness/simcore.js in a fresh browser context with animation frames disabled and assets ready. Run SIM.run({seed,skill,buy:'pods'}) without alt.js on 1960c60 and the changed build. Seeds 1–100 for novice and competent, 1–40 for expert. No Continue or doubled rewards. Count the first boss via bosses.length, the Exchange via shops.length and completion via end === 'complete'.
+
+| Bot | First boss | First Exchange | Campaign wins | Median sector 1 cores including deaths |
+| --- | --- | --- | --- | --- |
+| Novice (100) | 10 → 84 | 2 → 33 | 0 → 0 | 54 → 74.5 |
+| Competent (100) | 87 → 100 | 66 → 94 | 12 → 40 | 107.5 → 103 |
+| Expert (40) | 40 → 40 | 40 → 40 | 39 → 40 | 115 → 100.5 |
+
+These simulated results compare builds. Verify the first boss difficulty and first purchase with human players.
+
 ## Pass 17 balance comparison
 
 Run `node tools/balance.js example 30` against the served game with Playwright on NODE_PATH. The JSON in tools/smoke-out uses 30 seeds per policy. It records one row per reached sector. Normal damage covers a simple collector, predictive steering with no purchases, pre-equipped pods and two purchase orders. Two invulnerable controls isolate income and affordability across all 25 waves. Only compare completion rates under normal damage. Ticks count active combat, excluding descent and death. No Continue, sale, retained currency or Double Cores. Check natural difficulty and whether new equipment feels rewarding in human play separately.
 
 ## Foundry wall spiders
 
-World smoke checks the first climb, clearance, pause and missing artwork, fixed aim, shot count, withdrawal, rocket targeting, debris, reward, boss suppression and a shorter climb with close-range suppression. Watch the left edge of wave 1 and check that the turret turns and glows before firing. Compare both industrial sectors with reduced effects enabled. Fans, lamps and rams should stop cycling while attacks remain visible.
+World smoke checks the first climb, clearance, pause and missing artwork, fixed aim, shot count, withdrawal, rocket targeting, debris, reward, boss suppression and a shorter climb with close-range suppression. Check waves 1–3 for no spiders and slower ground spawns. Watch the left edge of wave 4 and check that the turret turns and glows before firing. Compare both industrial sectors with reduced effects enabled. Fans, lamps and rams should stop cycling while attacks remain visible.
 
 ## Early progression and combat
 

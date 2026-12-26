@@ -118,7 +118,11 @@ function fireBomb(){if(paused||sectorPending||bombs<=0||bombFx>0)return;bombHint
   bombLattice(6);
   ground=ground.filter(e=>e.hp>0);
   enemies=enemies.filter(e=>e.hp>0);eshots=[];bombBoss();}
-function update(){t++;scroll=(scroll+1.8)%TH;
+function update(){
+  // Use the incoming wave and clock, before a formation can advance the wave.
+  // Stretch only the final 100 ticks between ground emplacements.
+  if(level>=1&&level<=3&&groundTimer<100&&t%2===0)groundTimer++;
+  t++;scroll=(scroll+1.8)%TH;
   if(chainT>0&&--chainT===0)chain=0;
   let dx=0,dy=0;if(keys.l)dx-=1;if(keys.r)dx+=1;if(keys.u)dy-=1;if(keys.d)dy+=1;
   if(ptr.down){dx+=(ptr.x-ptr.lx)*4.6/spd();dy+=(ptr.y-ptr.ly)*4.6/spd();ptr.lx=ptr.x;ptr.ly=ptr.y;}

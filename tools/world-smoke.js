@@ -132,7 +132,19 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(faunaCount!==1||wallFauna[0].x>LW/2)throw Error('flower retry');
   `);
   await check(`
-    newRun();mode='play';level=1;worldStage=worldFrom=0;groundTimer=240;
+    for(const wave of [1,2,3,4]){
+      newRun();mode='play';level=wave;waveT=fireT=999;t=0;
+      groundTimer=99;spiderTimer=1;
+      for(let i=0;i<99;i++)update();
+      if(wave===4){
+        if(!groundCount||!wallFauna.length)throw Error('wave four cadence');
+      }else{
+        if(groundCount||wallFauna.length||groundTimer!==50)throw Error('opening pressure '+wave);
+        for(let i=0;i<99;i++)update();
+        if(groundCount!==1||wallFauna.length||spiderTimer!==200)throw Error('opening sentry '+wave);
+      }
+    }
+    newRun();mode='play';level=4;worldStage=worldFrom=0;groundTimer=240;
     function advance(n){
       for(let i=0;i<n;i++){
         updateWorld();updateGround();updateWallFauna();
