@@ -50,7 +50,8 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   const raf=await evalJs('new Promise(r=>{let n=0;const t0=performance.now();(function f(){n++;performance.now()-t0<1000?requestAnimationFrame(f):r(n)})()})');
   console.log('rAF per second:',raf);if(raf<30)errors.push('rAF starved: '+raf+'/s (is the page visible/headless?)');
   await shot('01-boot');
-  await key('Enter');await sleep(900);await shot('02-title');
+  for(let i=0;i<60&&!await evalJs("mode==='title'&&t>12");i++)await sleep(100);
+  if(!await evalJs("mode==='title'"))throw Error('automatic title');await shot('02-title');
   await key('ArrowUp');await key('Enter');await sleep(300);
   if(!await evalJs("mode==='title'&&titleScores&&!!IMG.title_mark"))throw Error('Title artwork or score panel missing');
   await shot('02b-scores');await key('Escape');await sleep(300);
@@ -71,7 +72,8 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   // Game over: wave 4 gives an immediate boss; the ship never moves. Dead when the SHIPS box holds no ship pixels.
   await go(BASE+'?wave=4');
   await evalJs("save.weapon=0;save.shield=0;save.rockets=0;save.orb=0;save.sideLaser=0;persist()");
-  await key('Enter');await sleep(600);await key('Enter');await evalJs('fireT=99999;shots=[]');
+  if(await evalJs("mode==='boot'"))await key('Enter');
+  await sleep(600);await key('Enter');await evalJs('fireT=99999;shots=[]');
   const shipsPixels=()=>evalJs(`(()=>{const c=document.querySelector('canvas');const d=c.getContext('2d').getImageData(36,258,124,30).data;let n=0;for(let i=0;i<d.length;i+=4)if(Math.abs(d[i]-14)+Math.abs(d[i+1]-28)+Math.abs(d[i+2]-41)>60)n++;return n;})()`);
   let dead=false;for(let i=0;i<40&&!dead;i++){await sleep(3000);const n=await shipsPixels();dead=n<10;console.log('run tick',i,'ship pixels',n,'dead?',dead);}
   if(!dead)errors.push('ship never died within 120 s at ?wave=4');

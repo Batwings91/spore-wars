@@ -6,6 +6,13 @@ function clearScene(){SFX.stopContacts();orbActive=false;resetGround();resetWorl
 function quitRun(){clearScene();bankRunProgress();considerHighScore(score);setPaused(false);mode='title';t=0;SFX.bossTheme(false);}
 function continueRun(){resetGround();resetWorldEncounters();resetRockets();resetSideLasers();chain=0;chainT=0;usedContinue=true;mode='play';lives=2;shield=save.shield;ship.hull=ship.hullDisplay=MAX_HULL;ship.inv=120;eshots=[];enemies=[];flash=6;}
 
+const BOOT_SEEN='640k.sporewars.bootSeen';
+let returningPilot=false;
+try{returningPilot=localStorage.getItem(BOOT_SEEN)==='1';}catch(e){}
+function enterTitle(){
+  mode='title';t=0;tapped=false;ptr.down=false;
+  try{localStorage.setItem(BOOT_SEEN,'1');}catch(e){}
+}
 newRun();
 ads.configure({onAdState:on=>{adPlaying=on;tapped=false;ptr.down=false;for(const k in keys)keys[k]=false;},onMuteChange:SFX.setExternalMute});
 let lastT=0,acc=0;
@@ -31,18 +38,22 @@ function frame(now){
 }
 function stepLogic(){const gameplay=(mode==='play'||mode==='travel')&&(!paused||focusPaused)&&!adPlaying;ads.setGameplay(gameplay);if(adPlaying){SFX.music(false);tapped=false;return;}if(rewardNoticeT>0){rewardNoticeT--;if(rewardNoticeT===0)rewardNotice='';}if(!paused)ship.hullDisplay+=Math.max(-0.08,Math.min(0.08,ship.hull-ship.hullDisplay));if(exitWait>0)exitWait--;blink++;if(mode!=='play'&&!paused){t++;if(mode!=='sector')scroll=(scroll+0.9)%TH;}
   if(shake>0)shake--;if(flash>0)flash--;
-  if(mode==='boot'){bootBeep();if(tapped&&t>60&&(assetsReady||assetsFailed)){SFX.unlock();SFX.preload();mode='title';t=0;}}
+  if(mode==='boot'){
+    if(!returningPilot)bootBeep();
+    if((assetsReady||assetsFailed)&&(returningPilot||t>=230||(tapped&&t>60)))enterTitle();
+  }
   else if(mode==='title'){
     if(tapped&&t>10){
       const i=tapSrc==='ptr'?titleButtons().findIndex(b=>ptr.x>=b.x&&ptr.x<=b.x+b.w&&ptr.y>=b.y&&ptr.y<=b.y+b.h):titleSel;
-      if(i===4){
+      if(i===4)toggleEffects();
+      else if(i===5){
         titleScores=!titleScores;
         if(!titleScores)titleSel=0;
       }else if(i===2||i===3)titleAudioAction(i,tapSrc==='ptr'?ptr.x:undefined);
-      else if(i===0||i===1||i===5){
+      else if(i===0||i===1||i===6){
         titleScores=false;titleSel=0;
         if(i===1){shopInstalled=null;mode='shop';}
-        else{newRun(i===5?1:0);mode='play';t=0;}
+        else{newRun(i===6?1:0);mode='play';t=0;}
       }
     }
   }
@@ -81,3 +92,4 @@ function render(){
   else if(mode==='shop')shopScreen();
   if(highScoreEntry)highScoreEntryScreen();}
 requestAnimationFrame(frame);
+document.getElementById("starting").hidden=true;

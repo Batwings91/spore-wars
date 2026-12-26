@@ -1,5 +1,11 @@
 # Testing
 
+## Pass 34
+
+Run node tools/flight-smoke.js with the startup suite's Chrome and Playwright setup. Set URL to a packaged copy on a cache-enabled local server for the repeat visit measurement. tools/serve.js disables caching. Check cold first content under 2 seconds at 4 and 12 Mbps, automatic title and warm repeat title under 5 seconds. The test also checks every engine tier, diagonal limits, stationary drag and shot centres across all worlds. Inspect 34-flight captures at 800 x 450. Check real touch separately.
+
+General smoke covers unattended startup. Startup smoke checks FX selection and replay on a return visit. Inspect shield text, title controls, shot outlines and pickup streaks with and without effects. Run the waves 6 and 11 performance probe with art and blocked WebP. Timings are desktop diagnostics.
+
 ## Pass 33
 
 Startup smoke covers optional initials, Continue updating a single row, rapid ending skip, replay after reload, normal launch, assisted isolation and both island lanes with six rewards and both ship widths. Inspect 33-early and 33-title at 800 × 450. General smoke checks Escape then Enter on defeat. Also try Up then Enter from unlocked Launch, a quick anonymous retry, wave 6 mandatory initials and a fresh victory with Double Cores. Check physical touch separately.

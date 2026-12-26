@@ -78,6 +78,7 @@ addEventListener('keydown',e=>{
   if(adPlaying||rewardPending){e.preventDefault();return;}
   if(deathInputLocked()){e.preventDefault();return;}
   if(highScoreEntry){e.preventDefault();if(!e.repeat)highScoreKey(e);if(!highScoreEntry&&mode==='dead')t=0;return;}
+  if(mode==='title'||mode==='boot'){SFX.unlock();SFX.preload();}
   if(e.code==='KeyM'&&!e.repeat){SFX.toggleMute();}
   if(e.code==='KeyN'&&!e.repeat){SFX.toggleMusic();}
   if(mode==='play'||mode==='travel'){
@@ -118,7 +119,7 @@ addEventListener('keydown',e=>{
   if(mode==='title'){if(e.code==='ArrowUp'||e.code==='KeyW')titleSel=(titleSel+titleButtons().length-1)%titleButtons().length;if(e.code==='ArrowDown'||e.code==='KeyS')titleSel=(titleSel+1)%titleButtons().length;}
   if(e.code==='Escape'&&!e.repeat){if(mode==='title'&&titleScores){titleScores=false;titleSel=0;}else if(mode==='shop')leaveShop();else if(mode==='dead'){deadSel=deadOptions().length-1;tapped=false;}}
   if(mode==='dead'&&e.code==='KeyC'&&!e.repeat&&!usedContinue)requestContinue();
-  if(mode==='boot'&&t>60&&(assetsReady||assetsFailed)){SFX.unlock();mode='title';t=0;}
+  if(mode==='boot'&&t>60&&(assetsReady||assetsFailed))enterTitle();
 });
 addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
 // Losing window focus pauses a live run: an alt-tabbed player should not die off-screen.
@@ -162,6 +163,7 @@ function pdown(e){
   if(e.target===turnButton)return;
   if(e.cancelable)e.preventDefault();
   if(adPlaying||rewardPending)return;
+  if(mode==='title'||mode==='boot'){SFX.unlock();SFX.preload();}
   cv.focus();
   if(!e.changedTouches){pressPoint(e);return;}
   for(const point of e.changedTouches){

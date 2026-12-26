@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 - Pass 34 opening and flight readability
+- Display Starting DOS before preloads. Automatically reach the title and skip the timed intro on return. Added title FX toggle and explicit audio unlock on gestures.
+- Limit drag speed by engine tier, retain small movements and separate action fingers. Brighten small hostile rounds and use reward-coloured streaks. Kept HUD sizes after 800 x 450 review.
+- Eight development suites passed. Disposable package builders matched, 93/93 assets credited. Packaged general, startup and flight checks passed. Chrome 4/12 Mbps first content 0.39/0.09 s, cold title 14.35/7.26 s, cached return 0.80/0.63 s. A 4 Mbps reload re-fetching HTML took 6.62 s.
+- Desktop render probe waves 6/11 in ms before to after: painted 0.72/0.54 to 0.53/0.68, fallback 0.56/0.57 to 0.85/0.84. Single samples under varying load. Physical touch and listening remain unverified. No publication.
+
 ## 2026-12-26 - Pass 33 player protection and replay access
 - Unlock Harder Replay on the title after campaign completion outside practice. Keep normal Launch and successive victory difficulty intact.
 - Protect victory from rapid skip input and require confirmation after Escape on defeat. Early defeat bests support immediate retry and optional initials.

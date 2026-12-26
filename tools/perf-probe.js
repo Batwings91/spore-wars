@@ -16,11 +16,11 @@ function finish(code){try{chrome.kill();}catch(e){}try{fs.rmSync(profile,{recurs
 (async()=>{
   let wsUrl;for(let i=0;i<50&&!wsUrl;i++){try{const l=await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();const pg=l.find(t=>t.type==='page');if(pg)wsUrl=pg.webSocketDebuggerUrl;}catch(e){}if(!wsUrl)await sleep(200);}
   if(!wsUrl)throw new Error('no CDP page target');
-  const ws=new WebSocket(wsUrl);await new Promise(r=>ws.onopen=r);let id=0;const pending={};
-  ws.onmessage=ev=>{const m=JSON.parse(ev.data);if(m.id&&pending[m.id]){pending[m.id](m.result||m.error);delete pending[m.id];}
+  const Socket=require('./cdp-socket').webSocketImpl(),ws=new Socket(wsUrl);await new Promise(r=>ws.onopen=r);let id=0;const pending={};
+  ws.addEventListener("message",ev=>{const m=JSON.parse(ev.data);if(m.id&&pending[m.id]){pending[m.id](m.result||m.error);delete pending[m.id];}
     if(m.method==='Runtime.exceptionThrown')errors.push('EXCEPTION: '+(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text));
     if(m.method==='Runtime.consoleAPICalled'&&(m.params.type==='error'||m.params.type==='warning'))errors.push(m.params.type.toUpperCase()+': '+m.params.args.map(a=>a.value??a.description).join(' '));
-    if(m.method==='Log.entryAdded'&&m.params.entry.level==='error'&&!/favicon|ERR_BLOCKED_BY_CLIENT/.test(m.params.entry.text+m.params.entry.url))errors.push('LOG: '+m.params.entry.text+' '+(m.params.entry.url||''));};
+    if(m.method==='Log.entryAdded'&&m.params.entry.level==='error'&&!/favicon|ERR_BLOCKED_BY_CLIENT/.test(m.params.entry.text+m.params.entry.url))errors.push('LOG: '+m.params.entry.text+' '+(m.params.entry.url||''));});
   const send=(method,params={})=>new Promise(r=>{const i=++id;pending[i]=r;ws.send(JSON.stringify({id:i,method,params}));});
   await send('Page.enable');await send('Runtime.enable');await send('Log.enable');await send('Network.enable');
   const evalJs=async expr=>(await send('Runtime.evaluate',{expression:expr,returnByValue:true,awaitPromise:true})).result?.value;
@@ -39,10 +39,12 @@ function finish(code){try{chrome.kill();}catch(e){}try{fs.rmSync(profile,{recurs
     await send('Network.setBlockedURLs',{urls:['*crazygames-sdk-v3.js',...(blocked?['*.webp']:[])]});
     for(const w of WAVES){
       await go(BASE+'?god=1&wave='+w);
-      for(const mode of ['boot','title']){
+      if(await evalJs("mode==='boot'"))await key('Enter');
+      {
+        const mode='title';
         let ready=false;
         for(let i=0;i<160&&!ready;i++){
-          ready=await evalJs(`typeof mode!=='undefined' && mode==='${mode}' && assetsReady && t>60`);
+          ready=await evalJs(`typeof mode!=='undefined' && mode==='${mode}' && (assetsReady||assetsFailed) && t>60`);
           if(!ready)await sleep(250);
         }
         if(!ready)throw Error('Timed out waiting for '+mode+': '+errors.join(' '));

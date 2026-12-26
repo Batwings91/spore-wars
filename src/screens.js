@@ -238,7 +238,7 @@ function titleButtons(){
   if(save.replay!==1)return TITLE_BUTTONS;
   return [{...TITLE_BUTTONS[0],w:139},...TITLE_BUTTONS.slice(1),{x:185,y:178,w:155,h:38}];
 }
-const TITLE_BUTTONS=[{x:40,y:178,w:300,h:38},{x:40,y:224,w:300,h:32},{x:40,y:262,w:300,h:24},{x:40,y:290,w:300,h:24},{x:402,y:285,w:210,h:29}]; // audio rows end at x=340 so they clear the hangar art
+const TITLE_BUTTONS=[{x:40,y:178,w:300,h:38},{x:40,y:224,w:300,h:32},{x:40,y:262,w:300,h:24},{x:40,y:290,w:300,h:24},{x:350,y:285,w:146,h:29},{x:502,y:285,w:116,h:29}]; // audio rows end at x=340 so they clear the hangar art
 function titleAudioAction(i,x){const k=i===2?'sound':'music';
   if(x===undefined||x<164){if(i===2)SFX.toggleMute();else SFX.toggleMusic();}
   else if(x<188){SFX.setVolume(k,SFX.getVolume(k)-0.1);SFX.preview(k);}
@@ -297,7 +297,7 @@ function titleScreen(){
   const status=saveStatus();
   hangarText(status||'B E Y O N D   T H E   L A S T   M A C H I N E',190,160,10,status?'#ffd685':'#abcee0','center',600,292);
   if(titleScores)drawHighScoreTable(402,31,210,247,21);
-  const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'Sound off':'Sound on',SFX.isMusicMuted()?'Music off':'Music on',titleScores?'CLOSE SCORES':'HIGH SCORES','HARDER REPLAY'];
+  const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'Sound off':'Sound on',SFX.isMusicMuted()?'Music off':'Music on',reduceEffects?'FX: REDUCED':'FX: FULL',titleScores?'CLOSE SCORES':'HIGH SCORES','HARDER REPLAY'];
   titleButtons().forEach(({x,y,w,h},i)=>{
     const hot=titleSel===i,cy=y+h/2,audio=i===2||i===3;
     const fill=ctx.createLinearGradient(X(x),0,X(x+w),0);

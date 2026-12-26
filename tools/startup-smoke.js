@@ -39,7 +39,7 @@ const valid={weapon:1,engine:2,shield:1,cores:91,best:200,rockets:1,orb:1,sideLa
       });
       assert.equal(info.ready,!(missing||stall));
       assert.equal(info.hasArt,info.ready);
-      await p.keyboard.press('Enter');
+      if(await p.evaluate(()=>mode==='boot'))await p.keyboard.press('Enter');
       await p.waitForFunction("mode==='title'&&t>12");
       await p.keyboard.press('Enter');
       await p.waitForFunction("mode==='play'&&level>0");
@@ -101,10 +101,13 @@ const valid={weapon:1,engine:2,shield:1,cores:91,best:200,rockets:1,orb:1,sideLa
         return [mode,highScores.length,highScores[0].initials,highScores[0].score,save.replay];
       }),['victory',1,'ABC',900,1]);
       await p.reload();
-      await p.waitForFunction('assetsReady&&t>60');
-      await p.keyboard.press('Enter');
+      await p.waitForFunction('assetsReady&&returningPilot');
       await p.waitForFunction("mode==='title'&&t>15");
       await p.screenshot({path:'tools/smoke-out/33-title.png'});
+      await p.mouse.click(515,375);
+      await p.waitForFunction('reduceEffects');
+      await p.mouse.click(515,375);
+      await p.waitForFunction('!reduceEffects');
       await p.mouse.click(325,245);
       await p.waitForFunction("mode==='play'&&level===1");
       assert.equal(await p.evaluate(()=>campaignLoop),1);

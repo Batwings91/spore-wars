@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Spore Wars</title>
-<link rel="preload" as="image" href="assets/title_mark.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/menu_hangar.webp" fetchpriority="high">
-<link rel="preload" as="image" href="assets/world_foundry.webp" fetchpriority="high">
 <!-- SDK preview only. The standard package is self-contained. -->
 <!--<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>-->
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
   canvas{display:block;flex:none;background:#000;outline:none}
+  #starting{position:fixed;inset:0;z-index:1;background:#020509;color:#c1cdd4;padding:6vh 7vw;font:clamp(16px,2.35vw,36px) Consolas,monospace;pointer-events:none}
   #turn{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;
     padding:9px 18px;border:1px solid #548994;border-radius:18px;background:#0b202e;color:#bcf9ff;font:600 14px "Segoe UI",sans-serif}
 </style>
 </head>
 <body>
+<div id="starting" role="status">Starting DOS...</div>
+<link rel="preload" as="image" href="assets/title_mark.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/menu_hangar.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/world_foundry.webp" fetchpriority="high">
 <!-- Game code lives in src/*.js, loaded in this order (see ARCHITECTURE.md). tools/build.js inlines them for dist/. -->
 <div id="wrap"><canvas id="c" width="1920" height="1080" tabindex="0" aria-label="Spore Wars"></canvas></div>
 <button id="turn" type="button" hidden>Rotate game</button>

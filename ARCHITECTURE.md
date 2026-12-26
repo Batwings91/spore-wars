@@ -182,6 +182,12 @@ The header counts permanent tiers owned across non-virtual items. Multi-tier equ
 
 Boss rounds and muzzle flashes use the deferred boss_ordnance sheet with procedural fallbacks. Wall flowers pivot around a fixed stem. Wave 18 clips a faint tissue backing to the collision steps behind the feathered ribs.
 
+## Pass 34 opening and flight
+
+The HTML status covers the canvas while scripts arrive. main.js hands off to the DOS canvas and opens the title after 230 ticks or a ready skip. The separate 640k.sporewars.bootSeen preference bypasses the timed sequence on future loads. Both paths wait for the existing opening success or fallback signal. Keyboard and pointer gestures unlock audio. Title FX shares the pause preference.
+
+The combined drag vector retains 4.6 gain up to 3.5 times current engine speed per update, including diagonals. Excess displacement is discarded. Keyboard-only speed is unchanged. Pickup streaks use the reward colour and disappear in reduced effects. Small hostile shots receive a dark rim and warm core at the collision centre. Painted sentry and boss ordnance retain their existing treatment. Collision sizes and attack logic are unchanged.
+
 ## Opening art and recovery
 
 The DOS prompt waits for the opening group in core.js to settle, with a nine-second timeout. Later groups load independently of the prompt, with the finale last. Timed-out images can still replace fallbacks. The reported HTML size excludes external artwork.

@@ -77,7 +77,7 @@ function addDamageFloat(x,y,damage,bio=false,target){
   Object.assign(floats[floats.length-1],{damage,target});
 }
 function pickupEvent(text,col){evt=50;evtText=text;evtCol=col;slow=10;rings.push({x:ship.x,y:ship.y,r:10,col,life:30});
-  for(let i=0;i<14;i++)booms.push({x:ship.x,y:ship.y,vx:Math.cos(i/14*6.283)*4,vy:Math.sin(i/14*6.283)*4,life:18,col});}
+  for(let i=0;i<14;i++)booms.push({x:ship.x,y:ship.y,vx:Math.cos(i/14*6.283)*4,vy:Math.sin(i/14*6.283)*4,life:18,col,kind:'pickup'});}
 // Recessed machinery never absorbs a shot meant for a live enemy.
 // Stashes are authored per passing fixture, independent of enemy drop RNG.
 function hitMachine(m,damage){
@@ -137,7 +137,13 @@ function update(){
   t++;scroll=(scroll+1.8)%TH;
   if(chainT>0&&--chainT===0)chain=0;
   let dx=0,dy=0;if(keys.l)dx-=1;if(keys.r)dx+=1;if(keys.u)dy-=1;if(keys.d)dy+=1;
-  if(ptr.down){dx+=(ptr.x-ptr.lx)*4.6/spd();dy+=(ptr.y-ptr.ly)*4.6/spd();ptr.lx=ptr.x;ptr.ly=ptr.y;}
+  if(ptr.down){
+    // Keep precise drags direct. Limit a flick by engine tier, including diagonals.
+    const gain=4.6/spd();
+    dx+=(ptr.x-ptr.lx)*gain;dy+=(ptr.y-ptr.ly)*gain;
+    const limit=Math.max(1,Math.hypot(dx,dy)/3.5);
+    dx/=limit;dy/=limit;ptr.lx=ptr.x;ptr.ly=ptr.y;
+  }
   if(dx&&dy&&!ptr.down){dx*=0.707;dy*=0.707;}
   const previousX=ship.x;
   const shipEdge=sideLaserOwned()?58:30;ship.x=Math.max(PX+shipEdge,Math.min(PX+PW-shipEdge,ship.x+dx*spd()));ship.y=Math.max(34,Math.min(LH-34,ship.y+dy*spd()));
@@ -845,6 +851,15 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   for(const s of shots)drawFlightShot(s);
   for(const b of booms){
     if(b.kind==='exp_ring'&&IMG.arrival){if(IMG.detonation&&!reduceEffects)drawDetonation(b);continue;}
+    if(b.kind==='pickup'){
+      if(!reduceEffects){
+        ctx.save();ctx.globalAlpha=b.life/18;ctx.lineCap='round';
+        ctx.strokeStyle=b.col;ctx.lineWidth=X(1.5);ctx.beginPath();
+        ctx.moveTo(X(b.x),X(b.y));ctx.lineTo(X(b.x-b.vx*1.6),X(b.y-b.vy*1.6));ctx.stroke();
+        ctx.restore();
+      }
+      continue;
+    }
     if(b.kind==='deathWave'){drawDeathWave(b);continue;}
     if(b.kind==='husk'){drawHusk(b);continue;}
     if(b.bio&&b.kind!=='impact'){drawRupture(b);continue;}
@@ -885,6 +900,20 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
     if(s.ground){if(s.bio&&drawOrganicProjectile(s,4.5))continue;ctx.fillStyle=s.bio?'#e58cbd':'#efb65d';ctx.beginPath();ctx.arc(X(s.x),X(s.y),X(4.5),0,Math.PI*2);ctx.fill();ctx.fillStyle=s.bio?'#67334e':'#784b28';ctx.beginPath();ctx.arc(X(s.x-1),X(s.y+1),X(2),0,Math.PI*2);ctx.fill();continue;}
     if(IMG.alien_parts){drawAlienPlasma(s);continue;}
     const nm=s.blue?'plasma_blue':'plasma_red';for(let k=1;k<=3;k++){if(!img(nm,s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,1-k*0.2,0.35-k*0.1))blit(PLASMA[1],s.x-s.vx*k*1.5,s.y-s.vy*k*1.5,3-k*0.6);}ctx.globalAlpha=1;if(!img(nm,s.x,s.y,1+(t%8<4?0.1:0)))blit(PLASMA[t%8<4?0:1],s.x,s.y,3);}
+  // Reinforce small hostile heads over both dark machinery and pale ribs.
+  // Preserve the bespoke boss ordnance and the larger painted sentry rounds.
+  ctx.save();
+  for(const s of eshots){
+    if(s.weapon||(s.ground&&!s.bio&&IMG.ordnance))continue;
+    const x=X(s.x),y=X(s.y);
+    ctx.beginPath();ctx.arc(x,y,X(5.5),0,Math.PI*2);
+    ctx.strokeStyle='#250c21';ctx.lineWidth=X(1.5);ctx.stroke();
+    ctx.beginPath();ctx.arc(x,y,X(4),0,Math.PI*2);
+    ctx.fillStyle=s.bio?'#ff8546':'#ff5341';ctx.fill();
+    ctx.beginPath();ctx.arc(x,y,X(2.5),0,Math.PI*2);
+    ctx.fillStyle='#fffada';ctx.fill();
+  }
+  ctx.restore();
   for(const r of rings){if(r.big&&IMG.arrival){drawMegaWave(r);continue;}ctx.globalAlpha=r.life/(r.big?46:30);ctx.strokeStyle=r.col;ctx.lineWidth=r.big?6:3;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r),0,6.283);ctx.stroke();if(r.big){ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(r.x),X(r.y),X(r.r*0.7),0,6.283);ctx.stroke();}}ctx.globalAlpha=1;
   for(const f of floats){ctx.globalAlpha=Math.min(1,f.life/20);txt(f.txt,f.x+1,f.y+1,C.s0,f.big?22:13,'center');txt(f.txt,f.x,f.y,f.col,f.big?22:13,'center');}ctx.globalAlpha=1;
   drawShip();ctx.restore();}

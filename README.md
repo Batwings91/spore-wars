@@ -29,6 +29,12 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 34 - opening, controls and visibility
+
+The first visit shows Starting DOS immediately, then opens the title automatically when the sequence and opening art are ready. Press a key or tap to skip once ready. Return visits bypass the sequence when browser storage is available. Use FX on the title or the pause menu to reduce flashes and shake.
+
+Drag or use arrows/WASD to steer. Small drags keep their precision. Faster swipes are limited by the fitted engine. Warm, bright-centred rounds are hostile. Short coloured streaks mark pickups.
+
 ## Pass 33 — replay and retries
 
 Complete wave 25 outside practice to unlock Harder Replay on the title in this browser. Press Up from Launch or tap Harder Replay to start the first harder campaign. Winning again still offers a tougher run directly from victory. Launch always starts normal difficulty.
