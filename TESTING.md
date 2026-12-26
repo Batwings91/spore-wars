@@ -1,5 +1,26 @@
 # Testing
 
+## Pass 35
+
+Campaign smoke checks every ordinary wave in both modes, group counts, exactly one replay flanking pair, flight timing, pause, bank-away exit, opening recovery, crowded fields, split and Lattice suppression. Inspect support-wave-2/6/16/24 and support-turn-fallback. Play waves 2 and 3 with all ships and after a loss. Check the approach to the wave 18 split and the wave 19 crossfire on replay with a human player.
+
+Comparison with fdee03e using fast.js and bot.js from the 26 December Opus archive. Create a fresh loader per seed, pass an empty kit on normal and all ten tiers on replay loop 1. Use the balanced purchase order in batch.js, no Continue or doubling. Seeds 1-60 for novice, learner and replay learner. Seeds 1-30 for casual and competent. Count the first Exchange via earn, wins via victory. Quiet is summed quiet ticks divided by summed wave ticks. Density is summed en divided by summed ticks for ordinary waves 6-24. The harness counts air, ground and wall enemies, omitting the island and Lattice. These keyboard simulations do not estimate human success.
+
+| Measure | Pass 34 | Pass 35 |
+| --- | ---: | ---: |
+| Novice first Exchange | 40/60 | 38/60 |
+| Learner first Exchange | 59/60 | 58/60 |
+| Learner wins | 13/60 | 14/60 |
+| Casual wins | 29/30 | 29/30 |
+| Competent wins | 30/30 | 30/30 |
+| Replay learner wins | 11/60 | 8/60 |
+| Replay learner losses on 18-19 | 36/60 | 35/60 |
+| Casual quiet share waves 2 / 3 | 36% / 45% | 13% / 14% |
+| Competent quiet share waves 2 / 3 | 36% / 47% | 14% / 15% |
+| Later density casual / competent / learner | 1.50 / 1.44 / 1.66 | 1.89 / 1.83 / 2.09 |
+
+Upper middle first-sector earnings among casual arrivals rose from 114 to 125. The upper middle gun on Battleship arrival stayed Storm. More kills can accelerate upgrades and income despite unchanged drop rules. Stronger pilots remain just below the proposed two-target average. Retain the recovery and route gaps pending human review. Discard intermediate replay results with duplicate flank spawns.
+
 ## Pass 34
 
 Run node tools/flight-smoke.js with the startup suite's Chrome and Playwright setup. Set URL to a packaged copy on a cache-enabled local server for the repeat visit measurement. tools/serve.js disables caching. Check cold first content under 2 seconds at 4 and 12 Mbps, automatic title and warm repeat title under 5 seconds. The test also checks every engine tier, diagonal limits, stationary drag and shot centres across all worlds. Inspect 34-flight captures at 800 x 450. Check real touch separately.

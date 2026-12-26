@@ -310,6 +310,41 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("if(!highScoreEntry)throw Error('victory high-score entry');highScoreEntry.letters=['T','S','T'];submitHighScore();render()");await shot('campaign-victory');
   await check("const w=level;for(let i=0;i<200;i++)stepLogic();if(level!==w||mode!=='victory')throw Error('end must wait');chooseSector(0);if(mode!=='play'||level!==0||worldStage!==0||campaignLoop!==1||bankedCores!==0)throw Error('hard replay reset');spawnWave();if(enemies[0].hp!==2)throw Error('harder HP');mode='victory';chooseSector(1);if(mode!=='title')throw Error('victory menu');newRun();if(campaignLoop)throw Error('normal launch resets challenge');");
   await check(`
+    for(const loop of [0,1]){
+      for(let w=1;w<=25;w++){
+        if(w%5===0)continue;
+        newRun(loop);mode='play';level=w;resetWorld(w);
+        const schedule=SUPPORT_FLIGHTS[w-1];
+        if(schedule.length!==AUTHORED_WAVES[w-1].length-1)throw Error('schedule '+w);
+        let flanks=0;
+        for(let i=0;i<=schedule.length;i++){
+          enemies=[];spawnFormationGroup();
+          flanks+=enemies.filter(e=>e.flank).length;
+          if(i===schedule.length)break;
+          enemies=[];supportFlight();
+          const expected=loop&&(i+1===REPLAY_GROUP[w-1]||(w>=11&&w<=19))?0:schedule[i]==='-'?0:FLIGHT_SHAPES[schedule[i]].length;
+          if(enemies.length!==expected||enemies.some(e=>e.x<PX+R[e.k]||e.x>PX+PW-R[e.k]||e.hp!==Math.ceil(ENEMY_HP[e.k]*(1+loop*.25))))throw Error('flight '+w);
+        }
+        if(flanks!==2*loop)throw Error('flank count '+w);
+      }
+    }
+    newRun();level=2;mode='play';formationGroup=1;waveT=formationInterval()/2+1;fireT=999;groundTimer=999;
+    update();if(enemies.length!==2)throw Error('support timing');
+    const escort=enemies[0];setPaused(true);stepLogic();setPaused(false);
+    if(escort.t!==1)throw Error('paused escort');
+    waveT=999;for(let i=0;i<260;i++)update();
+    if(!escort.retreat||enemies.includes(escort)||score||kills)throw Error('banking exit');
+    newRun();level=2;formationGroup=1;lives=2;supportFlight();
+    if(enemies.length||formationInterval()!==240)throw Error('opening recovery');
+    newRun();level=3;formationGroup=1;lives=2;supportFlight();
+    if(enemies.length||formationInterval()!==300)throw Error('bomber recovery');
+    newRun();level=6;formationGroup=1;enemies=[{},{},{},{}];supportFlight();
+    if(enemies.length!==4)throw Error('crowded flight');
+    newRun();level=23;formationGroup=1;spawnBroodLattice();
+    broodLattice.nodes[LATTICE_INTERACTIVE[0]].state='tell';supportFlight();
+    if(enemies.length)throw Error('lattice reinforcement');
+    newRun();level=18;formationGroup=1;spawnRouteSegment();supportFlight();
+    if(enemies.length)throw Error('split reinforcement');
     for(const loop of [1,0]){
       newRun(loop);mode='play';level=1;formationGroup=2;spawnFormationGroup();
       enemies=enemies.filter(e=>e.flank);
@@ -334,6 +369,12 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       }
     }
   `);
+  await check("newRun();mode='play';level=3;resetWorld(3);worldNotice=hint=0;formationGroup=1;fireT=groundTimer=waveT=999;supportFlight();for(let j=0;j<75;j++)update();if(!enemies.some(e=>e.retreat))throw Error('turn');const art=IMG.foundry_fleet;try{delete IMG.foundry_fleet;render()}finally{IMG.foundry_fleet=art}");
+  await shot('support-turn-fallback');
+  for(const w of [2,6,16,24]){
+    await check("newRun();mode='play';level="+w+";resetWorld(level);worldNotice=hint=0;formationGroup=1;fireT=groundTimer=999;waveT=999;supportFlight();for(let j=0;j<90;j++)update();render()");
+    await shot('support-wave-'+w);
+  }
   await check("newRun();mode='play';level=25;sectorPending=true;completeSector();t=120");
   await key('Enter');
   await check(`

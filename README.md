@@ -29,6 +29,10 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 35 - supporting formations
+
+Look for staggered pairs, columns, Vs, pincers and lines with a centre gap. Opening support ships bank away before the lower lane. Losing a ship in the Foundry restores the earlier spacing for subsequent groups and stops extra flights there. Harder Replay varies when its flanking frigates arrive. Boss attacks and equipment prices are unchanged.
+
 ## Pass 34 - opening, controls and visibility
 
 The first visit shows Starting DOS immediately, then opens the title automatically when the sequence and opening art are ready. Press a key or tap to skip once ready. Return visits bypass the sequence when browser storage is available. Use FX on the title or the pause menu to reduce flashes and shake.

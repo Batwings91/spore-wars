@@ -66,6 +66,46 @@ const AUTHORED_WAVES=[
   [[5,2,0.3],[8,1,0.6],[10,1,0.06],[9,1,0.4],[6,1,0.3],[8,1,0.65]],
   null
 ];
+// Each character schedules a supporting flight between two main groups.
+// A dash leaves space for a warning, route choice or sustained attack.
+const SUPPORT_FLIGHTS=[
+  '---L--', 'LRVCRL', 'VCLRCV', '----R-', null,
+  'VPLGR', 'L-G-R', 'P-C-V', '-R-L-', null,
+  'LR-LR', '-L-R-', 'R--L-', 'P-L-R', null,
+  'VCLPG', 'P-RGV', 'L----', '---C-', null,
+  'GPVLC', 'V-CPG', 'L--R-', 'PGVCG', null
+];
+const FLIGHT_SHAPES={
+  L:[[.22,0],[.37,48]], R:[[.78,0],[.63,48]],
+  V:[[.5,0],[.32,44],[.68,44]],
+  C:[[.5,0],[.5,65],[.5,130]],
+  P:[[.2,0],[.8,0],[.35,74],[.65,74]],
+  G:[[.18,0],[.32,15],[.68,15],[.82,0]]
+};
+// One flanking pair per replay wave. Keep the familiar timing through waves 17-19.
+const REPLAY_GROUP=[3,5,2,4,0, 4,2,5,3,0, 2,4,3,5,0, 4,3,3,3,0, 3,4,5,2,0];
+function formationInterval(){
+  // Keep the original recovery time after losing a ship in the opening.
+  if(lives===3&&level===2)return 204;
+  if(lives===3&&level===3)return 216;
+  return level<=2?240:level<=4?300:270;
+}
+function supportFlight(){
+  const shape=FLIGHT_SHAPES[SUPPORT_FLIGHTS[level-1][formationGroup-1]];
+  if(level<=4&&lives<3)return;
+  if(!shape||routeSegment||activeLatticeNode())return;
+  if(enemies.length>(level<6?2:3))return;
+  // Avoid stacking with replay flankers. Keep the original middle-sector
+  // roster on replay through the island and its following wave.
+  if(campaignLoop&&(formationGroup===REPLAY_GROUP[level-1]||(level>=11&&level<=19)))return;
+  // Scout, bomber, mixed salvage, Ray and Needle respectively.
+  const kind=level<=2?0:level<=4?1:level<=9?1-formationGroup%2:level<=14?5:7;
+  const hp=Math.ceil(ENEMY_HP[kind]*(1+campaignLoop*.25));
+  for(const [lane,delay] of shape){
+    const x=PX+PW*lane;
+    enemies.push({k:kind,x,y:-26-delay,hp,t:0,ph:Math.PI/2,ct:kind===5?175:120,aim:Math.PI/2,bankOut:level<=4||kind===0?(lane<.5?-1:1):0});
+  }
+}
 function spawnFormationGroup(){
   const groups=AUTHORED_WAVES[level-1],[kind,count,lane]=groups[formationGroup];
   if(kind===3&&enemies.filter(e=>e.k===3).length+count>2)return;
@@ -80,15 +120,14 @@ function spawnFormationGroup(){
     else if(kind>=6)enemies.push({k:kind,x:x+i*32,y:-32-i*65,hp:ENEMY_HP[kind],t:0,ph:i*1.7,ct:120+i*30,state:0,vx:0,vy:0});
     else{const edge=i%2?1-lane:lane;enemies.push({k:4,x:PX+PW*edge,y:-30-i*60,hp:4,t:0,dir:edge<0.5?1:-1,lunge:0});}
   }
-  // Once per replay wave, two flankers cover the third group. They share
+  // Once per replay wave, two flankers cover the selected group. They share
   // a fire clock but either can be shot down independently.
-  if(campaignLoop&&formationGroup===3){
+  if(campaignLoop&&formationGroup===REPLAY_GROUP[level-1]){
     for(const side of [-1,1])enemies.push({k:2,x:PX+PW/2+side*(PW/2-30),y:-24,hp:3,t:0,ct:90,flank:side});
   }
   for(let i=first;i<enemies.length;i++)enemies[i].hp=Math.ceil(enemies[i].hp*(1+campaignLoop*0.25));
-  // Launch the next pair one second sooner in the two scout-only waves.
   // The existing two-enemy gate still limits overlap.
-  waveT=formationGroup<groups.length?(level<=2?240:level<=4?300:270):(level<=4?120:150);
+  waveT=formationGroup<groups.length?formationInterval():(level<=4?120:150);
 }
 function spawnWave(){if(level>=CAMPAIGN_WAVES)return;level++;if(level>1)SFX.wave();if(AUTHORED_WAVES[level-1]){formationGroup=0;spawnFormationGroup();return;}waveT=90;const n=Math.min(8,3+Math.floor(level/2));
   let kind=level%4===3?2:(level%3===0?1:0);

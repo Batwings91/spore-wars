@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 - Pass 35 formation pacing and replay variety
+- Added staggered pairs, chevrons, columns, pincers and gapped lines between existing groups. Foundry support banks away. Losing a ship restores breathing room. Replay varies the flanking window and retains the original middle-sector roster.
+- Protected split and Lattice choices. Kept bosses, collision rules, drop tables, equipment, debug starts and save format intact.
+- Extended campaign checks across all ordinary waves, both modes, pause, recovery and fallback turns. Eight development suites passed. Scripted casual quiet time fell from 36/45% to 13/14% in waves 2/3. See TESTING.md for the matched comparisons, reduced novice shop access and replay uncertainty. No human playtest or release build.
+
 ## 2026-12-26 - Pass 34 opening and flight readability
 - Display Starting DOS before preloads. Automatically reach the title and skip the timed intro on return. Added title FX toggle and explicit audio unlock on gestures.
 - Limit drag speed by engine tier, retain small movements and separate action fingers. Brighten small hostile rounds and use reward-coloured streaks. Kept HUD sizes after 800 x 450 review.

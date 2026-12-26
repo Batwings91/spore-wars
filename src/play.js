@@ -157,14 +157,23 @@ function update(){
   for(const s of shots){s.x+=s.vx;s.y+=s.vy;}shots=shots.filter(s=>s.y>-12&&s.y<LH+20&&s.x>PX&&s.x<PX+PW);
   waveT--;
   if(boss||bossWarn>0||bossDying>0){ if(boss&&!boss.mother&&!bossDying&&t%240===0&&enemies.length<3){for(let i=0;i<2;i++)enemies.push({k:0,x:PX+60+Math.random()*(PW-120),y:-30-i*40,ph:i,hp:1,t:0});} }
-  else if(!sectorPending&&AUTHORED_WAVES[level-1]&&formationGroup<AUTHORED_WAVES[level-1].length){if(waveT<=0&&enemies.length<=2)spawnFormationGroup();}
+  else if(!sectorPending&&AUTHORED_WAVES[level-1]&&formationGroup<AUTHORED_WAVES[level-1].length){
+    if(waveT===formationInterval()/2)supportFlight();
+    if(waveT<=0&&enemies.length<=2)spawnFormationGroup();
+  }
   else if(!sectorPending&&enemies.length===0&&waveT<=0){if((level+1)%5===0){startBossWarning();}else{spawnWave();}}
   else if(!sectorPending&&!AUTHORED_WAVES[level-1]&&waveT<=0&&enemies.length<4&&(level+1)%5!==0){spawnWave();}
   updateBoss();updateWorld();updateGround();updateWorldEncounters();
   for(const e of enemies){e.t++;if(e.recoil>0)e.recoil--;
     if(e.k<2&&e.y>=20&&!e.heard){e.heard=true;SFX.creature('servo',e.k?1.18:.83);}
-    if(e.k===0){e.y+=1.1+level*0.04;e.x+=Math.sin(e.t*0.05+e.ph)*1.8;}
-    if(e.k===1){e.y+=2.8+level*0.06;}
+    // Foundry support flights bank back out, leaving the lower flight lane open.
+    if(e.bankOut&&(e.y>=145||e.retreat)){
+      e.retreat=(e.retreat||0)+1;
+      e.x=Math.max(PX+26,Math.min(PX+PW-26,e.x+e.bankOut*Math.sin(Math.min(Math.PI,e.retreat*.065))*2));
+      e.y+=Math.max(-3,2-e.retreat*.17);
+      if(e.y<-45)e.hp=0;
+    }else if(e.k===0){e.y+=1.1+level*0.04;e.x+=Math.sin(e.t*0.05+e.ph)*1.8;}
+    else if(e.k===1){e.y+=2.8+level*0.06;}
     if(e.k===9){
       if(e.state===2){e.x+=e.vx;e.y+=e.vy;if(--e.ct<=0){e.state=0;e.ct=150;}}
       else if(e.state===1){e.y+=0.28;if(--e.ct<=0){e.state=2;e.ct=34;e.vx=Math.max(-3.2,Math.min(3.2,(e.aimX-e.x)/26));e.vy=3.7;}}
@@ -845,7 +854,18 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   }
   if(mode==='dead'){ctx.restore();return;}
   drawFaunaBackground();drawWorldDepth();drawFlightDepth();drawRouteSegments();drawBroodLattice();drawGround();drawWallFauna();
-  for(const e of enemies){drawAirEnemy(e);if(e.flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(e.flash,4)*0.07;drawAirEnemy(e);ctx.restore();}}
+  for(const e of enemies){
+    // The legacy PNGs point up, opposite the painted fleet.
+    const reverse=e.bankOut&&!IMG.foundry_fleet&&IMG[e.k===0?'scout':'bomber'];
+    if(e.retreat||reverse){
+      ctx.save();ctx.translate(e.x*K,e.y*K);
+      ctx.rotate((reverse?Math.PI:0)-e.bankOut*Math.min(Math.PI,(e.retreat||0)*.10));
+      ctx.translate(-e.x*K,-e.y*K);
+    }
+    drawAirEnemy(e);
+    if(e.flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(e.flash,4)*0.07;drawAirEnemy(e);ctx.restore();}
+    if(e.retreat||reverse)ctx.restore();
+  }
 
   drawBoss();drawSideLaserBeams();
   for(const s of shots)drawFlightShot(s);
