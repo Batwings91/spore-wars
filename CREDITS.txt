@@ -284,7 +284,12 @@ late_creatures.webp — Carapace Rammer and Tendril Hunter
 trial_parts.webp — painted Warden blades and cores
   Original scythe and collectible core illustrations generated using OpenAI image
   generation under 640K Games art direction. Encoded as a transparent 512px sheet.
-  Enabled by default. Use artTrial=0 for comparison. See docs/painted-trial.md.
+  The blades are enabled by default. The old core remains on the sheet only.
+  Use artTrial=0 to compare blades. See docs/painted-trial.md.
+
+Core currency
+  Original Canvas coin artwork and synthesised collection sound for Spore Wars.
+  No external image or sample is used for the new coin.
 
 Runtime asset manifest
 ----------------------

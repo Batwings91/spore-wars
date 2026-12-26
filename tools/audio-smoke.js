@@ -111,6 +111,11 @@ const url=process.env.URL||'http://127.0.0.1:8000/index.html';
     assert.deepEqual(entries,[[0,33,'doors'],[1,1,'rumble'],[1,14,'hydraulics'],[1,74,'lock'],
       [1,79,'drop'],[1,176,'land'],[2,42,'bloom'],[3,51,'tendrils'],[4,108,'brood']]);
     await quiet();
+    await p.evaluate(()=>SFX.core());await sound();await quiet();
+    await p.evaluate(()=>{SFX.toggleMute();SFX.core();});
+    await p.waitForTimeout(45);
+    assert(await p.evaluate(()=>peak()<.0002),'muted coin');
+    await p.evaluate(()=>SFX.toggleMute());
     await p.evaluate(()=>SFX.turretCharge());await sound();
     await p.evaluate(()=>SFX.stopContacts());await quiet();
     await p.evaluate(()=>SFX.entrance('land'));await sound();

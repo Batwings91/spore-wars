@@ -69,7 +69,8 @@ function drawPanels(){
     }
     glassPanel(rx,63,rw,39,coreNotice?'#ffd978':'#52d9db');
     hangarText('RUN CORES',rx+rw/2,72,10.5,'#ccebf1','center',700);
-    hangarText(String(cores),rx+rw/2,90,19,coreNotice?'#ffd978':'#71ffef','center',800,rw-6);
+    drawCoin(rx+14,90,17);
+    hangarText(String(cores),rx+rw/2+9,90,19,coreNotice?'#ffd978':'#71ffef','center',800,rw-25);
     drawLancePanel();
   }else{
   box(rx,12,rw,44,'GUN',GUN[wpn].n,C.cyan);for(let i=0;i<GUN.length;i++){ctx.fillStyle=i<=wpn?C.cyan:C.s1;ctx.fillRect(X(rx+rw-40+i*6),X(18),X(4),X(8));}
@@ -78,7 +79,8 @@ function drawPanels(){
   const bright=coreNotice>0;
   glassPanel(rx,116,rw,44,bright?'#ffd978':'#52d9db');
   hangarText('RUN CORES',rx+rw/2,126,10.5,'#ccebf1','center',700);
-  hangarText(String(cores),rx+rw/2,145,22,bright?'#ffd978':'#71ffef','center',800,rw-6);
+  drawCoin(rx+14,145,17);
+  hangarText(String(cores),rx+rw/2+9,145,22,bright?'#ffd978':'#71ffef','center',800,rw-25);
   }
   box(rx,168,rw,80,'BOMBS');
   const touchBomb=TOUCH&&mode==='play'&&!paused;
@@ -614,6 +616,7 @@ function shopScreen(){
   const total=gear.reduce((sum,item)=>sum+item.maxOwned,0);
   text('UPGRADES  '+count+' / '+total,263,22,12,cyan,'left',700,156);
   const bank=save.cores.toLocaleString('en-GB');
+  drawCoin(502-Math.min(113,bank.length*16),22,17);
   text('BANKED CORES',610-Math.min(113,bank.length*16),22,12,gold,'right',700);
   text(bank,626,21,25,gold,'right',800,113);
   panel(0,175,255,155,'#06131ff5','#375567');
@@ -639,7 +642,9 @@ function shopScreen(){
     }
     text(item.label,x+w/2,y+49,10,white,'center',750,w-6);
     panel(x+4,y+56,w-8,15,cost===null&&!supply?'#292e50':'#050e18');
-    text(offer,x+w/2,y+64,11,ink,'center',750,w-9);
+    const priced=cost!==null&&!soldOut;
+    if(priced)drawCoin(x+12,y+64,13);
+    text(offer,x+w/2+(priced?7:0),y+64,11,ink,'center',750,w-(priced?23:9));
   });
   panel(262,206,366,86,'#081724f5','#365265');
   text(it.name,273,220,14,white,'left',750,157);

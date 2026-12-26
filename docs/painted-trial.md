@@ -1,8 +1,8 @@
 # Warden and core trial
 
-Painted Warden blades and pickups are enabled by default. Compare ?wave=19&god=1 with ?wave=19&god=1&artTrial=0. The blades unfold below half health. No preference is saved.
+Painted Warden blades are enabled by default. Since Pass 44, Core pickups use the same cached gold coin with or without the trial sheet. Compare ?wave=19&god=1 with ?wave=19&god=1&artTrial=0. The blades unfold below half health. No preference is saved.
 
-The two pieces share a 512 × 512 transparent WebP. The original generated image is exec-1a764ac7-e14d-471c-8ab7-d0bbc43e66eb.png, encoded at quality 92. The core retains its value markings. The blades share the existing joints and timing. A missing sheet falls back to the normal artwork.
+The two pieces share a 512 × 512 transparent WebP. The original generated image is exec-1a764ac7-e14d-471c-8ab7-d0bbc43e66eb.png, encoded at quality 92. The historical Core crop is unused. The replacement coin retains the x2, x5 and x10 labels. The blades share the existing joints and timing. A missing sheet falls back to the normal artwork.
 
 ## Review procedure
 

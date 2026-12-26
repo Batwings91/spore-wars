@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26 - Pass 44 Core coins
+- Replaced the ambiguous spiked Core with a bevelled gold credit mark, denomination labels and metallic pickup sound. Matched the run and bank totals and Exchange prices.
+- Preserved rewards, reach, difficulty, saves, other pickups and threats. Added regression checks, updated credits and reviewed touch layouts. See TESTING.md for results and human checks.
+
 ## 2026-12-26 - Pass 43 release candidate and family playtest
 - Verified both standard builders and the extracted ZIP from 7af0e97. Recorded file parity, checksum, browser checks, timings and remaining human checks in TESTING.md.
 - Added a stalled-clock diagnostic and optional silent Web Audio destination to audio-smoke. Silent output passed. The default headless output stalled. Firefox reached wave one.

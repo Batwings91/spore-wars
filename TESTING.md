@@ -1,5 +1,11 @@
 # Testing
 
+## Pass 44 - Core recognition
+
+A returning phone tester identified the Core beside Repair as the specific source of confusion. Ask what the coin does before explaining it. Check that the amount collected matches the run total and that players connect it to Workshop prices. The new design still needs human feedback.
+
+Campaign smoke covers all denominations with and without trial art, fixed faces under reduced effects and exactly-once credit and scoring. Review 44-coins and 44-prices. Audio smoke meters the pickup and checks mute. All ten suites passed on source after two concurrent Chrome timeouts were rerun separately. The 720 by 405 touch fixture reproduced the Repair pairing and shop prices. Audio used SILENT_SINK=1. A temporary release build passed the asset audit. The Pass 43 ZIP remains unchanged.
+
 ## Pass 43 - family release candidate, 26 December 2026
 
 Game source 7af0e9706fb3d003a62bee586a3e8b3677a9e8de. The standard ZIP and Pages use the same game files. Pages serves separate scripts with cache versions and the bilingual form. The ZIP contains the inlined standalone build with index.html at its root. Serve it over HTTP for testing. Neither the ZIP nor generated dist files are committed.

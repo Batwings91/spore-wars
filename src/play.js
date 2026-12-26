@@ -806,19 +806,61 @@ function drawCapsule(d,y,p){
   ctx.restore();
 }
 
-function drawCoreDrop(d,bob,p){const value=d.value||1,y=d.y+bob,col=value>=10?'#ff77dc':value>=5?'#ffd05a':'#55ffff',radius=value>=10?17:value>=5?14:11;
-  ctx.save();ctx.translate(X(d.x),X(y));ctx.rotate(value>=5?t*0.012:0);ctx.globalAlpha=0.55+Math.sin(t*0.18+d.x)*0.18;ctx.strokeStyle=col;ctx.lineWidth=value>=5?X(2):X(1);
-  if(value===2){ctx.beginPath();ctx.arc(0,0,X(radius),0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.arc(0,0,X(radius-3),0,Math.PI*2);ctx.stroke();}
-  else if(value>=5){ctx.beginPath();ctx.moveTo(0,X(-radius));ctx.lineTo(X(radius),0);ctx.lineTo(0,X(radius));ctx.lineTo(X(-radius),0);ctx.closePath();ctx.stroke();if(value>=10)for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.beginPath();ctx.moveTo(Math.cos(a)*X(radius+2),Math.sin(a)*X(radius+2));ctx.lineTo(Math.cos(a)*X(radius+7),Math.sin(a)*X(radius+7));ctx.stroke();}}
-  ctx.restore();const scale=(value>=10?1.05:value>=5?0.9:value===2?0.78:0.7)*p;
-  if(IMG.trial_parts){
-    // Keep the value rings, labels, pickup radius and bobbing cadence.
-    const size=K*scale*22;
-    ctx.save();ctx.imageSmoothingEnabled=true;
-    ctx.drawImage(IMG.trial_parts,158,310,196,190,d.x*K-size/2,y*K-size/2,size,size);
-    ctx.restore();
-  }else if(!img('icon_core',d.x,y,scale)){blit(CORE,d.x,y,scale*2);}
-  if(value>1)txt('x'+value,d.x,y+16,col,value>=5?9:8,'center');}
+// Mint the four faces once. The cut C stays legible even at minimum tilt.
+const coreCoins=new Map();
+function coreCoin(value){
+  if(coreCoins.has(value))return coreCoins.get(value);
+  const coin=document.createElement('canvas');coin.width=coin.height=96;
+  const c=coin.getContext('2d');
+  c.translate(48,46);
+  function metal(...colours){
+    const g=c.createLinearGradient(-24,-36,24,36);
+    colours.forEach((v,i)=>g.addColorStop(i/(colours.length-1),v));
+    return g;
+  }
+  function disc(r,fill,y=0){
+    c.fillStyle=fill;c.beginPath();c.arc(0,y,r,0,Math.PI*2);c.fill();
+  }
+  disc(45,'#211308',2);
+  disc(42,metal('#874111','#ffdf85','#753000','#e58c18','#703008'),3);
+  const rim=value===10?'#fffaff':value===5?'#fff2bc':value===2?'#ffe580':'#ffc444';
+  disc(42,metal('#ffffdf',rim,'#b26508',rim,'#dc7306'));
+  disc(36,'#8a4104');
+  disc(33,metal('#df7a05','#ffca39','#fff294','#ffbc1b','#cd6104'));
+  for(let i=0;i<32;i++){
+    c.rotate(Math.PI/16);c.fillStyle=i%4?'#79350088':'#fffce0';
+    c.fillRect(-1,-41,2,4);
+  }
+  // Recessed stamp with a lit lower bevel.
+  for(const [y,ink] of [[3,'#fffac6'],[0,'#542407']]){
+    c.strokeStyle=ink;c.lineWidth=10;c.beginPath();
+    c.arc(1,y,19,.23*Math.PI,1.77*Math.PI);c.stroke();
+    c.fillStyle=ink;c.fillRect(-4,y-29,8,11);c.fillRect(-4,y+18,8,11);
+  }
+  coreCoins.set(value,coin);return coin;
+}
+function drawCoin(x,y,size,value=1,phase=0){
+  const w=size*(1-.16*Math.sin(phase)**2);
+  ctx.save();ctx.translate(X(x),X(y));ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(coreCoin(value),-w*K/2,-size*K/2,w*K,size*K);
+  const shine=Math.max(0,Math.cos(phase))**20;
+  if(phase&&shine>.02){
+    ctx.globalAlpha*=shine;ctx.fillStyle='#fffde2';
+    ctx.fillRect(X(-w*.34),X(-size*.36),X(w*.25),X(1));
+    ctx.fillRect(X(-w*.24),X(-size*.45),X(1),X(size*.24));
+  }
+  ctx.restore();
+}
+function drawCoreDrop(d,bob){
+  const value=d.value||1,y=d.y+(reduceEffects?0:bob);
+  const size=value>=10?28:value>=5?25:value===2?23:21;
+  drawCoin(d.x,y,size,value,reduceEffects?0:t*.061+d.x*.03);
+  if(value>1){
+    const width=value===10?24:18,cy=y+size/2+3;
+    ctx.fillStyle='#241602';ctx.fillRect(X(d.x-width/2),X(cy-6),X(width),X(12));
+    hangarText('x'+value,d.x,cy,11,'#ffe69b','center',800);
+  }
+}
 
 // Draw-only effects. Smoke clears before the last armour fragments cool.
 function drawMegaWave(r){
@@ -970,7 +1012,7 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   for(const d of drops){
     if(sectorPending&&victoryAge()<(d.scatter?SALVAGE_START:BLAST_TICKS))continue;
     const bob=Math.sin(t*0.15+d.y)*2,p=1+Math.sin(t*0.2+d.x)*0.08;
-    if(d.k==='core'){drawCoreDrop(d,bob,p);}
+    if(d.k==='core'){drawCoreDrop(d,bob);}
     else if(d.k==='o'){drawSeekerOrb(d.x,d.y+bob,t,0,true);txt('ORB',d.x,d.y+bob+16,C.cyan,8,'center');}
     else if(d.k==='h'){
       if(IMG.flight_kit){

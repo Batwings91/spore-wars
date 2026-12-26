@@ -513,14 +513,31 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     let blades=0,coresDrawn=0;
     if(!sheet||sheet.width!==512||sheet.height!==512)throw Error('trial sheet');
     ctx.drawImage=function(im,...args){
-      if(im===sheet){if(args[1]===0)blades++;else coresDrawn++;}
+      if(im===sheet){if(args[1]===0)blades++;else throw Error('old core crop');}
+      if([...coreCoins.values()].includes(im)&&args[2]>18*K)coresDrawn++;
       return draw.call(this,im,...args);
     };
     try{render();delete IMG.trial_parts;render();}
     finally{ctx.drawImage=draw;IMG.trial_parts=sheet;}
-    if(blades!==4||coresDrawn!==4||JSON.stringify([boss,drops])!==state)throw Error('trial paint or fallback');
+    if(blades!==4||coresDrawn!==8||coreCoins.size!==4||JSON.stringify([boss,drops])!==state)throw Error('trial paint or fallback');
     render();
   `);
   await shot('painted-trial');
+  await check(`
+    newRun();mode='play';level=4;resetWorld(4);worldNotice=hint=evt=0;cores=63;
+    drops=[{x:292,y:99,k:'h'},{x:318,y:106,k:'core'},...[2,5,10].map((value,i)=>({x:220+i*90,y:190,k:'core',value}))];
+    render();
+  `);await shot('44-coins');
+  await check(`
+    const old=reduceEffects;reduceEffects=true;
+    const frame=()=>{ctx.clearRect(0,0,cv.width,cv.height);for(const d of drops.slice(1))drawCoreDrop(d,t);return cv.toDataURL();};
+    const first=frame();t+=30;if(first!==frame())throw Error('coin motion under reduced FX');
+    reduceEffects=old;
+    for(const value of [1,2,5,10]){
+      newRun();mode='play';drops=[{x:ship.x,y:ship.y,k:'core',value}];update();update();
+      if(cores!==value||score!==5*value)throw Error('coin accounting '+value);
+    }
+    mode='shop';shopFromSector=true;shopInstalled=null;shopSel=shopItem=3;save.cores=1234;render();
+  `);await shot('44-prices');
   console.log('PASS 25-wave roster, five worlds/bosses, projectiles, checkpoints/shop/travel, final banking, victory wait/replay/menu, debug finale');console.log(errors);ws.close();finish(errors.length?1:0);
 })().catch(e=>{console.error(e);finish(2);});

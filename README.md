@@ -29,9 +29,13 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
-## Pass 43 - family release candidate
+## Pass 44 - Core coins
 
-[Play and give feedback in English or Hungarian](https://batwings91.github.io/spore-wars/). The Pages playtest uses the same game source as the standard ZIP. Feedback is shared manually. Existing saves carry over.
+[Family playtest and feedback](https://batwings91.github.io/spore-wars/). Collect the gold C coins to spend in the Salvage Exchange. The same mark appears by the run total, bank and prices. An unmarked coin is worth one Core. Larger coins show their value. Reduced effects keeps the faces still.
+
+## Pass 43 - previous family release candidate
+
+[Play and give feedback in English or Hungarian](https://batwings91.github.io/spore-wars/). The Pass 43 ZIP predates the new coins. Feedback is shared manually. Existing saves carry over.
 
 The local candidate is `Spore-Wars-RC-7af0e97.zip`. Its name identifies the game revision. Pass 43 changes verification and documentation only. See TESTING.md for the checksum, compatibility and audio limits. No itch.io or portal release has been made.
 
