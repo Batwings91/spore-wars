@@ -1,5 +1,17 @@
 # Testing
 
+## Pass 43 - family release candidate, 26 December 2026
+
+Game source 7af0e9706fb3d003a62bee586a3e8b3677a9e8de. The standard ZIP and Pages use the same game files. Pages serves separate scripts with cache versions and the bilingual form. The ZIP contains the inlined standalone build with index.html at its root. Serve it over HTTP for testing. Neither the ZIP nor generated dist files are committed.
+
+- Local Spore-Wars-RC-7af0e97.zip, 13,335,115 bytes. SHA-256 `72f5cbaf74fc638b7fa9f641ae56d86255c88a0f4a9de5e5a6aa1be6130f1aa9`.
+- Export tracked game files into two clean folders. Run tools/build.js with Node and tools/build.py with Python separately. Both passed tools/release-audit.js at 3.02 MiB initial, 93 credited assets and 53 disclosed AI assets. All 54 files matched by path and bytes across both builders and ZIP extraction. Existing dist and older candidates left intact.
+- Chrome against the extracted ZIP passed general, ship, campaign, world, ecosystem, startup and credits checks. High scores and ads passed their source checks. Reviewed title, wave one, Orb pickup, pod upgrade, flight, final boss, ending and portrait credits captures. Firefox 156 reached the title and wave one in a local iframe with synthetic Enter. This was a startup check only.
+- Audio initially reported unexpected signal after mute. Both flags were set but the default headless Chrome audio clock froze at 0.012 seconds with a stale sample. The revised audio-smoke test reports this stall explicitly. With SILENT_SINK=1 the full suite passed against the ZIP. This option uses Chrome's silent Web Audio destination with the game graph and analyser intact. It verifies the mix digitally. Default device playback remains unverified on this host.
+- Flight smoke passed with a local ten-minute cache. One throttled run per connection, in seconds from navigation. First paint / cold title / return title were 0.27 / 14.34 / 0.58 at 4 Mbps and 0.07 / 7.31 / 0.63 at 12 Mbps. These are local package timings, not GitHub latency.
+
+Before wider publication, collect family feedback, check real device sound and touch, Safari, permissions for redistribution and portal embeds. Ask whether the opening held attention, the first three bosses felt fair, the Orb was understood and saving for faster pods felt worthwhile. Keep scripted results separate from human feedback.
+
 ## Pass 42
 
 Run ship-smoke. Inspect 42-orb and 42-pods. Check timed launches, no credit for repeated taps, shortfalls, sales one tier at a time, save round trips, all 12 prices, the 259/260 threshold and each roll boundary. In human play collect an Orb on wave 6 or later and confirm the message is legible before another pickup replaces it. Compare the permanent version after a restart. Look for faster launches from alternating mounts without stacking extra missiles. Ask whether saving for Mk III still feels worthwhile.

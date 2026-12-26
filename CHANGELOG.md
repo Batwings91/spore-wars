@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 - Pass 43 release candidate and family playtest
+- Verified both standard builders and the extracted ZIP from 7af0e97. Recorded file parity, checksum, browser checks, timings and remaining human checks in TESTING.md.
+- Added a stalled-clock diagnostic and optional silent Web Audio destination to audio-smoke. Silent output passed. The default headless output stalled. Firefox reached wave one.
+- Kept gameplay and saves unchanged. Pages uses the family playtest and feedback labels for Pass 43. No portal publication.
+
 ## 2026-12-26 - Pass 42 Orb guidance, pod upgrades and core pacing
 - Explained automatic homing fire and run duration on Orb pickup. Extended its notice to 150 ticks. The Exchange explains permanent ownership.
 - Added Mk II and Mk III pods, reload comparisons and magazine bands. Preserved damage, missile caps and existing installs. Twelve permanent tiers cost 1,630 cores.

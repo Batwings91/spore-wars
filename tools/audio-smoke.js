@@ -7,7 +7,17 @@ const url=process.env.URL||'http://127.0.0.1:8000/index.html';
   require('fs').mkdirSync('tools/smoke-out',{recursive:true});
   const browser=await chromium.launch({channel:'chrome',args:['--mute-audio','--autoplay-policy=user-gesture-required']});
   try{
+    const silentSink=process.env.SILENT_SINK==='1';
+    // Keep the real graph and analyser when the test host lacks a working output device.
+    async function configureSink(page){
+      if(silentSink)await page.addInitScript(()=>{
+        window.AudioContext=class extends AudioContext{
+          constructor(options){super({...options,sinkId:{type:'none'}});}
+        };
+      });
+    }
     const p=await browser.newPage({viewport:{width:960,height:540}});
+    await configureSink(p);
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.addInitScript(()=>{
@@ -19,6 +29,7 @@ const url=process.env.URL||'http://127.0.0.1:8000/index.html';
       window.loops=0;window.cues=[];
       AudioNode.prototype.connect=function(to,...args){
         if(to===this.context.destination){
+          window.audioClock=()=>this.context.currentTime;
           const meter=this.context.createAnalyser();meter.fftSize=2048;
           connect.call(this,meter);
           const data=new Float32Array(meter.fftSize);
@@ -46,6 +57,10 @@ const url=process.env.URL||'http://127.0.0.1:8000/index.html';
     assert.deepEqual(await settings(p),[false,false,1,1],'foreign settings on first visit');
     if(await p.evaluate(()=>SFX.needsGesture()))await quiet();
     await p.keyboard.press('ArrowDown');await sound();
+    const clock=await p.evaluate(()=>audioClock());
+    await p.waitForFunction(start=>audioClock()>start+.1,clock,{timeout:4000}).catch(err=>{
+      throw Error('Chrome audio clock stalled. Check the output device or retry with SILENT_SINK=1.',{cause:err});
+    });
     assert.equal(await p.evaluate(()=>loops),0);
     await p.keyboard.press('m');await sound();
     await p.keyboard.press('n');await quiet();
@@ -131,6 +146,7 @@ const url=process.env.URL||'http://127.0.0.1:8000/index.html';
       await old.close();
     }
     const phone=await browser.newPage({viewport:{width:800,height:450},hasTouch:true});
+    await configureSink(phone);
     phone.on('pageerror',e=>errors.push(e.message));
     await phone.route('**/space-adventure.m4a',route=>route.abort());
     await phone.goto(url);

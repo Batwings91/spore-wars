@@ -29,6 +29,12 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 43 - family release candidate
+
+[Play and give feedback in English or Hungarian](https://batwings91.github.io/spore-wars/). The Pages playtest uses the same game source as the standard ZIP. Feedback is shared manually. Existing saves carry over.
+
+The local candidate is `Spore-Wars-RC-7af0e97.zip`. Its name identifies the game revision. Pass 43 changes verification and documentation only. See TESTING.md for the checksum, compatibility and audio limits. No itch.io or portal release has been made.
+
 ## Pass 42 - Seeker Orb, Rocket Pods and run cores
 
 The Seeker Orb follows your ship and automatically fires a homing missile every 1.5 seconds when it has a target and a free shot. A pickup lasts for the run, even after losing a ship. Buying it for 85 cores keeps it for future runs.
