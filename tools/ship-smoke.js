@@ -324,5 +324,32 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     if(save.weapon!==0||save.cores!==85||!offer().sold||offer().before!==1)throw Error('sale receipt');
     tapAction(2);if(mode!=='title')throw Error('exchange exit');
   `);
+  await check(`
+    const press=(code,repeat=false)=>dispatchEvent(new KeyboardEvent('keydown',{code,repeat}));
+    newRun();mode='play';paused=false;score=0;shield=0;ship.inv=0;ship.hull=lives=1;
+    save.sideLaser=1;resetSideLasers();sideLaserT=40;tapped=false;
+    press('Space',true);if(sideLaserPhase===2)throw Error('repeat fired');
+    press('Space');if(sideLaserPhase!==2||tapped)throw Error('Space lance');
+    press('Enter');hitShip();
+    if(mode!=='dead'||tapped||usedContinue)throw Error('last hit');
+    const r=cv.getBoundingClientRect();
+    pressPoint({clientX:r.left+r.width*200/LW,clientY:r.top+r.height*180/LH});
+    if(tapped)throw Error('early touch');
+    for(const code of ['Space','Enter','KeyQ','Escape','KeyC'])press(code);
+    for(let i=0;i<31;i++)stepLogic();
+    if(mode!=='dead'||usedContinue||rewardPending)throw Error('early exit');
+    press('Space',true);stepLogic();if(mode!=='dead')throw Error('held key');
+    for(const item of SHOP)if(item.saveKey)save[item.saveKey]=item.maxOwned;
+    if(nextUpgrade())throw Error('maxed goal');
+    render();save.engine=0;save.cores=14;
+    const goal=nextUpgrade();
+    if(goal.item.id!=='engine'||goal.cost-save.cores!==6||goal.tier!==1)throw Error('upgrade gap');
+    save.cores=20;render();press('KeyQ');
+    if(mode!=='shop'||SHOP[shopSel].id!=='engine')throw Error('goal focus');
+    mode='dead';t=31;deadSel=1;let grants=0;
+    const request=requestContinue;
+    try{requestContinue=()=>grants++;press('Enter');stepLogic();if(grants!==1)throw Error('continue selection');}
+    finally{requestContinue=request;}
+  `);
   console.log('PASS touch steering, bombs, pause and quit, equipment catalogue/mount parity, full-loadout preview, v3 migration, independent lethal rockets, six tiers, orb, ground missile kill, pause and grid keyboard/touch shop');console.log(errors);ws.close();finish(errors.length?1:0);
 })().catch(e=>{console.error(e);finish(2);});

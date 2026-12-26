@@ -1,5 +1,9 @@
 # Testing
 
+## Defeat and early discharge
+
+Ship smoke checks Space discharge and repeat suppression, last-hit input, the first 30 ticks of keyboard and pointer protection, Continue selection, upgrade shortfall, full equipment and Workshop focus. Manually check entering initials and immediately pressing Space before selecting Continue. Check Space also resumes from pause without firing.
+
 ## Enemy audio
 
 Check waves 5, 10, 15, 20 and 25 for one spoken name per warning. Compare the spider ratchet with a spitter gulp. Check dense formations, pause during speech, sound mute, music-only mute, external mute and a blocked contact.wav request. Existing plasma and siren cues should survive a missing file.

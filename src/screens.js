@@ -17,7 +17,7 @@ function drawLancePanel(){
     ctx.fillStyle='#ffc775';ctx.fillRect(X(x+6+(w-12)*.4),X(y+28),X(1),X(7));
   }
   const action=!enabled?'STANDBY':active?(lanceBurst===EQUIPMENT.sideWeapon.tiers[1].duration?'FULL POWER':'EARLY BURST'):
-    ready?(TOUCH?'TAP TO FIRE':'L   FIRE NOW'):(TOUCH?'TAP AT 40%':'L   AT 40%');
+    ready?(TOUCH?'TAP TO FIRE':'SPACE  FIRE'):(TOUCH?'TAP AT 40%':'SPACE  40%+');
   hangarText(action,centre,y+44,ready?10:8,ready?'#ffdf89':ink,'center',800,w-6);
 }
 function drawPanels(){
@@ -228,20 +228,15 @@ function hangarText(label,x,y,size,colour,align='left',weight=600,maxWidth=LW){
   ctx.restore();
 }
 function drawHighScoreTable(x,y,w,h,rowStep=12){
-  if(mode==='title'){
-    ctx.fillStyle='rgba(3,10,20,.95)';ctx.fillRect(X(x),X(y),X(w),X(h));
-    glassPanel(x,y,w,h,'#618796');
-    hangarText('LOCAL TOP 10',x+w/2,y+20,14,'#a6edfa','center',800);
-    for(let i=0;i<10;i++){
-      const row=highScores[i],cy=y+45+i*rowStep;
-      hangarText(String(i+1).padStart(2,'0'),x+14,cy,11,'#8caabd');
-      hangarText(row?row.initials:'—',x+49,cy,13,'#edf8ff');
-      hangarText(row?String(row.score).padStart(7,'0'):'—',x+w-16,cy,13,row?'#ffcc72':'#7793a2','right');
-    }
-    return;
+  ctx.fillStyle='rgba(3,10,20,.95)';ctx.fillRect(X(x),X(y),X(w),X(h));
+  glassPanel(x,y,w,h,'#618796');
+  hangarText('LOCAL TOP 10',x+w/2,y+20,14,'#a6edfa','center',800);
+  for(let i=0;i<10;i++){
+    const row=highScores[i],cy=y+45+i*rowStep;
+    hangarText(String(i+1).padStart(2,'0'),x+14,cy,11,'#8caabd');
+    hangarText(row?row.initials:'—',x+49,cy,13,'#edf8ff');
+    hangarText(row?String(row.score).padStart(7,'0'):'—',x+w-16,cy,13,row?'#ffcc72':'#7793a2','right');
   }
-  glassPanel(x,y,w,h,'#708898');txt('LOCAL TOP 10',x+w/2,y+8,'#b9dce5',9,'center');
-  for(let i=0;i<10;i++){const row=highScores[i],yy=y+27+i*rowStep;txt(String(i+1).padStart(2,'0'),x+9,yy,'#718996',7);txt(row?row.initials:'---',x+31,yy,row?'#dce8e9':'#546672',8);txt(row?String(row.score).padStart(7,'0'):'-------',x+w-9,yy,row?'#d6b36c':'#546672',8,'right');}
 }
 function highScoreEntryScreen(){
   ctx.fillStyle='rgba(0,0,0,0.72)';ctx.fillRect(0,0,W,H);glassPanel(180,70,280,220,'#d6b36c');
@@ -308,18 +303,51 @@ function rewardSuffix(){return ads.ready()?' / WATCH AD':' / FREE';}
 function deadOptions(){return usedContinue?['RETRY','WORKSHOP','MAIN MENU']:['RETRY','CONTINUE [C]'+rewardSuffix(),'WORKSHOP','MAIN MENU'];}
 async function claimReward(kind,grant){if(rewardPending)return;rewardPending=kind;rewardNotice='';const granted=await ads.showRewarded(kind);rewardPending=null;if(granted)grant();else{rewardNotice='AD UNAVAILABLE - TRY AGAIN';rewardNoticeT=180;}}
 function requestContinue(){if(mode==='dead'&&!usedContinue)return claimReward('continue',()=>{if(mode==='dead')continueRun();});}
-function chooseDead(i){const action=deadOptions()[i];if(action==='RETRY'){newRun();mode='play';t=0;}else if(action.startsWith('CONTINUE'))requestContinue();else if(action==='WORKSHOP'){shopInstalled=null;shopFromSector=false;mode='shop';}else if(action==='MAIN MENU'){clearScene();mode='title';t=0;}}
+function chooseDead(i){const action=deadOptions()[i];if(action==='RETRY'){newRun();mode='play';t=0;}else if(action.startsWith('CONTINUE'))requestContinue();else if(action==='WORKSHOP')openDefeatShop();else if(action==='MAIN MENU'){clearScene();mode='title';t=0;}}
+// At 60 ticks/s, discard half a second of carry-over input on defeat.
+function deathInputLocked(){return mode==='dead'&&t<30;}
+function nextUpgrade(){
+  let goal=null;
+  for(const item of SHOP){
+    const cost=equipmentCost(item);
+    if(cost!==null&&(!goal||cost<goal.cost))goal={item,cost,tier:equipmentOwned(item)+1};
+  }
+  return goal;
+}
+function openDefeatShop(){
+  const goal=nextUpgrade();
+  shopSel=shopItem=goal?SHOP.indexOf(goal.item):0;
+  shopInstalled=null;shopFromSector=false;mode='shop';
+}
 function deadScreen(){
   playScene();
-  ctx.fillStyle='rgba(3,9,16,0.70)';ctx.fillRect(X(PX),0,X(PW),H);
-  glassPanel(PX+8,50,PW-16,292,'#b86a72');
-  if(score>=save.best&&score>0)txt('NEW BEST!',PX+PW-18,57,C.yellow,9,'right');
-  txt('FLEET LOST',230,72,'#ff8979',25,'center');
-  txt('SCORE '+score+' / WAVE '+level,230,106,C.white,13,'center');
-  txt(cores+' run cores saved',230,130,C.cyan,10,'center');txt(save.cores+' available',230,147,'#a4b8c6',9,'center');
-  deadOptions().forEach((label,i)=>menuChoice(rewardPending==='continue'&&label.startsWith('CONTINUE')?'CONTACTING PORTAL...':label,130,170+i*25,200,23,deadSel===i,label.length>18?8:11));
-  drawHighScoreTable(350,83,164,202,16);
-  txt(rewardNotice|| (TOUCH?'Tap an option':'UP/DOWN choose / ENTER select'),230,315,rewardNotice?'#e6b27f':'#a4b8c6',8,'center');}
+  ctx.fillStyle='rgba(3,9,16,.82)';ctx.fillRect(X(PX),0,X(PW),H);
+  glassPanel(PX+8,24,PW-16,318,'#b86a72');
+  hangarText('FLEET LOST',230,53,25,'#ff978a','center',800);
+  hangarText('WAVE '+level+'    /    '+score+' PTS',230,80,13,'#f0f7ff','center',700);
+  if(score>=save.best&&score>0)hangarText('NEW BEST',432,50,12,'#ffd377','center',800);
+  hangarText('RUN  +'+cores+' CORES',230,112,12,'#91e5ef','center',700);
+  hangarText(save.cores+' available',230,136,18,'#ffd377','center',800);
+  const locked=deathInputLocked();
+  deadOptions().forEach((label,i)=>{
+    const selected=deadSel===i,y=170+i*25;
+    ctx.fillStyle=selected?'#15495a':'#102230';ctx.fillRect(X(130),X(y),X(200),X(23));
+    if(selected){ctx.fillStyle='#85deeb';ctx.fillRect(X(130),X(y),X(3),X(23));}
+    hangarText(rewardPending==='continue'&&label.startsWith('CONTINUE')?'CONTACTING PORTAL...':label,
+      230,y+12,11,locked?'#96acb9':selected?'#fff':'#c4d5df','center',700,188);
+  });
+  drawHighScoreTable(350,65,164,202,16);
+  const goal=nextUpgrade();
+  if(goal){
+    const {item,cost,tier}=goal,missing=cost-save.cores;
+    drawShopProduct(item.id,tier,158,294);
+    hangarText('NEXT  /  '+item.name.toUpperCase()+(item.maxOwned>1?'  '+tier:''),196,285,12,'#eaf6ff','left',700,310);
+    hangarText(cost+' cores   •   '+(missing>0?missing+' more needed':'Ready in Workshop'),196,302,12,missing>0?'#ffd377':'#86efd5','left',700,310);
+    ctx.fillStyle='#284759';ctx.fillRect(X(196),X(312),X(316),X(2));
+    ctx.fillStyle='#86efd5';ctx.fillRect(X(196),X(312),X(316*Math.min(1,save.cores/cost)),X(2));
+  }else hangarText('ALL PERMANENT UPGRADES FITTED',LW/2,295,13,'#86efd5','center',700);
+  hangarText(rewardNotice||(locked?'Stand by…':TOUCH?'Tap an option':'↑ ↓  Choose     Enter  Select     Q  Workshop'),LW/2,328,10,rewardNotice?'#ffbf85':'#b1c7d6','center');
+}
 
 function pauseScreen(){
   glassPanel(PX+40,90,PW-80,exitConfirm?190:232,'#55c5d8');

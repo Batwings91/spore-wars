@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-25 — Fleet Lost and lance controls
+
+- Protected Continue with a 30-tick input delay on defeat and after initials. Fleet Lost now shows the cheapest remaining permanent upgrade, cost and shortfall. Workshop opens on that item.
+- Added Space alongside L and touch for early lance discharge. Extended ship regressions and checked Continue after initials in Chrome.
+
 ## 2026-12-25 — Creature sounds and boss announcements
 
 - Added rate-limited organic calls and mechanical movement and attack sounds. Each boss warning identifies the approaching enemy by name.

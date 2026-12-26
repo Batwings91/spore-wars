@@ -30,6 +30,7 @@ Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the pro
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
 ## HD review build
+Main guns fire automatically. With Twin Ion Lances fitted, press Space or L or tap the meter from 40% charge to fire early. At full charge the lances fire automatically.
 See [the assessment, capture guide and release checks](docs/hd-review.md). The display adapts from 720p to 4K. Both builders default to the self-contained package. Add `--crazygames` for SDK preview only.
 
 ## Architecture

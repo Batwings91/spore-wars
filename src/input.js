@@ -27,7 +27,8 @@ const keys={};let tapped=false,tapSrc='key';
 const KEYMAP={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d'};
 addEventListener('keydown',e=>{
   if(adPlaying||rewardPending){e.preventDefault();return;}
-  if(highScoreEntry){e.preventDefault();if(!e.repeat)highScoreKey(e);return;}
+  if(deathInputLocked()){e.preventDefault();return;}
+  if(highScoreEntry){e.preventDefault();if(!e.repeat)highScoreKey(e);if(!highScoreEntry&&mode==='dead')t=0;return;}
   if(e.code==='KeyM'&&!e.repeat){SFX.toggleMute();}
   if(e.code==='KeyN'&&!e.repeat){SFX.toggleMusic();}
   if(mode==='play'||mode==='travel'){
@@ -42,12 +43,13 @@ addEventListener('keydown',e=>{
     }
   }
   if(KEYMAP[e.code]){if(mode==='play')keys[KEYMAP[e.code]]=true;e.preventDefault();}
+  if(e.code==='Space'&&mode==='play'){e.preventDefault();if(!e.repeat)fireLancesEarly();return;}
   if(e.code==='Space'){if(!e.repeat){tapped=true;tapSrc='key';}e.preventDefault();}
   if(e.code==='Enter'&&!e.repeat){tapped=true;tapSrc='key';}
   if(e.code==='KeyL'&&!e.repeat)fireLancesEarly();
   if((e.code==='KeyX'||e.code==='KeyB'||e.code==='ShiftLeft')&&!e.repeat&&mode==='play'&&!paused)fireBomb();
   if(e.code==='KeyX'&&!e.repeat&&mode==='shop'&&shopSel<SHOP.length)sell();
-  if(e.code==='KeyQ'&&!e.repeat){if(mode==='sector'){if(t<60)t=60;else{shopInstalled=null;shopFromSector=true;mode='shop';t=0;}}else if(mode==='title'||mode==='dead'){titleScores=false;titleSel=0;shopInstalled=null;shopFromSector=false;mode='shop';}else if(mode==='shop')leaveShop();}
+  if(e.code==='KeyQ'&&!e.repeat){if(mode==='sector'){if(t<60)t=60;else{shopInstalled=null;shopFromSector=true;mode='shop';t=0;}}else if(mode==='dead')openDefeatShop();else if(mode==='title'){titleScores=false;titleSel=0;shopInstalled=null;shopFromSector=false;mode='shop';}else if(mode==='shop')leaveShop();}
   if(mode==='shop'){
     const previousShopSel=shopSel;
     if(shopSel<SHOP.length)shopItem=shopSel;
@@ -66,7 +68,7 @@ addEventListener('keydown',e=>{
   if(mode==='title'&&(titleSel===2||titleSel===3)){const k=titleSel===2?'sound':'music';if(e.code==='ArrowLeft'||e.code==='ArrowRight'){SFX.setVolume(k,SFX.getVolume(k)+(e.code==='ArrowLeft'?-0.1:0.1));SFX.preview(k);}if(e.code==='KeyV'&&!e.repeat)SFX.preview(k);}
   if(mode==='title'){if(e.code==='ArrowUp'||e.code==='KeyW')titleSel=(titleSel+TITLE_BUTTONS.length-1)%TITLE_BUTTONS.length;if(e.code==='ArrowDown'||e.code==='KeyS')titleSel=(titleSel+1)%TITLE_BUTTONS.length;}
   if(e.code==='Escape'&&!e.repeat){if(mode==='title'&&titleScores){titleScores=false;titleSel=0;}else if(mode==='shop')leaveShop();else if(mode==='dead'){clearScene();mode='title';t=0;}}
-  if(mode==='dead'&&e.code==='KeyC'&&!usedContinue)requestContinue();
+  if(mode==='dead'&&e.code==='KeyC'&&!e.repeat&&!usedContinue)requestContinue();
   if(mode==='boot'&&t>60&&(assetsReady||assetsFailed)){SFX.unlock();mode='title';t=0;}
 });
 addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
@@ -80,7 +82,8 @@ function pos(point){
 }
 function pressPoint(point){
   const p=pos(point),active=mode==='play'||mode==='travel';
-  if(highScoreEntry){highScoreTap(p);return;}
+  if(deathInputLocked())return;
+  if(highScoreEntry){highScoreTap(p);if(!highScoreEntry&&mode==='dead')t=0;return;}
   if(p.x>=PX+PW+12&&p.x<=LW-12&&(active||mode==='dead')){
     if(p.y>=268&&p.y<=292){SFX.toggleMute();return;}
     if(p.y>=296&&p.y<=320){SFX.toggleMusic();return;}
