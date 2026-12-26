@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Release build -> dist/. The src/*.js files are inlined into dist/index.html in place of their <script src> tags,
-// PNG sprites become data URIs, and the WebP illustrations and the music are copied to dist/assets/ (fetched after
+// Small PNG sprites become data URIs, and the WebP illustrations and the music are copied to dist/assets/ (fetched after
 // boot). Upload the dist/ folder as one zip with index.html at the root. Node port of build.py: byte-identical output.
 const fs=require('fs'),path=require('path');
 const root=path.dirname(__dirname),assets=path.join(root,'assets'),dist=path.join(root,'dist'),distAssets=path.join(dist,'assets');
@@ -13,7 +13,7 @@ fs.mkdirSync(distAssets,{recursive:true});
 const data={};let copied=0,copiedBytes=0;
 for(const f of fs.readdirSync(assets).sort()){
   const ext=path.extname(f),full=path.join(assets,f);
-  if(ext==='.png')data[path.basename(f,ext)]='data:image/png;base64,'+fs.readFileSync(full).toString('base64');
+  if(ext==='.png'&&fs.statSync(full).size<=16384)data[path.basename(f,ext)]='data:image/png;base64,'+fs.readFileSync(full).toString('base64');
   else{fs.copyFileSync(full,path.join(distAssets,f));copied++;copiedBytes+=fs.statSync(full).size;}
 }
 // Match Python json.dumps separators so both builders produce the same bytes.

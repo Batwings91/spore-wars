@@ -1,12 +1,18 @@
 # Spore Wars | 640K Games
 
-## Pass 46 private draft
+## Pass 47 private draft
 
-Use `Spore-Wars-Pass46.zip` as the sole browser build. Keep the 640K Games pixel avatar, Wilds launch image, gallery and Draft visibility. The Pass 45 promotional captures predate the revised Core artwork. Refresh any visible old coins before public release. Omar confirmed hosted fullscreen on the previous build.
+Spore-Wars-Pass47.zip is the only browser build. SHA-256 ec07e3c7e45623a1b1bd841b61dfe832b4cd909eb7973722ce257c9a25ddc2b1. Keep prior uploads hidden, payments off and AI disclosures intact. Use the current description, Wilds embed background and gallery in this order — loop, Foundry, Mech, Labyrinth, Exchange, Patrol, Wilds. The silent loop runs 4.5 seconds at 10 fps. The six 1280×720 captures use staged gameplay with assisted loadouts and encounter selection. No HUD retouching.
+
+The archived Remastered_Tyrian_Graphics.zip (SHA-256 ED8B6C9EAC597BB674B9D82D983856EA309ACBB7DB34EB39714E5452AA3D430B) confirms [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/). Retain the notices. No bundled text licences were found for the local Skorpio and chabull kits. OpenGameArt could not be rechecked live. Confirm original pack, music and sample provenance before publication.
+
+## Pass 46 private draft (historical)
+
+Pass 46 used `Spore-Wars-Pass46.zip` as the sole browser build. Keep the 640K Games pixel avatar, Wilds launch image, gallery and Draft visibility. The Pass 45 promotional captures predate the revised Core artwork. Refresh any visible old coins before public release. Omar confirmed hosted fullscreen on the previous build.
 
 ## Pass 45 storefront reference
 
-[Open the local concept](itch/preview.html). The play button opens GitHub Pages. This is a layout preview, not a screenshot of itch.io. Use [description.html](itch/description.html) in the description source editor. Insert loop.gif after the second paragraph using the editor. The GIF is a silent 54-frame Matriarch sequence captured at five simulation ticks per frame. The gallery uses the actual package renderer with scripted loadouts, invulnerability and encounter shortcuts. No HUD retouching.
+[Open the local concept](itch/preview.html). The play button opens GitHub Pages. This is a layout preview, not a screenshot of itch.io. Use [description.html](itch/description.html) in the description source editor. The previous GIF was a silent 54-frame Matriarch sequence captured at five simulation ticks per frame. The gallery uses the actual package renderer with scripted loadouts, invulnerability and encounter shortcuts. No HUD retouching.
 
 - Title: Spore Wars
 - Short description: The machines have started growing teeth. Dodge living walls, salvage homing rockets and take on five bosses in a vertical arcade shooter.
@@ -18,7 +24,7 @@ Use `Spore-Wars-Pass46.zip` as the sole browser build. Keep the 640K Games pixel
 
 ## Rights review, 26 December 2026
 
-The source links in CREDITS.txt confirmed both Skorpio kits (CC BY-SA 3.0), chabull (CC BY 3.0), LuminousDragonGames, MintoDog, Brian MacIntosh and Spring Spring (CC0). Keep attribution, licence links and share-alike notices for the modified kit art. Kenney is reserved and unused. [Daniel Cook's original post](https://lostgarden.com/2007/04/05/free-game-graphics-tyrian-ships-and-tiles/) permits use in games but does not establish the precise CC BY 3.0 version stated in the credits. Check the source archive before public release. The manifest does not establish rights. Review the [cover guidance](https://itch.io/docs/creators/getting-started), [AI disclosure](https://itch.io/docs/creators/quality-guidelines) and [draft controls](https://itch.io/docs/creators/access-control) before publication.
+The source links in CREDITS.txt confirmed both Skorpio kits (CC BY-SA 3.0), chabull (CC BY 3.0), LuminousDragonGames, MintoDog, Brian MacIntosh and Spring Spring (CC0). Keep attribution, licence links and share-alike notices for the modified kit art. Kenney is reserved and unused. [Daniel Cook's original post](https://lostgarden.com/2007/04/05/free-game-graphics-tyrian-ships-and-tiles/) permits use in games and the source archive confirms the US licence. The manifest does not establish rights. Review the [cover guidance](https://itch.io/docs/creators/getting-started), [AI disclosure](https://itch.io/docs/creators/quality-guidelines) and [draft controls](https://itch.io/docs/creators/access-control) before publication.
 
 ## Earlier copy and production notes (superseded)
 
@@ -58,7 +64,7 @@ Which upgrade did you buy first? When you lost a ship, could you tell what hit y
 1. [itch.io HTML5](https://itch.io/docs/creators/html5) takes a ZIP with index.html at its root. Use the standard build. Review the [AI disclosure guidance](https://itch.io/docs/creators/quality-guidelines) when preparing the draft. Test fullscreen, audio unlock and save isolation on the hosted origin.
 2. [CrazyGames](https://docs.crazygames.com/requirements/intro/) makes the SDK optional at Basic Launch and offers no monetisation there. Use the same standard ZIP for that stage. It grants Continue and Double Cores free. The separate --crazygames build enables the v3 script for preview. Test mute, focus, lifecycle, failed ads, reward exactly once and recovery in the real dashboard before any live ad placement. Check [portal viewports](https://docs.crazygames.com/requirements/gameplay/). A passing local mock is insufficient.
 3. [Poki requirements](https://developers.poki.com/guide/requirements-quality) call for the Poki SDK, tablet and phone controls, incognito handling and no unauthorised external requests or ad systems. Plan a dedicated integration, review studio branding and remove the boot interstitial for that build. No Poki package is approved.
-4. The source links in CREDITS.txt were reviewed for both Skorpio kits, chabull's explosions, the space layers, the track and both impact samples. Keep the [CC BY-SA licence](https://creativecommons.org/licenses/by-sa/3.0/) with the modified Skorpio sprites. [Daniel Cook's original release](https://lostgarden.com/2007/04/05/free-game-graphics-tyrian-ships-and-tiles/) permits use in games. The earlier OpenGameArt link could not be verified. Retain the attribution and reconcile the precise licence version and any additional source packs against the original downloads on the owner's Mac before publication. The runtime manifest checks filenames, not rights or original file provenance.
+4. The source links in CREDITS.txt were reviewed for both Skorpio kits, chabull's explosions, the space layers, the track and both impact samples. Keep the [CC BY-SA licence](https://creativecommons.org/licenses/by-sa/3.0/) with the modified Skorpio sprites. [Daniel Cook's original release](https://lostgarden.com/2007/04/05/free-game-graphics-tyrian-ships-and-tiles/) permits use in games. The earlier OpenGameArt link could not be verified. Retain the attribution and check remaining source packs against original downloads before publication. The runtime manifest checks filenames, not rights or original file provenance.
 5. Review the art and coding disclosures, owner account and branding, hardware tests and third-party terms before publishing. No uploads, ad activation or agreements have been made.
 
 ## Local materials

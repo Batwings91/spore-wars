@@ -19,9 +19,10 @@ const initialBytes=fs.statSync(index).size,limit=8*1024*1024;
 assert(initialBytes<limit,`Initial download is ${(initialBytes/1048576).toFixed(2)} MB, over the 8 MB target`);
 assert(fs.existsSync(path.join(dist,'CREDITS.txt')),'Release build must include CREDITS.txt');
 assert.strictEqual(fs.readFileSync(path.join(dist,'CREDITS.txt'),'utf8'),credits,'Release credits must match the source file');
-const deferred=files.filter(name=>path.extname(name).toLowerCase()!=='.png');
+const embedded=files.filter(name=>name.endsWith('.png')&&fs.statSync(path.join(assets,name)).size<=16384);
+const deferred=files.filter(name=>!embedded.includes(name));
 assert.deepStrictEqual(fs.readdirSync(dist).sort(),['CREDITS.txt','assets','index.html'],'Unexpected release root');
 assert.deepStrictEqual(fs.readdirSync(path.join(dist,'assets')).sort(),deferred,'Unexpected release assets');
 for(const name of deferred){const built=path.join(dist,'assets',name);assert(fs.existsSync(built),'Missing deferred release asset: '+name);assert(fs.readFileSync(built).equals(fs.readFileSync(path.join(assets,name))),'Release asset bytes differ: '+name);}
-const html=fs.readFileSync(index,'utf8');for(const name of files.filter(name=>path.extname(name).toLowerCase()==='.png')){const key=JSON.stringify(path.basename(name,'.png'))+': "data:image/png;base64,';assert(html.includes(key),'PNG data must be embedded in release HTML: '+name);}
+const html=fs.readFileSync(index,'utf8');for(const name of embedded){const key=JSON.stringify(path.basename(name,'.png'))+': "data:image/png;base64,';assert(html.includes(key+fs.readFileSync(path.join(assets,name)).toString('base64')),'PNG data must be embedded in release HTML: '+name);}
 console.log(`release audit passed: ${(initialBytes/1048576).toFixed(2)} MB initial (<8 MB), ${files.length}/${files.length} assets credited, ${aiAssets.length} AI runtime assets disclosed, CREDITS.txt packaged`);

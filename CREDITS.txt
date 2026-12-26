@@ -116,7 +116,7 @@ Player weapon bolts, gun mounts, muzzle flashes and pickup capsule frames:
 Legacy weapon bolts (reserved), plasma, pickup icons, fireball flashes:
   "Remastered Tyrian Graphics" by Daniel Cook (Lostgarden.com)
   https://lostgarden.com/2007/04/05/free-game-graphics-tyrian-ships-and-tiles/
-  Licence: CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  Licence: CC BY 3.0 US (https://creativecommons.org/licenses/by/3.0/us/)
   Modified: individual sprites extracted, upscaled and palette-reduced.
 
 Explosions, hit sparks, muzzle flash, smoke:
@@ -300,7 +300,7 @@ Skorpio, CC-BY-SA 3.0 derivatives:
   boss_mothership.png, cruiser.png, destroyer.png, frigate.png, heavycruiser.png,
   player.png, scout.png.
 
-Daniel Cook / Remastered Tyrian Graphics, CC-BY 3.0 derivatives:
+Daniel Cook / Remastered Tyrian Graphics, CC BY 3.0 US derivatives:
   bolt0.png, bolt1.png, bolt2.png, bolt3.png, bolt4.png, flash0.png, flash1.png,
   icon_b.png, icon_core.png, icon_s.png, icon_w.png, plasma_blue.png, plasma_red.png.
 

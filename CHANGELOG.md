@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 - Pass 47 private release candidate
+
+- Shortened the skippable DOS intro, prioritised menu art and moved large PNGs out of the initial HTML (now 552,467 bytes). Both builders and package checks agree.
+- Refreshed the draft copy, Wilds background, six screenshots and gameplay loop. Corrected the Tyrian licence from the archived pack. Kept payments off and gameplay unchanged.
+- All nine package suites passed. Cold title took 3.45 seconds at 4 Mbps and 2.82 at 12 Mbps locally. Verified the painted menu in the itch.io draft. See TESTING.md for limits and remaining human checks.
+
 ## 2026-12-26 - Pass 46 pickup motion and currency
 - Removed the position-driven vibration from falling rewards. Kept fractional coin and Repair positions, slowed the capsule pulse and disabled these flourishes under reduced effects.
 - Reworked Core artwork across flight, the HUD and Exchange with a gold stamp, cut rim, shallow turn and integrated quantity badge. Cache poses on demand at the current rendering resolution.

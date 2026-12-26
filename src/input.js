@@ -172,7 +172,7 @@ addEventListener('keydown',e=>{
   if(mode==='title'){if(e.code==='ArrowUp'||e.code==='KeyW')titleSel=(titleSel+titleButtons().length-1)%titleButtons().length;if(e.code==='ArrowDown'||e.code==='KeyS')titleSel=(titleSel+1)%titleButtons().length;}
   if(e.code==='Escape'&&!e.repeat){if(mode==='title'&&titleScores){titleScores=false;titleSel=0;}else if(mode==='shop')leaveShop();else if(mode==='dead'){deadSel=deadOptions().length-1;tapped=false;}}
   if(mode==='dead'&&e.code==='KeyC'&&!e.repeat&&!usedContinue)requestContinue();
-  if(mode==='boot'&&t>60&&(assetsReady||assetsFailed))enterTitle();
+  if(mode==='boot'&&!e.repeat)enterTitle();
 });
 addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
 // Losing window focus pauses a live run: an alt-tabbed player should not die off-screen.

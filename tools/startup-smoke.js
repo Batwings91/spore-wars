@@ -26,11 +26,16 @@ const valid={weapon:1,engine:2,shield:1,cores:91,best:200,rockets:1,orb:1,sideLa
       const url=new URL(base);
       if(query)url.search=query;
       await p.goto(url.href,{waitUntil:'domcontentloaded'});
-      await p.waitForFunction('t>60');
       if(stall){
+        await p.waitForFunction("typeof mode!=='undefined'&&mode==='boot'");
         assert.equal(await p.evaluate(()=>assetsReady||assetsFailed),false);
         await p.keyboard.press('Enter');
-        assert.equal(await p.evaluate(()=>mode),'boot');
+        await p.waitForFunction("mode==='title'&&t>12");
+        assert.equal(await p.evaluate(()=>assetsReady||assetsFailed),false);
+        await p.keyboard.press('Enter');
+        await p.waitForFunction("mode==='play'&&level>0");
+        await p.keyboard.press('p');
+        await p.waitForFunction('paused');
       }
       await p.waitForFunction('assetsReady||assetsFailed');
       const info=await p.evaluate(()=>{
@@ -39,9 +44,11 @@ const valid={weapon:1,engine:2,shield:1,cores:91,best:200,rockets:1,orb:1,sideLa
       });
       assert.equal(info.ready,!(missing||stall));
       assert.equal(info.hasArt,info.ready);
-      if(await p.evaluate(()=>mode==='boot'))await p.keyboard.press('Enter');
-      await p.waitForFunction("mode==='title'&&t>12");
-      await p.keyboard.press('Enter');
+      if(!stall){
+        if(await p.evaluate(()=>mode==='boot'))await p.keyboard.press('Enter');
+        await p.waitForFunction("mode==='title'&&t>12");
+        await p.keyboard.press('Enter');
+      }
       await p.waitForFunction("mode==='play'&&level>0");
       await verify(info,p);
       assert.deepEqual(errors,[]);
@@ -128,6 +135,7 @@ const valid={weapon:1,engine:2,shield:1,cores:91,best:200,rockets:1,orb:1,sideLa
     });
     await check({missing:'title_mark'},async()=>{});
     await check({stall:'world_foundry'},async()=>{});
+    await check({stall:'menu_hangar'},async()=>{});
     console.log('PASS opening art, failed and stalled requests, save recovery, blocked storage and practice isolation');
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

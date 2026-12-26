@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Release build -> dist/. src/*.js are inlined into dist/index.html in place of their <script src> tags, PNG sprites
+"""Release build -> dist/. src/*.js are inlined into dist/index.html in place of their <script src> tags, small PNG sprites
 become data URIs, and the WebP illustrations and the music are copied to dist/assets/ (fetched after boot).
 Upload the dist/ folder as one zip with index.html at the root. Same output as build.js."""
 import base64,json,os,re,shutil,sys
@@ -12,7 +12,7 @@ shutil.rmtree(dist,ignore_errors=True);os.makedirs(dist_assets,exist_ok=True)
 data={};copied=0;copied_bytes=0
 for f in sorted(os.listdir(assets)):
     name,ext=os.path.splitext(f);full=os.path.join(assets,f)
-    if ext=='.png':
+    if ext=='.png' and os.path.getsize(full)<=16384:
         data[name]='data:image/png;base64,'+base64.b64encode(open(full,'rb').read()).decode()
     else:
         shutil.copyfile(full,os.path.join(dist_assets,f));copied+=1;copied_bytes+=os.path.getsize(full)

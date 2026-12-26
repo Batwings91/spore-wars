@@ -35,20 +35,21 @@ addEventListener('resize',fit);fit();cv.focus();
 
 // ---------- asset pack ----------
 const DBG=new URLSearchParams(location.search);
-const ASSET_DATA={}; // dev: everything loads from ./assets/. dist: tools/build.js inlines the PNG sprites here; the WebP illustrations and the music stay as files in dist/assets/.
+const ASSET_DATA={}; // dev: everything loads from ./assets/. dist: tools/build.js inlines small PNG sprites here; the WebP illustrations and the music stay as files in dist/assets/.
 const ASSET_EXT={flight_kit:'webp',wall_life:'webp',boss_ordnance:'webp',industrial_damage:'webp',foundry_spider:'webp',ordnance:'webp',foreground:'webp',touchdown:'webp',arrival:'webp',title_mark:'webp',epilogue:'webp',homebound:'webp',orbit:'webp',workshop_parts:'webp',boss_parts:'webp',brood_tissue:'webp',alien_parts:'webp',ray_wing:'webp',foundry_wrecks:'webp',armament:'webp',late_creatures:'webp',rupture:'webp',detonation:'webp',foundry_fleet:'webp',player_hd:'webp',trader_shop:'webp',menu_hangar:'webp',lurker_body:'webp',spore_skimmer:'webp',needle_body:'webp',colony_body:'webp',seeder_body:'webp',warden_body:'webp',matriarch_body:'webp',ground_sentries:'webp',ground_bunkers:'webp',wall_fauna:'png',ground_wrecks:'webp',spore_globule:'png',snap_barb:'png',crawler_body:'webp',battleship_hull:'webp',mech_body:'webp',mothership_body:'webp',world_labyrinth:'webp',world_wilds:'webp',world_foundry:'webp',world_salvage:'webp',world_brood:'webp',world_heart:'webp'};
 if(DBG.get('artTrial')!=='0')ASSET_EXT.trial_parts='webp';
 const MAIN_TRACK='assets/space-adventure.m4a';
-const IMG={},STRIP={};let assetsReady=false,assetsFailed=false,openingPercent=0;
+const IMG={},STRIP={};let assetsReady=false,assetsFailed=false,menuReady=false;
 (function(){
   // Load the actual opening before the ending. A failed request must never strand DOS.
   const singles=["logo_prompt","logo_icon","px_nebula","px_haze1","px_haze2","px_stars_far","px_stars_mid","px_stars_near",'player','player_hull','scout','bomber','frigate','cruiser','destroyer','heavycruiser','boss_battleship','boss_mothership','boss_mech','boss_mech_fire','bolt0','bolt1','bolt2','bolt3','bolt4','plasma_red','plasma_blue','icon_w','icon_s','icon_b','icon_core','flash0','flash1'];
-  const opening=['title_mark','menu_hangar','player_hd','armament','flight_kit','world_foundry','foundry_fleet',
+  const menu=['title_mark','menu_hangar'];
+  const opening=['player_hd','armament','flight_kit','world_foundry','foundry_fleet',
     'ordnance','trial_parts','foundry_spider','wall_life','foreground','industrial_damage'].filter(n=>ASSET_EXT[n]);
   const next=['trader_shop','workshop_parts','ground_sentries','ground_bunkers','foundry_wrecks','rupture','detonation',
     'arrival','boss_ordnance','battleship_hull','boss_parts','world_salvage'];
   const ending=['epilogue','homebound','orbit','touchdown'];
-  const later=Object.keys(ASSET_EXT).filter(n=>!opening.includes(n)&&!next.includes(n)&&!ending.includes(n));
+  const later=Object.keys(ASSET_EXT).filter(n=>!menu.includes(n)&&!opening.includes(n)&&!next.includes(n)&&!ending.includes(n));
   const strips={exp_small:12,exp_big:12,exp_boss:16,exp_ring:12,smoke:8};
   function load(n,priority){
     return new Promise(resolve=>{
@@ -63,15 +64,11 @@ const IMG={},STRIP={};let assetsReady=false,assetsFailed=false,openingPercent=0;
       im.src=ASSET_DATA[n]||('assets/'+n+'.'+(ASSET_EXT[n]||'png'));
     });
   }
-  const first=[...opening,...singles,...Object.keys(strips)];
-  let completed=0;
+  const reserve=['exp_boss','px_nebula','boss_mothership','boss_battleship','exp_big'];
+  const first=[...opening,...singles,...Object.keys(strips)].filter(n=>!reserve.includes(n));
   async function batch(names,priority,timeout){
     let timer;
-    const requests=names.map(async n=>{
-      const ok=await load(n,priority);
-      if(names===first)openingPercent=Math.floor(100*++completed/first.length);
-      return ok;
-    });
+    const requests=names.map(n=>load(n,priority));
     const results=await Promise.race([Promise.all(requests),new Promise(resolve=>{
       timer=setTimeout(()=>resolve(null),timeout);
     })]);
@@ -79,9 +76,13 @@ const IMG={},STRIP={};let assetsReady=false,assetsFailed=false,openingPercent=0;
     return results!==null&&results.every(Boolean);
   }
   (async()=>{
+    // The painted menu is independent of wave one. A missed deadline uses the
+    // existing fallback, and late images can still replace it when decoded.
+    const painted=await batch(menu,'high',2400);
+    menuReady=true;
     const ready=await batch(first,'high',9000);
-    assetsReady=ready;assetsFailed=!ready;
-    await batch(next,'auto',6000);
+    assetsReady=painted&&ready;assetsFailed=!assetsReady;
+    await batch([...next,...reserve],'auto',6000);
     await batch(later,'low',12000);
     for(const n of ending)load(n,'low');
   })();

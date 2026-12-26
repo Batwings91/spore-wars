@@ -184,8 +184,9 @@ function playScene(){const sx=shake?Math.round((Math.random()-0.5)*shake):0,sy=s
 const BOOT_LINES=[[0,'Starting DOS...'],[30,''],[40,'HIMEM is testing extended memory...done.'],[80,'640K Sound System v1.0 installed. AdLib compatible.'],
   [110,''],[120,'C:\\>cd games\\spore'],[150,'C:\\GAMES\\SPORE>spore.exe'],[180,''],[185,'<logo>'],[195,'SPORE WARS  (c) 1991 '+BRAND],
   [200,'VGA detected. 256 colours. 590K conventional memory free.'],[230,'']];
-function bootBeep(){for(const [n,s] of BOOT_LINES)if(t===n+1&&s)SFX.boot();}
+function bootBeep(){for(const [n,s] of BOOT_LINES)if(t===Math.floor(n/2)+1&&s)SFX.boot();}
 function bootScreen(){
+  const tick=t*2;
   ctx.save();
   ctx.fillStyle='#020509';ctx.fillRect(0,0,W,H);
   ctx.font=X(15)+'px Consolas, "Liberation Mono", monospace';
@@ -195,7 +196,7 @@ function bootScreen(){
   };
   let cursor=left,row=28;
   for(const [i,[start,value]] of BOOT_LINES.entries()){
-    if(t<=start)break;
+    if(tick<=start)break;
     row=28+i*21;
     if(value==='<logo>'&&IMG.logo_prompt){
       ctx.drawImage(IMG.logo_prompt,left-X(8),X(row-15),X(194),X(30));
@@ -203,15 +204,14 @@ function bootScreen(){
     }
     const text=value==='<logo>'?'C:\\>'+BRAND:value;
     const duration=Math.min(25,(BOOT_LINES[i+1]?.[0]??start+20)-start);
-    const shown=reduceEffects?text:text.slice(0,Math.ceil(text.length*(t-start)/duration));
+    const shown=reduceEffects?text:text.slice(0,Math.ceil(text.length*(tick-start)/duration));
     line(shown,row,i===5||i===6?'#a4e4ef':'#c1cdd4');
     cursor=left+ctx.measureText(shown).width;
   }
-  if(t>60){
-    const ready=assetsReady||assetsFailed;
-    const prompt=ready?(TOUCH?'Tap to continue':'Press Enter to continue'):'Loading graphics... '+openingPercent+'%';
-    line(prompt,311,ready?'#ffda8e':'#b8cbd1');
-    if(t>230){row=311;cursor=left+ctx.measureText(prompt).width+X(8);}
+  {
+    const prompt=TOUCH?'Tap to continue':'Press Enter to continue';
+    line(prompt,311,'#ffda8e');
+    if(tick>230){row=311;cursor=left+ctx.measureText(prompt).width+X(8);}
   }
   if(reduceEffects||Math.floor(blink/24)%2===0){
     ctx.fillStyle='#f4f7fb';ctx.fillRect(cursor+X(2),X(row-7),X(8),X(15));

@@ -19,7 +19,7 @@ tools/serve.js      dev server on port 8000 (or python3 -m http.server 8000)
 tools/smoke.js      headless regression run; see TESTING.md
 tools/world-smoke.js focused living-fauna and split-route regression; see TESTING.md
 tools/ecosystem-smoke.js focused six-family and Brood Lattice Playwright regression; see TESTING.md
-dist/               release artefact, NOT committed (gitignored): dist/index.html with the PNG sprites inlined, dist/assets/ (WebP,
+dist/               release artefact, NOT committed (gitignored): dist/index.html with small PNGs embedded, dist/assets/ (larger PNGs, WebP,
                     audio loaded after boot), and CREDITS.txt. Build at release time and zip the folder with index.html at the root.
 docs/               palette256.json, contact sheets, extracted Tyrian sprites (docs/tyrian-sprites/, IDs like A050 match the index sheets)
 CREDITS.txt         licence/attribution for every third-party asset. Keep it accurate; it ships with the game.
@@ -29,11 +29,15 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 47 - private itch.io release candidate
+
+Use Spore-Wars-Pass47.zip for the draft. Keep the entire assets directory alongside index.html and CREDITS.txt. The shorter DOS intro can be skipped immediately. The painted menu takes priority over combat art. See [test results](TESTING.md) and [store notes](docs/store-hd.md). Payments remain off.
+
 ## Pass 46 - pickup motion and Core artwork
 
 [Family playtest and feedback](https://batwings91.github.io/spore-wars/) · [Private itch.io draft](https://640kgames.itch.io/spore-wars)
 
-Use `Spore-Wars-Pass46.zip` for the draft. Falling rewards now drift gently and the gold Core has a raised stamp, moving reflection and integrated quantity badge. Reduced effects stops the drift, capsule pulse and coin turn. No changes to collection, scoring, saves or prices. See [release checks](TESTING.md).
+The previous draft used Spore-Wars-Pass46.zip. Falling rewards now drift gently and the gold Core has a raised stamp, moving reflection and integrated quantity badge. Reduced effects stops the drift, capsule pulse and coin turn. No changes to collection, scoring, saves or prices. See [release checks](TESTING.md).
 
 ## Pass 45 - previous itch.io preparation
 
@@ -121,7 +125,7 @@ See `ARCHITECTURE.md`. Decisions and their reasons: `DECISIONS.md`. How to test:
 
 ## Asset sources & licences (details in CREDITS.txt)
 - Skorpio (OGA) Space Ship Construction Kit 1 & 2, Alien Ships, Mechs — **CC-BY-SA 3.0**. Derived sprites in assets/ are CC-BY-SA; game code is not affected.
-- Daniel Cook, Remastered Tyrian Graphics — **CC-BY 3.0** (bolts, plasma, pickup icons). Do not use in a clone of his games.
+- Daniel Cook, Remastered Tyrian Graphics — **CC BY 3.0 US** (bolts, plasma, pickup icons). Do not use in a clone of his games.
 - chabull, explosions — **CC-BY 3.0**.
 - LuminousDragonGames, Parallax Space Scene — **CC0** (background layers px_*).
 - Kenney packs — **CC0** (not currently used in-game; UI/particles reserve).

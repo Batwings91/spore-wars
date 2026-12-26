@@ -1,5 +1,20 @@
 # Testing
 
+## Pass 47 - private candidate
+
+Both builders produced matching payloads. The extracted ZIP passed release checks (67 files, 93 credited assets) and flight, startup, audio, campaign, ship, world, ecosystem, smoke and credits checks. Test missing and stalled images as well as normal startup. Flight requires the painted title within five seconds on a cold load.
+
+Local Chrome, one throttled sample per speed, in seconds.
+
+| Mbps | Pass 46 cold title | Pass 47 cold title | Pass 47 warm title |
+| --- | --- | --- | --- |
+| 4 | 14.334 | 3.451 | 0.600 |
+| 12 | 7.304 | 2.825 | 0.577 |
+
+These timings exclude the storefront. The hosted draft reached the painted menu. Two scripted seeds with invulnerability and pickups reached the finale from both basic and fully equipped starts. With damage enabled and no purchases, one reached the finale and one died in sector three. Human difficulty remains unmeasured by this test.
+
+Before launch, check real speakers after first input, landscape phone controls, fullscreen pause and tab return, saved settings after reload and late waves 18–19 by hand.
+
 ## Pass 46 - pickup motion and Core art
 
 Passed on the extracted ZIP in Chrome: general, campaign, ship, world, ecosystem, audio (silent sink), startup, credits and flight. Ads and high scores passed against source. First content / cold title / warm title in seconds: 0.26 / 14.33 / 0.62 at 4 Mbps and 0.09 / 7.30 / 0.57 at 12 Mbps. The automatic cold title still exceeds five seconds. The live itch.io Draft reached wave one, collected W and two Cores, showed Twin and the new HUD coin, and paused. The prior ZIP is hidden with downloads disabled. No physical phone or speaker check this pass.

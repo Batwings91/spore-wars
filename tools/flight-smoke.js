@@ -19,7 +19,10 @@ const url=process.env.URL||'http://127.0.0.1:8000/index.html';
       await p.waitForFunction("performance.getEntriesByName('first-contentful-paint').length>0");
       const paint=await p.evaluate(()=>performance.getEntriesByName('first-contentful-paint')[0].startTime);
       await p.waitForFunction("typeof mode!=='undefined'&&mode==='title'");
-      console.log(mbps,'Mbps first content / title ms',paint,await p.evaluate(()=>performance.now()));
+      const cold=await p.evaluate(()=>performance.now());
+      console.log(mbps,'Mbps first content / title ms',paint,cold);
+      assert(cold<5000,'cold title over five seconds: '+cold);
+      assert(await p.evaluate(()=>!!IMG.title_mark&&!!IMG.menu_hangar),'missing painted menu');
       timings.push(paint);
       await p.waitForFunction('Object.keys(ASSET_EXT).every(n=>IMG[n])',{},{timeout:60000});
       // A reload revalidates the HTML even with a fresh cache. Simulate a return visit.
