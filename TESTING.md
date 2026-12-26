@@ -1,5 +1,20 @@
 # Testing
 
+## Private release candidate, 26 December 2026
+
+Source fc8d72b on codex/hd-foundation. The Node and Python standard builders ran in separate clean folders with tracked game files. Both passed release-audit.js (3.01 MB initial, 93 credited assets, 53 disclosed AI assets). All 54 output files matched byte for byte across builders and after ZIP extraction. The local Spore-Wars-RC-fc8d72b.zip is 13,312,822 bytes. SHA-256 is 8861f7347e29cc9864a950b0a6a1f20dc3108b560a1340dbca533a5e0e0013fb. Generated files remain outside version control. The earlier dist folder was left alone.
+
+With URL pointing to the extracted index.html, smoke, startup-smoke, credits-smoke, ship-smoke, campaign-smoke, ecosystem-smoke and world-smoke passed in Chrome. The highscore and ads checks passed against source. Reviewed fresh title, opening play, Mother, ending and portrait credits captures. Flight-smoke passed with a cache-enabled local server. Seconds from navigation in a single throttled Chrome run follow.
+
+| Connection | First text | Cold title | Return title |
+| --- | ---: | ---: | ---: |
+| 4 Mbps | 0.39 | 14.24 | 0.68 |
+| 12 Mbps | 0.09 | 7.27 | 0.60 |
+
+Chrome decoded all four audio files with non-zero signal. Decoded peaks exceeded unity on contact and music before game gain. Listen for distortion, speech clarity and mix balance over a complete loop. This check cannot establish audible clipping or playback quality.
+
+Keep private pending player feedback, rights and store review. Firefox automation timed out and then failed to create a browser tab on this machine. Check Firefox and Safari, real phones, actual host embeds and audio. No human sessions or portal approval are represented here. For five fresh players, record first-sector completion or voluntary retry (target four), interest in another session (target three), perceived loading freezes, unexplained damage and serious save or progression faults. Record behaviour before offering guidance.
+
 ## Pass 38
 
 Run node tools/credits-smoke.js with the startup suite's Chrome and Playwright setup. Check no prefetch, first request failure and retry, complete text parity, licence and source link targets, section jumps, scrolling, input isolation, close and reopen, and the unlocked replay shortcut. Inspect 02-title, 02b-scores, 38-credits and 38-phone. Also check Close and Escape, scrolling on physical phones and external links inside each host's actual iframe before publication. Automated checks compare URLs locally and do not visit external sites.

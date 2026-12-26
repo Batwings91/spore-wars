@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-12-26 - Private release candidate verification
+- Built both standard packages from fc8d72b and compared them with the extracted ZIP. Recorded test results, loading times and open human and compatibility checks in TESTING.md. No gameplay changes or publication.
+
 ## 2026-12-26 - Pass 38 title credits and disclosure
 - Added a scrollable credits viewer with section navigation and source and licence links. Replaced the partial title attribution with a disclosure covering licensed art, AI contributions and music.
 - Added browser checks for exact text, touch scrolling, keyboard navigation, retry and return to the title. Kept the existing hangar artwork pending cover review.
