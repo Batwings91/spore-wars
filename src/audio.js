@@ -234,7 +234,11 @@ const SFX=(function(){
     shot:(w)=>{const f=[900,1250,700][w];pcm('shot'+w,0.12,(t)=>Math.sign(Math.sin(2*Math.PI*f*Math.pow(0.35,t/0.12)*t))*0.5*env(t,0.002,0.03)+rnd()*0.15*env(t,0.001,0.015),11025,127,gunBus);},
     hit:()=>{if(!sample('impact'))pcm('hit',0.1,(t)=>rnd()*0.7*env(t,0.002,0.03));},
     boom:(big)=>{if(sample('burst',big?0.9:1.15))return;const v=Math.floor(Math.random()*3);pcm('boom'+(big?'B':'S')+v,big?1.1:0.55,explosion(big?1:0.55,v));},
-    core:()=>pcm('core',0.18,(t)=>{const f=t<0.09?1320:1760;return Math.sin(2*Math.PI*f*t)*0.5*env(t%0.09,0.003,0.04);}),
+    core:()=>pcm('core',.19,t=>{
+      const a=2*Math.PI*t;
+      return (.31*Math.sin(1560*a)+.16*Math.sin(2497*a))*env(t,.001,.042)
+        +.19*Math.sin(3991*a)*env(t,.001,.011);
+    }),
     power:()=>pcm('power',0.5,(t)=>{const k=Math.min(3,Math.floor(t/0.12)),f=[660,880,1100,1320][k];return (Math.sin(2*Math.PI*f*t)+0.4*Math.sin(2*Math.PI*f*2*t))*0.45*env(t-k*0.12,0.005,0.08);}),
     shield:()=>pcm('shield',0.5,(t)=>Math.sin(2*Math.PI*(300+t*1800)*t)*0.5*env(t,0.02,0.25)),
     shieldHit:()=>pcm('shieldHit',0.3,(t,i,st)=>{st.l=(st.l||0)*0.6+rnd()*0.4;return (st.l*2+Math.sin(2*Math.PI*1800*Math.exp(-t*4)*t))*0.5*env(t,0.002,0.09);}),
