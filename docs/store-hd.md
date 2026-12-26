@@ -16,7 +16,7 @@ Finish the campaign to take on a tougher run. Beat your best score and leave you
 
 **Controls**
 
-Press Enter or tap to start. Steer with the arrow keys or WASD. Your ship fires automatically. B or X drops a bomb. With Twin Ion Lances fitted, press Space or L or tap the meter from 40% charge to fire early. P or Escape pauses. Q opens the Workshop from the title. M toggles effects and N toggles music. In landscape touch play, drag to move and tap the bomb panel to fire.
+Press Enter or tap to start. Steer with the arrow keys or WASD. Your ship fires automatically. B or X drops a bomb. With Twin Ion Lances fitted, press Space or L or tap the meter from 40% charge to fire early. P or Escape pauses. Q opens the Workshop from the title. M toggles effects and N toggles music. On touchscreens, drag to move and tap the bomb panel to fire. If your phone is locked in portrait, tap Rotate game and hold the phone sideways.
 
 **Feedback wanted**
 

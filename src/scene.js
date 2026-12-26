@@ -485,7 +485,13 @@ const UI_GLYPHS={
   "z":[0,0,31,2,4,8,31]
 };
 const UI_TEXT_CACHE=new Map();
-function txt(s,x,y,col=C.text,size=14,align='left'){
+// Keep the old top edge for combat callouts. The bitmap path covers missing font support.
+function txt(s,x,y,col=C.text,size=14,align='left',maxWidth=LW){
+  if(ctx.fillText){
+    const height=7*Math.max(2,Math.round(size*K/10))/K;
+    hangarText(s,x,y+height/2,Math.max(10,size),col,align,size>=13?800:600,maxWidth);
+    return;
+  }
   s=String(s).replace(/[–—]/g,'-').replace(/…/g,'...').replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
   const key=col+'|'+s;let bitmap=UI_TEXT_CACHE.get(key);
   if(!bitmap){

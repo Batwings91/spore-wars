@@ -13,11 +13,14 @@
   html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
   #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
   canvas{display:block;flex:none;background:#000;outline:none}
+  #turn{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    padding:9px 18px;border:1px solid #548994;border-radius:18px;background:#0b202e;color:#bcf9ff;font:600 14px "Segoe UI",sans-serif}
 </style>
 </head>
 <body>
 <!-- Game code lives in src/*.js, loaded in this order (see ARCHITECTURE.md). tools/build.js inlines them for dist/. -->
 <div id="wrap"><canvas id="c" width="1920" height="1080" tabindex="0" aria-label="Spore Wars"></canvas></div>
+<button id="turn" type="button" hidden>Rotate game</button>
 <script src="src/core.js"></script>
 <script src="src/sprites.js"></script>
 <script src="src/weapons.js"></script>

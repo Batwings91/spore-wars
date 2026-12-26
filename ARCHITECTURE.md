@@ -57,7 +57,7 @@ Dev needs no build step. `tools/build.js` inlines the files into `dist/index.htm
 - Look: **mid-90s VGA** (smooth 256-colour shading, light dither), not 8-bit chunky. A 256-colour master palette (`docs/palette256.json`) was built from the art; UI colours pinned. Nebula uses its own 64-colour range; green bolt / blue plasma got their own small ranges (the master palette is red/grey heavy).
 - Pipeline for new sprites: crop → resize LANCZOS to target width × 4/3 → quantize to palette, no dither → 1px dark outline (`#0c0e1a`). Explosions: alpha → ordered dither to 1-bit, fire palette.
 - Legacy sprites at 1280 wide, approximate visible widths in pixels: player 123 px wide; scout 67, bomber 77, frigate 88, cruiser 101, destroyer 112, heavycruiser 128; battleship 253, mech 227, mothership 400.
-- UI: bevelled steel panels (`bevel()`), Xenon-2 style. Owner wants the menu "super slick"; a real bitmap font and hand-drawn logo are the obvious next upgrades.
+- UI: the hangar, flight displays and checkpoints share scalable type. The boot screen keeps the terminal face and 640K Games mark.
 - Title presentation: `menu_hangar` illustration with a procedural fallback, live text and buttons. `TITLE_BUTTONS` supplies both draw bounds and pointer hit areas. `glassPanel()` provides translucent overlays; combat notices stay near the field edges. Gameplay HUD panels use dark flat surfaces, fine separators and regular-weight labels; bomb and sound hit areas retain their original coordinates.
 
 ## Where things live (search these identifiers in index.html)
@@ -85,8 +85,10 @@ Dev needs no build step. `tools/build.js` inlines the files into `dist/index.htm
 ## Player hull
 ship.hull starts at MAX_HULL (3). hitShip consumes shields before hull, grants 40 logic ticks of protection after nonfatal hull damage, and uses the existing ship-loss path only at zero hull. Remaining lives spawn with full hull; final death retains zero. New runs and Continue restore hull; sector/Workshop transitions preserve it. Hull is run state and is not persisted in the upgrade save.
 
-## Bitmap text
-UI_GLYPHS in scene.js extends the studio Logo 5x7 font to printable ASCII. txt caches up to 128 coloured text strips, scales them without smoothing and handles left/centre/right alignment. Screen labels and merchandise copy use this renderer too. menuChoice draws existing option rectangles without changing input bounds.
+## Flight text and touch orientation
+txt preserves existing vertical anchors and routes live labels through hangarText, with UI_GLYPHS as a fallback. Flight panels use separate value and label sizes. Checkpoints separate the sector award from the current wallet. Menu hit areas stay in logical coordinates.
+
+On portrait touch screens the optional rotation button turns the canvas clockwise and reserves 52 CSS pixels for restoring the upright view. pos applies the inverse transform to steering and taps. Natural landscape restores the normal view. The bomb action includes its touch caption.
 
 ## Victory presentation
 drawVictorySweep uses 200-waveT during sectorPending. sectorScreen uses its mode timer for a 30-tick reveal and 60-tick cosmetic core tally; real banking still happens once in completeSector. Early Enter/tap/Q completes the reveal without activating an option. Workshop return starts at t=60 to avoid replaying the tally.

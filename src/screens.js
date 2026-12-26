@@ -8,7 +8,7 @@ function drawLancePanel(){
   const fill=active?sideLaserT/(lanceBurst||EQUIPMENT.sideWeapon.tiers[1].duration):pct/100;
   ctx.fillStyle=ready?'#103740':'#102334';ctx.fillRect(X(x),X(y),X(w),X(h));
   glassPanel(x,y,w,h,ink);
-  hangarText('ION LANCES',centre,y+8,10,ink,'center',800);
+  hangarText('ION LANCES',centre,y+8,10.5,ink,'center',800,w-6);
   const status=active?'FIRING':pct+'%   '+(Math.ceil(lanceRemaining()/6)/10).toFixed(1)+'s';
   hangarText(status,centre,y+21,12,'#f2fcff','center',700,w-8);
   ctx.fillStyle='#294c60';ctx.fillRect(X(x+6),X(y+29),X(w-12),X(5));
@@ -18,40 +18,57 @@ function drawLancePanel(){
   }
   const action=!enabled?'STANDBY':active?(lanceBurst===EQUIPMENT.sideWeapon.tiers[1].duration?'FULL POWER':'EARLY BURST'):
     ready?(TOUCH?'TAP TO FIRE':'SPACE  FIRE'):(TOUCH?'TAP AT 40%':'SPACE  40%+');
-  hangarText(action,centre,y+44,10,ready?'#ffdf89':ink,'center',800,w-6);
+  hangarText(action,centre,y+44,11,ready?'#ffdf89':ink,'center',800,w-6);
 }
 function drawPanels(){
   ctx.save();
   ctx.fillStyle='#09121d';ctx.fillRect(0,0,X(PX),H);ctx.fillRect(X(PX+PW),0,X(LW-PX-PW),H);
   ctx.fillStyle='#263f4e';ctx.fillRect(X(PX-1),0,X(1),H);ctx.fillRect(X(PX+PW),0,X(1),H);
-  const label=(s,x,y,align)=>txt(s,x,y,'#91a7b5',9,align);
-  const panel=(x,y,w,h)=>{ctx.fillStyle='#0e1c29';ctx.fillRect(X(x),X(y),X(w),X(h));ctx.fillStyle='#294251';ctx.fillRect(X(x),X(y),X(w),X(0.5));};
+  const label=(s,x,y,align)=>hangarText(s,x,y+4,10,'#b0c6d8',align);
+  const panel=(x,y,w,h)=>{
+    const fill=ctx.createLinearGradient(0,X(y),0,X(y+h));
+    fill.addColorStop(0,'#172d41');fill.addColorStop(1,'#0b1928');
+    ctx.fillStyle=fill;ctx.fillRect(X(x),X(y),X(w),X(h));
+    ctx.fillStyle='#385367';ctx.fillRect(X(x),X(y),X(w),1);
+  };
   const key=(s,x,y)=>{ctx.strokeStyle='#49616f';ctx.lineWidth=1;ctx.strokeRect(X(x),X(y),X(10),X(11));label(s,x+5,y+1,'center');};
-  const box=(x,y,w,h,label,val,col)=>{panel(x,y,w,h);txt(label,x+8,y+6,'#91a7b5',9);if(val!==undefined)txt(val,x+8,y+21,col,15);};
+  const box=(x,y,w,h,title,val,col)=>{
+    panel(x,y,w,h);
+    hangarText(title,x+7,y+10,10.5,'#abc4d7','left',700);
+    if(val!==undefined)hangarText(val,x+7,y+28,16,col,'left',800,w-14);
+  };
   const shownScore=sectorPending&&victoryAge()<BLAST_TICKS?score-bossBonus():score;
-  box(12,12,PX-24,44,'SCORE',String(shownScore).padStart(6,'0'),C.yellow);
+  box(12,12,PX-24,44,'SCORE',String(shownScore).padStart(6,'0'),'#ffd16d');
   box(12,64,PX-24,44,'BEST',String(Math.max(shownScore,save.best)).padStart(6,'0'),C.text);
   box(12,116,PX-24,44,'LIVES');for(let i=0;i<lives;i++)drawHull(X(26+i*22),X(144),20,25);
-  box(12,168,PX-24,44,'LEVEL',Math.max(1,Math.ceil(level/5))+'/5',C.text);txt(boss||bossWarn?'BOSS':'WAVE '+Math.max(1,level),20,203,boss||bossWarn?C.red:'#91a7b5',7);
+  panel(12,168,PX-24,44);
+  hangarText('LEVEL',19,180,10.5,'#abc4d7');
+  hangarText(Math.max(1,Math.ceil(level/5))+'/5',81,180,12,'#e9f5ff','right',800);
+  hangarText(boss||bossWarn?'BOSS':'WAVE '+Math.max(1,level),19,199,12,boss||bossWarn?'#ff9f7e':'#cde4fa','left',800,64);
   const mult=chainMultiplier(),nextAt=mult*3,chainHelp=mult>=4?'MAX CHAIN':Math.max(1,nextAt-chain)+' TO x'+(mult+1);
-  panel(12,220,PX-24,56);txt('KILL STREAK',20,226,'#91a7b5',7);txt('SCORE x'+mult,20,240,chainT>0?C.yellow:C.dim,12);txt(chainHelp,20,254,chainT>0?'#b8a76f':'#778a96',6);
+  panel(12,220,PX-24,56);hangarText('STREAK',20,230,10.5,'#abc4d7');
+  hangarText('×'+mult,80,231,13,chainT>0?'#ffd16d':'#adc5d4','right',800);
+  hangarText(chainHelp,50,251,11,chainT>0?'#ffda84':'#acc4d4','center',700,66);
   ctx.fillStyle=C.s1;ctx.fillRect(X(20),X(264),X(PX-40),X(4));ctx.fillStyle=C.yellow;ctx.fillRect(X(20),X(264),X((PX-40)*chainT/CHAIN_TIME),X(4));
   box(12,284,PX-24,64,'HULL');
   const health=Math.max(0,Math.min(1,ship.hullDisplay/MAX_HULL));
   ctx.fillStyle='#243542';ctx.fillRect(X(20),X(307),X(PX-40),X(12));
   ctx.fillStyle='hsl('+Math.round(Math.max(0,(health-1/3)*180))+',65%,60%)';ctx.fillRect(X(20),X(307),X((PX-40)*health),X(12));
   ctx.fillStyle='rgba(255,255,255,0.18)';ctx.fillRect(X(20),X(307),X((PX-40)*health),X(2));
+  // Three cells match the actual hull hits, while the fill still eases after damage.
+  ctx.fillStyle='#09121d';
+  for(const x of [40,60])ctx.fillRect(X(x-1),X(307),X(2),X(12));
   const percent=Math.round(ship.hull/MAX_HULL*100);
-  txt(ship.hull===0?'DESTROYED':percent+(ship.hull===1?'% CRITICAL':'% HEALTH'),PX/2,330,ship.hull===1?'#ed8474':'#91a7b5',7,'center');
+  hangarText(!ship.hull?'DESTROYED':ship.hull===1?'CRITICAL':percent+'%',50,334,12,ship.hull<=1?'#ff9c86':'#c6e6ed','center',800,68);
   const rx=PX+PW+12,rw=LW-PX-PW-24;
   if(sideLaserOwned()){
     panel(rx,8,rw,50);
     for(const [i,name,value] of [[0,'GUN',GUN[wpn].n],[1,'SHIELD',shield+'/2']]){
-      hangarText(name,rx+5,20+i*24,10,'#a2bece');
-      hangarText(value,rx+rw-5,20+i*24,10,i&&!shield?'#ffab89':C.cyan,'right',700,43);
+      hangarText(name,rx+5,20+i*24,10.5,'#b8d3e5');
+      hangarText(value,rx+rw-5,20+i*24,11,i&&!shield?'#ffab89':C.cyan,'right',700,i?22:39);
     }
     glassPanel(rx,63,rw,39,coreNotice?'#ffd978':'#52d9db');
-    hangarText('RUN CORES',rx+rw/2,72,10,'#ccebf1','center',700);
+    hangarText('RUN CORES',rx+rw/2,72,10.5,'#ccebf1','center',700);
     hangarText(String(cores),rx+rw/2,90,19,coreNotice?'#ffd978':'#71ffef','center',800,rw-6);
     drawLancePanel();
   }else{
@@ -60,7 +77,7 @@ function drawPanels(){
   txt(shield+' '+(shield===1?'hit left':'hits left'),rx+rw/2,99,shield?'#91cbd3':'#e5a08e',7,'center');
   const bright=coreNotice>0;
   glassPanel(rx,116,rw,44,bright?'#ffd978':'#52d9db');
-  hangarText('RUN CORES',rx+rw/2,126,10,'#ccebf1','center',700);
+  hangarText('RUN CORES',rx+rw/2,126,10.5,'#ccebf1','center',700);
   hangarText(String(cores),rx+rw/2,145,22,bright?'#ffd978':'#71ffef','center',800,rw-6);
   }
   box(rx,168,rw,80,'BOMBS');
@@ -92,9 +109,9 @@ function drawPanels(){
     glassPanel(x,y,w,h,C.cyan);
     ctx.fillStyle=C.cyan;
     for(const dx of [10,16])ctx.fillRect(X(x+dx),X(y+12),X(3),X(13));
-    txt('PAUSE',x+46,y+13,C.white,13,'center');
+    hangarText('PAUSE',x+46,y+h/2,13,'#dbfaff','center',800);
   }else if(IMG.logo_icon)ctx.drawImage(IMG.logo_icon,X(rx+rw/2)-24,X(328),48,48);else label('640K GAMES',rx+rw/2,337,'center');
-  for(let i=0;i<2;i++){const off=i?SFX.isMusicMuted():SFX.isMuted(),y=268+i*28;panel(rx,y,rw,24);txt((i?'MUSIC ':'SOUND ')+(off?'OFF':'ON'),rx+rw/2-(TOUCH?0:5),y+8,off?'#91a7b5':C.cyan,8,'center');if(!TOUCH)key(i?'N':'M',rx+rw-15,y+7);}if(touchBomb)txt(bombFx?'ACTIVE':!bombs?'EMPTY':'TAP TO USE',rx+rw/2,254,bombs?'#ffda8c':'#91a7b5',10,'center');ctx.restore();}
+  for(let i=0;i<2;i++){const off=i?SFX.isMusicMuted():SFX.isMuted(),y=268+i*28;panel(rx,y,rw,24);txt((i?'MUSIC ':'SOUND ')+(off?'OFF':'ON'),rx+rw/2-(TOUCH?0:5),y+8,off?'#91a7b5':C.cyan,8,'center');if(!TOUCH)key(i?'N':'M',rx+rw-15,y+7);}if(touchBomb)hangarText(bombFx?'ACTIVE':!bombs?'EMPTY':'TAP BOMB',rx+rw/2,256,11,bombs?'#ffda8c':'#91a7b5','center',800);ctx.restore();}
 // Read the same locks and timers as the in-world guides. No second attack clock.
 function bossInstruction(b){
   if(bossDying||b.y<b.ty)return '';
@@ -121,16 +138,20 @@ function drawBossStatus(b){
   ctx.fillStyle='#07121ef5';ctx.fillRect(X(PX),0,X(PW),X(26));
   ctx.fillStyle='#324753';ctx.fillRect(X(PX),X(25),X(PW),X(1));
   ctx.fillRect(X(PX+164),X(4),X(1),X(17));
-  if(guard)hangarText('SHIELDED  '+(Math.ceil(guard/6)/10).toFixed(1)+'s',PX+9,8,11,health,'left',800);
-  else txt(b.name,PX+9,4,'#e5edf4',12);
-  txt(Math.ceil(fraction*100)+'%',PX+155,4,health,11,'right');
+  if(guard)hangarText('SHIELDED  '+(Math.ceil(guard/6)/10).toFixed(1)+'s',PX+9,8,11,health,'left',800,107);
+  else hangarText(b.name,PX+9,8,11.5,'#e5edf4','left',800,107);
+  hangarText(Math.ceil(fraction*100)+'%',PX+155,8,11,health,'right',800,34);
   ctx.fillStyle='#2c3b49';ctx.fillRect(X(PX+9),X(15),X(146),X(5));
   ctx.fillStyle=health;ctx.fillRect(X(PX+9),X(15),X(146*fraction),X(5));
   if(guard){
     ctx.fillStyle='#fff5cf';ctx.fillRect(X(PX+9),X(21),X(146*guard/standDuration(b)),X(2));
   }
-  txt(action,cx,detail?2:7,accent,15,'center');
-  if(detail){ctx.globalAlpha=Math.min(1,evt/12);txt(detail,cx,15,evtCol,10,'center');}
+  if(instruction){
+    ctx.fillStyle='#39291b';ctx.fillRect(X(PX+165),0,X(275),X(25));
+    ctx.fillStyle=accent;ctx.fillRect(X(PX+165),0,X(2),X(25));
+  }
+  txt(action,cx,detail?2:7,accent,detail?13:15,'center',255);
+  if(detail){ctx.globalAlpha=Math.min(1,evt/12);txt(detail,cx,15,evtCol,10,'center',255);}
   ctx.restore();
 }
 function playScene(){const sx=shake?Math.round((Math.random()-0.5)*shake):0,sy=shake?Math.round((Math.random()-0.5)*shake):0;
@@ -227,8 +248,9 @@ function glassPanel(x,y,w,h,accent){
   ctx.strokeStyle=accent||'#435765';ctx.lineWidth=X(0.5);ctx.strokeRect(X(x)+0.5,X(y)+0.5,X(w)-1,X(h)-1);
   ctx.fillStyle=accent||'#597481';ctx.fillRect(X(x+12),X(y),X(Math.min(28,w-24)),X(1));ctx.restore();
 }
-// Smooth type for hangar controls. DOS and in-flight text retain their bitmap glyphs.
+// Shared type for hangar and flight controls. DOS keeps its own terminal face.
 function hangarText(label,x,y,size,colour,align='left',weight=600,maxWidth=LW){
+  if(TOUCH)size=Math.max(size,10.5);
   ctx.save();
   ctx.font=weight+' '+(size*K)+'px "Segoe UI", Arial, sans-serif';
   ctx.textBaseline='middle';ctx.textAlign=align;ctx.fillStyle=colour;
@@ -306,7 +328,7 @@ function titleScreen(){
 function menuChoice(label,x,y,w,h,selected,size=12){
   ctx.save();ctx.fillStyle=selected?'rgba(31,109,128,0.45)':'rgba(8,19,29,0.3)';ctx.fillRect(X(x),X(y),X(w),X(h));
   if(selected){ctx.strokeStyle='#85deeb';ctx.lineWidth=1;ctx.strokeRect(X(x)+0.5,X(y)+0.5,X(w)-1,X(h)-1);ctx.fillStyle='#85deeb';ctx.fillRect(X(x),X(y+6),X(2),X(h-12));}
-  txt(label,x+w/2,y+(h-7*Math.max(2,Math.round(size*K/10))/K)/2,selected?'#eefbff':'#a4b8c6',size,'center');ctx.restore();
+  hangarText(label,x+w/2,y+h/2,Math.max(size,12),selected?'#f5ffff':'#c8dae5','center',selected?800:600,w-14);ctx.restore();
 }
 function rewardSuffix(){return ads.ready()?' / WATCH AD':' / FREE';}
 function deadOptions(){return usedContinue?['RETRY','WORKSHOP','MAIN MENU']:['RETRY','CONTINUE [C]'+rewardSuffix(),'WORKSHOP','MAIN MENU'];}
@@ -359,6 +381,7 @@ function deadScreen(){
 }
 
 function pauseScreen(){
+  ctx.fillStyle='#020815ad';ctx.fillRect(X(PX),0,X(PW),H);
   glassPanel(PX+40,90,PW-80,exitConfirm?190:232,'#55c5d8');
   txt(exitConfirm?'RETURN TO MAIN MENU?':'PAUSED',LW/2,108,'#d2e8ef',exitConfirm?20:28,'center');
   if(exitConfirm){txt('Your cores will be saved.',LW/2,145,'#a4b8c6',12,'center');txt('This run will end.',LW/2,163,'#a4b8c6',12,'center');}
@@ -438,11 +461,16 @@ function sectorScreen(){
   ctx.fillStyle=won?'rgba(5,10,18,0.78)':'rgba(5,10,18,0.66)';
   ctx.fillRect(X(PX),0,X(PW),H);
   glassPanel(PX+14,16,PW-28,334,'#d6b36c');
-  txt(won?'THE BROOD HAS FALLEN':'SECTOR SECURED',LW/2,34,'#d6b36c',11,'center');
-  txt(won?'CAMPAIGN COMPLETE':'LEVEL '+Math.floor(level/5)+' COMPLETE',LW/2,57,'#f0d59c',26,'center');
-  txt(won?'Five worlds cleared. The colony is safe.':'Take a breath. The next world can wait.',LW/2,97,'#a4b8c6',10,'center');
-  txt('+'+Math.floor(sectorBanked*Math.min(1,t/60))+' cores banked'+(sectorDoubled?' + '+sectorBanked+' ad bonus':''),LW/2,125,C.cyan,14,'center');
-  txt(save.cores+' cores available for upgrades',LW/2,146,'#a4b8c6',12,'center');
+  hangarText(won?'THE BROOD HAS FALLEN':'SECTOR SECURED',320,38,11,'#f3c777','center',800);
+  hangarText(won?'CAMPAIGN COMPLETE':'LEVEL '+Math.floor(level/5)+' COMPLETE',320,69,27,'#fff4d8','center',800,380);
+  hangarText(won?'Five worlds cleared. The colony is safe.':WORLDS[worldStage].name,320,94,12,'#b6cddf','center');
+  for(const [i,label,value] of [[0,sectorDoubled?'BANKED + BONUS':'CORES BANKED','+'+Math.floor(sectorBanked*Math.min(1,t/60))*(sectorDoubled?2:1)],
+    [1,'AVAILABLE TO SPEND',save.cores]]){
+    const x=230+i*180,ink=i?'#ffcf78':'#75ffed';
+    glassPanel(x-86,110,172,54,ink);
+    hangarText(label,x,123,10.5,'#c0d7e7','center',700);
+    hangarText(String(value),x,146,21,ink,'center',800,154);
+  }
   ctx.globalAlpha=reveal*(t<60?0.35:1);
   for(const [i,label] of sectorOptions().entries()){
     const shown=rewardPending==='doubleCores'&&i===2?'CONTACTING PORTAL...':label;

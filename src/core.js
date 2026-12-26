@@ -9,8 +9,19 @@ const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const TOUCH=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 const DISPLAY_STEPS=[2,3,4,6];
 let displayStep=0,displayLimit=matchMedia('(pointer: coarse)').matches?3:6;
+const turnButton=document.getElementById('turn');
+let turned=false;
 function fit(){
-  const css=Math.min(innerWidth/LW,innerHeight/LH);
+  const portrait=TOUCH&&innerHeight>innerWidth;
+  if(!portrait)turned=false;
+  turnButton.hidden=!portrait;
+  turnButton.textContent=turned?'Restore upright view':'Rotate game for a larger view';
+  turnButton.setAttribute('aria-pressed',String(turned));
+  // Leave room for the switch on portrait-locked devices.
+  const height=innerHeight-(portrait?52:0);
+  const css=turned?Math.min(height/LW,innerWidth/LH):Math.min(innerWidth/LW,height/LH);
+  cv.style.transform=turned?'translateY(-26px) rotate(90deg)':'';
+
   cv.style.width=LW*css+'px';cv.style.height=LH*css+'px';
   const target=Math.min(displayLimit,css*(devicePixelRatio||1));
   const step=DISPLAY_STEPS.find(n=>n>=target)||6;

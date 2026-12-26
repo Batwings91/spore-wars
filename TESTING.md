@@ -4,6 +4,10 @@
 
 Ship smoke checks Space discharge and repeat suppression, last-hit input, the first 30 ticks of keyboard and pointer protection, Continue selection, upgrade shortfall, full equipment and Workshop focus. Manually check entering initials and immediately pressing Space before selecting Continue. Check Space also resumes from pause without firing.
 
+## Pass 30 flight and mobile interface
+
+Ship smoke checks portrait rotation, steering, a second finger on the bomb caption, pause, resume and upright restoration. Also tap the actual Rotate game button in a portrait browser, check natural landscape and verify both orientations on hardware. Inspect a simultaneous boss warning and upgrade, one remaining hull segment, a seven-digit score and the checkpoint wallet after spending.
+
 ## Pass 29 painted equipment
 
 Ship smoke exercises all twelve flight kit cells in live rendering, checks combat state and removes the atlas for fallback coverage. Compare Pulse through Siege, the missile and the Orb pulse at 1280 × 720 and 800 × 450. Check the repair cross, trailing Orb, depleted bomb slots and both lance emitters. Check the opening with the extra sheet on a cold connection.
@@ -199,8 +203,8 @@ Check LIVES and shield protection at zero, one and two charges. The taller bomb 
 ## Hull health
 Check three hull segments on launch. A shield hit spends only a shield. Unshielded hits reduce hull 3 → 2 → 1; another loses one life and restores hull for the replacement ship. Only ship loss drops weapon level/resets rockets. Repeated collisions during 40-tick protection and god mode do not damage hull. Final death shows empty hull; Continue/new run restores it. Checkpoints and Workshop visits preserve damage. Confirm core banking remains once per earned core.
 
-## Bitmap text and overlays
-Inspect boot, title, HUD, floating scores, boss labels, pause/confirmation, game over, sector complete and Workshop. Check uppercase/lowercase, punctuation, score alignment, long instructions and quiet credits; no system font should be used. Verify selected rows match arrows/Enter/touch and all prior click rectangles. Check desktop and landscape phone readability, full and empty hull/shields, maximum score width and illustration fallbacks.
+## Scalable text and overlays
+Inspect boot, title, HUD, floating scores, boss labels, pause/confirmation, game over, sector complete and Workshop. Check uppercase/lowercase, punctuation, score alignment, long instructions and quiet credits; the DOS prompt keeps its terminal face and flight labels use the hangar type. Verify selected rows match arrows/Enter/touch and all prior click rectangles. Check desktop and landscape phone readability, full and empty hull/shields, maximum score width and illustration fallbacks.
 
 ## Victory presentation
 Defeat each boss: LEVEL COMPLETE appears during the existing 200-tick salvage sweep. Pause freezes the announcement; completion fades in over 30 ticks and the banked-core display counts up over 60. Early Enter/tap/Q finishes the tally only, then a second deliberate input can choose Workshop/Next level. Returning from Workshop shows the completed tally without banking again. Check zero/new cores, keyboard and touch, and no automatic next-level launch.

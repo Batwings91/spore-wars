@@ -298,6 +298,27 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
     newRun();mode='play';setPaused(false);render();
   `);
   await shot('touch-controls');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await sleep(250);
+  await check(`
+    if(turnButton.hidden)throw Error('portrait switch missing');
+    turnButton.click();render();
+    const rect=cv.getBoundingClientRect();
+    if(!turned||rect.height<650)throw Error('rotation did not enlarge canvas');
+    const point=(x,y)=>({clientX:rect.right-y*rect.width/LH,clientY:rect.top+x*rect.height/LW});
+    pressPoint({...point(255,220),identifier:7});
+    if(!ptr.down||Math.abs(ptr.x-255)>1||Math.abs(ptr.y-220)>1)throw Error('rotated steering');
+    bombs=2;pressPoint({...point(590,255),identifier:8});
+    if(bombs!==1||ptr.id!==7)throw Error('rotated bomb');
+    pressPoint(point(590,340));
+    if(!paused||ptr.down)throw Error('rotated pause');
+    pressPoint(point(320,188));
+    if(paused)throw Error('rotated resume');
+    turnButton.click();if(turned)throw Error('restore upright');
+    newRun();mode='play';
+  `);
+  await send('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true});
+  await sleep(250);
   await check("setPaused(true);render()");await shot('touch-pause');
   await go(BASE);await evalJs('requestAnimationFrame=()=>0');await sleep(100);
   await check(`

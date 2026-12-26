@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Pass 30 flight interface and mobile orientation
+
+- Updated status panels, segmented hull, multiplier, boss warnings and menus with scalable typography. Checkpoints now distinguish cores banked from the current spendable balance.
+- Added optional rotation on portrait touch devices and extended bomb taps through the caption. Tested rotated steering, bombing, pause and resume in emulation. Physical phone checks remain open.
+
 ## 2026-12-26 — Pass 29 painted weapons and pickups
 
 - Added six painted bolt tiers, homing missile, guided Orb pulse, lance edges and muzzle flares. Matched the Orb, repair capsule and bomb inventory to the painted ship.

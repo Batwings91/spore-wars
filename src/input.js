@@ -124,12 +124,18 @@ addEventListener('keyup',e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
 addEventListener('blur',()=>{if((mode==='play'||mode==='travel')&&!paused)setPaused(true,true);});
 const TOUCH_PAUSE={x:PX+PW+12,y:322,w:LW-PX-PW-24,h:37};
 let ptr={down:false,id:null,x:0,y:0,lx:0,ly:0,rel:0};
+turnButton.addEventListener('click',()=>{
+  turned=!turned;ptr.down=false;ptr.id=null;tapped=false;
+  fit();cv.focus();
+});
 function pos(point){
   const r=cv.getBoundingClientRect();
+  if(turned)return {x:(point.clientY-r.top)/r.height*LW,y:(r.right-point.clientX)/r.width*LH};
   return {x:(point.clientX-r.left)/r.width*LW,y:(point.clientY-r.top)/r.height*LH};
 }
 function pressPoint(point){
   const p=pos(point),active=mode==='play'||mode==='travel';
+  if(p.x<0||p.x>LW||p.y<0||p.y>LH)return;
   if(deathInputLocked())return;
   if(highScoreEntry){highScoreTap(p);if(!highScoreEntry&&mode==='dead')t=0;return;}
   if(p.x>=PX+PW+12&&p.x<=LW-12&&(active||mode==='dead')){
@@ -146,12 +152,13 @@ function pressPoint(point){
     fireLancesEarly();return;
   }
   // Action fingers never take over or release the steering drag.
-  if(mode==='play'&&p.x>PX+PW+12&&p.y>168&&p.y<248){fireBomb();return;}
+  if(mode==='play'&&p.x>=PX+PW+12&&p.y>=168&&p.y<(TOUCH?266:248)){fireBomb();return;}
   if(ptr.down&&mode==='play')return;
   ptr.down=true;ptr.id=point.identifier??null;
   ptr.x=ptr.lx=p.x;ptr.y=ptr.ly=p.y;ptr.rel=p.y/LH;tapped=true;tapSrc='ptr';
 }
 function pdown(e){
+  if(e.target===turnButton)return;
   if(e.cancelable)e.preventDefault();
   if(adPlaying||rewardPending)return;
   cv.focus();
@@ -174,6 +181,7 @@ function pmove(e){
   const p=pos(point);ptr.x=p.x;ptr.y=p.y;
 }
 function pup(e){
+  if(e.target===turnButton)return;
   if(e.cancelable)e.preventDefault();
   if(dragPoint(e)){ptr.down=false;ptr.id=null;}
 }
