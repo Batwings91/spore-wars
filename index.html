@@ -13,9 +13,22 @@
   #starting{position:fixed;inset:0;z-index:1;background:#020509;color:#c1cdd4;padding:6vh 7vw;font:clamp(16px,2.35vw,36px) Consolas,monospace;pointer-events:none}
   #turn{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);white-space:nowrap;
     padding:9px 18px;border:1px solid #548994;border-radius:18px;background:#0b202e;color:#bcf9ff;font:600 14px "Segoe UI",sans-serif}
+  #credits{box-sizing:border-box;width:min(94vw,820px);height:92vh;padding:0;color:#dceaf4;background:#081521;border:1px solid #467f91;border-radius:10px;font:16px/1.5 system-ui,sans-serif}
+  #credits[open]{display:flex;flex-direction:column}
+  #credits::backdrop{background:#000c}
+  #credits header{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;background:#102b3d}
+  #credits h2{margin:0;color:#ffd18c;font-size:19px}
+  #credits select{min-height:42px;width:min(30vw,180px);background:#081521;color:#dceaf4;font:inherit;border:1px solid #467f91}
+  #credits button{min-height:44px;padding:0 16px;font:inherit;color:white;background:#134b61;border:1px solid #78dbea;border-radius:5px}
+  #credits article{overflow:auto;overscroll-behavior:contain;touch-action:pan-y;user-select:text;-webkit-user-select:text;padding:16px 20px;overflow-wrap:anywhere;white-space:pre-wrap}
+  #credits a{color:#89eaff}
 </style>
 </head>
 <body>
+<dialog id="credits" aria-labelledby="credits-title">
+  <header><h2 id="credits-title">Credits</h2><select aria-label="Jump to section" hidden></select><form method="dialog"><button>Close</button></form></header>
+  <article tabindex="0" aria-label="Credits and licences"></article>
+</dialog>
 <div id="starting" role="status">Starting DOS...</div>
 <link rel="preload" as="image" href="assets/title_mark.webp" fetchpriority="high">
 <link rel="preload" as="image" href="assets/menu_hangar.webp" fetchpriority="high">

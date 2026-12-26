@@ -1,5 +1,9 @@
 # Testing
 
+## Pass 38
+
+Run node tools/credits-smoke.js with the startup suite's Chrome and Playwright setup. Check no prefetch, first request failure and retry, complete text parity, licence and source link targets, section jumps, scrolling, input isolation, close and reopen, and the unlocked replay shortcut. Inspect 02-title, 02b-scores, 38-credits and 38-phone. Also check Close and Escape, scrolling on physical phones and external links inside each host's actual iframe before publication. Automated checks compare URLs locally and do not visit external sites.
+
 ## Pass 37
 
 Run ship-smoke for the eight-tile Exchange. At each of the four breaks start with all ten upgrades, three ships, one bomb and 150 cores. Both purchases should be affordable individually. Check insufficient funds, duplicate actions, sale after buying, last-ship protection, bomb capacity, pointer selection, keyboard navigation, departure and replay reset. Check shop-reserve, shop-bomb and shop-four-ships. The title and defeat shops allow previews only for these two items.

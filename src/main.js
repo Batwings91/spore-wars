@@ -46,14 +46,15 @@ function stepLogic(){const gameplay=(mode==='play'||mode==='travel')&&(!paused||
     if(tapped&&t>10){
       const i=tapSrc==='ptr'?titleButtons().findIndex(b=>ptr.x>=b.x&&ptr.x<=b.x+b.w&&ptr.y>=b.y&&ptr.y<=b.y+b.h):titleSel;
       if(i===4)toggleEffects();
-      else if(i===5){
+      else if(i===5)openCredits();
+      else if(i===6){
         titleScores=!titleScores;
         if(!titleScores)titleSel=0;
       }else if(i===2||i===3)titleAudioAction(i,tapSrc==='ptr'?ptr.x:undefined);
-      else if(i===0||i===1||i===6){
+      else if(i===0||i===1||i===7){
         titleScores=false;titleSel=0;
         if(i===1){shopInstalled=null;mode='shop';}
-        else{newRun(i===6?1:0);mode='play';t=0;}
+        else{newRun(i===7?1:0);mode='play';t=0;}
       }
     }
   }

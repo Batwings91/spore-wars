@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-26 - Pass 38 title credits and disclosure
+- Added a scrollable credits viewer with section navigation and source and licence links. Replaced the partial title attribution with a disclosure covering licensed art, AI contributions and music.
+- Added browser checks for exact text, touch scrolling, keyboard navigation, retry and return to the title. Kept the existing hangar artwork pending cover review.
+
 ## 2026-12-26 - Pass 37 sector supplies
 - Added a 150-core reserve ship and 40-core bomb to sector Workshops, with stock limits, balance previews and receipts. Preserved 75-core spare sales and permanent upgrade prices.
 - Limited ship purchases to one per run after matched replay tests. Added keyboard, pointer, fallback, transaction and reset checks. See TESTING.md for balance limits and human checks.

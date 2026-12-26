@@ -238,7 +238,7 @@ function titleButtons(){
   if(save.replay!==1)return TITLE_BUTTONS;
   return [{...TITLE_BUTTONS[0],w:139},...TITLE_BUTTONS.slice(1),{x:185,y:178,w:155,h:38}];
 }
-const TITLE_BUTTONS=[{x:40,y:178,w:300,h:38},{x:40,y:224,w:300,h:32},{x:40,y:262,w:300,h:24},{x:40,y:290,w:300,h:24},{x:350,y:285,w:146,h:29},{x:502,y:285,w:116,h:29}]; // audio rows end at x=340 so they clear the hangar art
+const TITLE_BUTTONS=[{x:40,y:178,w:300,h:38},{x:40,y:224,w:300,h:32},{x:40,y:262,w:300,h:24},{x:40,y:290,w:300,h:24},{x:350,y:285,w:88,h:29},{x:444,y:285,w:74,h:29},{x:524,y:285,w:94,h:29}]; // audio rows end at x=340 so they clear the hangar art
 function titleAudioAction(i,x){const k=i===2?'sound':'music';
   if(x===undefined||x<164){if(i===2)SFX.toggleMute();else SFX.toggleMusic();}
   else if(x<188){SFX.setVolume(k,SFX.getVolume(k)-0.1);SFX.preview(k);}
@@ -297,7 +297,7 @@ function titleScreen(){
   const status=saveStatus();
   hangarText(status||'B E Y O N D   T H E   L A S T   M A C H I N E',190,160,10,status?'#ffd685':'#abcee0','center',600,292);
   if(titleScores)drawHighScoreTable(402,31,210,247,21);
-  const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'Sound off':'Sound on',SFX.isMusicMuted()?'Music off':'Music on',reduceEffects?'FX: REDUCED':'FX: FULL',titleScores?'CLOSE SCORES':'HIGH SCORES','HARDER REPLAY'];
+  const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'Sound off':'Sound on',SFX.isMusicMuted()?'Music off':'Music on',reduceEffects?'FX: REDUCED':'FX: FULL','CREDITS',titleScores?'CLOSE SCORES':'HIGH SCORES','HARDER REPLAY'];
   titleButtons().forEach(({x,y,w,h},i)=>{
     const hot=titleSel===i,cy=y+h/2,audio=i===2||i===3;
     const fill=ctx.createLinearGradient(X(x),0,X(x+w),0);
@@ -308,7 +308,7 @@ function titleScreen(){
     ctx.strokeRect(X(x)+.5,X(y)+.5,X(w)-1,X(h)-1);
     if(hot){ctx.fillStyle='#ffbe52';ctx.fillRect(X(x),X(y),X(4),X(h));}
     const ink=hot?'#ffffff':'#c6deec';
-    hangarText(labels[i],i>=4?x+w/2:x+18,cy,i===0?(save.replay?15:20):i===1?15:12,ink,i>=4?'center':'left',audio?600:800);
+    hangarText(labels[i],i>=4?x+w/2:x+18,cy,i===0?(save.replay?15:20):i===1?15:12,ink,i>=4?'center':'left',audio?600:800,w-10);
     if(i<2)hangarText(TOUCH?'›':i?'Q':'ENTER',x+w-16,cy,TOUCH?21:11,hot?'#acefff':'#90aaba','right');
     if(audio){
       const v=SFX.getVolume(i===2?'sound':'music');
@@ -324,7 +324,7 @@ function titleScreen(){
   hangarText(audio?(TOUCH?'Tap the level to adjust volume   ·   TEST to listen':'← / →  Volume     ·     Enter  Toggle     ·     V  Test'):(TOUCH?'Drag to move     ·     Tap BOMB to clear enemy fire':'Arrows / WASD  Move     ·     B / X  Bomb     ·     P  Pause'),320,330,11,'#c8e3f1','center');
   if(IMG.logo_prompt)ctx.drawImage(IMG.logo_prompt,X(12),X(336),X(131),X(20));
   else hangarText('640K GAMES',76,347,12,'#ffd17a','center',800);
-  hangarText('Art: Skorpio · Daniel Cook · chabull · LuminousDragonGames     /     Music: MintoDog',386,347,10,'#a5b9c7','center',500,474);
+  hangarText('640K Games  /  Licensed art + AI artwork and audio  /  Music by MintoDog',386,347,10,'#b7cad7','center',500,474);
   ctx.restore();
 }
 

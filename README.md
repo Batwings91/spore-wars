@@ -29,6 +29,10 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 38 - in-game credits
+
+Choose Credits between FX and High Scores on the title screen. Scroll or jump to a section for the AI disclosure, artists, music, licence links and full asset list. Close or Escape returns to Launch. The viewer reads CREDITS.txt on demand. Keep it beside index.html when hosting.
+
 ## Pass 37 - sector supplies
 
 At a sector break, spend banked cores on one spare ship for 150 (once per run, four ships maximum) or an extra bomb for 40 (up to six). Select an item to preview the balance, then choose Buy. Selling a spare brings back 75 cores and does not restore your purchase allowance. Supplies expire with the run. Permanent upgrades still carry over.

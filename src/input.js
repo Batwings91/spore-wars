@@ -72,9 +72,62 @@ function toggleEffects(){
   reduceEffects=!reduceEffects;
   try{localStorage.setItem(COMFORT_KEY,reduceEffects?'1':'0');}catch(e){}
 }
+// The release already ships the complete attribution file. Read it only on request.
+const creditDialog=document.getElementById('credits');
+async function openCredits(){
+  const body=creditDialog.querySelector('article');
+  tapped=ptr.down=false;ptr.id=null;
+  const jump=creditDialog.querySelector('select');
+  // Reset before opening so a deferred close event cannot undo the next arrow key.
+  titleSel=0;
+  creditDialog.showModal();
+  body.focus();body.scrollTop=0;jump.selectedIndex=0;
+  if(body.dataset.loaded)return;
+  body.textContent='Loading credits...';
+  body.dataset.loaded='pending';
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),8000);
+  try{
+    const response=await fetch('CREDITS.txt',{signal:controller.signal});
+    if(!response.ok)throw Error('Missing credits');
+    const text=await response.text();
+    if(!text.startsWith('SPORE WARS'))throw Error('Unexpected credits');
+    const sections=[body];
+    jump.replaceChildren(new Option('Overview','0'));
+    const content=document.createDocumentFragment();
+    // Preserve the shipped text exactly, adding navigation without parsing HTML.
+    for(const [i,part] of text.split(/(https:\/\/[^\s)]+|^[^\r\n]+(?=\r?\n-{4,}))/gm).entries()){
+      if(i%2===0){content.append(part);continue;}
+      if(part.startsWith('https://')){
+        const link=document.createElement('a');
+        link.textContent=link.href=part;
+        link.target='_blank';link.rel='noopener noreferrer';
+        content.append(link);
+      }else{
+        const heading=document.createElement('strong');
+        heading.textContent=part;
+        jump.add(new Option(part,String(sections.length)));
+        sections.push(heading);content.append(heading);
+      }
+    }
+    body.replaceChildren(content);
+    jump.onchange=()=>{
+      if(jump.selectedIndex)sections[jump.selectedIndex].scrollIntoView({block:'start'});
+      else body.scrollTop=0;
+      body.focus();
+    };
+    jump.hidden=false;
+    body.dataset.loaded='yes';
+  }catch{
+    delete body.dataset.loaded;
+    body.textContent='Credits unavailable. Close and reopen to retry, or read CREDITS.txt in the game folder.';
+  }finally{clearTimeout(timer);}
+
+}
 const keys={};let tapped=false,tapSrc='key';
 const KEYMAP={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',KeyA:'l',KeyD:'r',KeyW:'u',KeyS:'d'};
 addEventListener('keydown',e=>{
+  if(creditDialog.open)return;
   if(adPlaying||rewardPending){e.preventDefault();return;}
   if(deathInputLocked()){e.preventDefault();return;}
   if(highScoreEntry){e.preventDefault();if(!e.repeat)highScoreKey(e);if(!highScoreEntry&&mode==='dead')t=0;return;}
@@ -160,7 +213,7 @@ function pressPoint(point){
   ptr.x=ptr.lx=p.x;ptr.y=ptr.ly=p.y;ptr.rel=p.y/LH;tapped=true;tapSrc='ptr';
 }
 function pdown(e){
-  if(e.target===turnButton)return;
+  if(creditDialog.open||e.target===turnButton)return;
   if(e.cancelable)e.preventDefault();
   if(adPlaying||rewardPending)return;
   if(mode==='title'||mode==='boot'){SFX.unlock();SFX.preload();}
@@ -177,6 +230,7 @@ function dragPoint(e){
   return Array.from(e.changedTouches).find(point=>point.identifier===ptr.id);
 }
 function pmove(e){
+  if(creditDialog.open)return;
   if(mode==='title'&&!e.touches){const p=pos(e),i=titleButtons().findIndex(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);if(i>=0)titleSel=i;}
   if(!ptr.down)return;
   if(e.cancelable)e.preventDefault();
@@ -184,7 +238,7 @@ function pmove(e){
   const p=pos(point);ptr.x=p.x;ptr.y=p.y;
 }
 function pup(e){
-  if(e.target===turnButton)return;
+  if(creditDialog.open||e.target===turnButton)return;
   if(e.cancelable)e.preventDefault();
   if(dragPoint(e)){ptr.down=false;ptr.id=null;}
 }
