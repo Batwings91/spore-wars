@@ -163,3 +163,7 @@ In sectors 1 and 2, scene.js scrolls eight fan and ram instances on four tracks.
 ## Enemy audio
 
 audio.js decodes contact.wav on audio unlock. The effects bus plays at most one enemy call every 520 ms, with a 1.35 s cooldown on consecutive repeats. Boss warnings lower the siren under the spoken name at tick 30. Missing audio leaves the original warning intact. Pause cancels active calls.
+
+## Half-health defences
+
+damageHull in bosses.js clamps incoming shots, rockets, bombs and lance damage at the halfway point. startStand uses phaseStart to protect only the hull for 60 Battleship ticks or 90 ticks for later bosses. The next signature attack moves forward without delaying an existing warning. Mounted weapons remain separate targets. The shield countdown in screens.js follows simulation time.

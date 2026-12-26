@@ -31,7 +31,11 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   const key=async code=>{const b={code,key:KEYS[code],windowsVirtualKeyCode:VK[code],nativeVirtualKeyCode:VK[code]};
     await send('Input.dispatchKeyEvent',{type:code==='Space'?'keyDown':'rawKeyDown',...b,...(code==='Space'?{text:' '}:{})});await send('Input.dispatchKeyEvent',{type:'keyUp',...b});await sleep(60);};
   const shot=async name=>{const r=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(OUT,name+'.png'),Buffer.from(r.data,'base64'));console.log('shot',name);};
-  const evalJs=async expr=>(await send('Runtime.evaluate',{expression:expr,returnByValue:true,awaitPromise:true})).result?.value;
+  const evalJs=async expr=>{
+    const r=await send('Runtime.evaluate',{expression:expr,returnByValue:true,awaitPromise:true});
+    if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);
+    return r.result?.value;
+  };
   // Navigate, then wait until resource loading has settled (the boot screen ignores keys until assets are in),
   // plus the boot screen's own 60-tick minimum.
   const go=async url=>{await send('Page.navigate',{url});let last=-1,stable=0;
@@ -155,14 +159,28 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
         throw Error('Brood Mother crest or intact chambers missing');
     }
     if(boss.y<boss.ty||boss.fireT!==90||boss.volT!==(k===0?145:200)||eshots.length)throw Error('arrival timing '+k);
-    boss.hp=boss.hpMax/2;updateBoss();
+    boss.hp=boss.hpMax/2+1;updateBoss();
     if(boss.phase!==1)throw Error('early phase change '+k);
-    shots=[{x:boss.x,y:boss.y,dmg:1}];updateBoss();shots=[];
+    shots=[{x:boss.x,y:boss.y,dmg:12},{x:boss.x,y:boss.y,lethal:true}];updateBoss();shots=[];
     const start=boss.t;
     if(boss.phase!==2||boss.phaseStart!==start)throw Error('missing transformation '+k);
+    const duration=k===0?60:90,half=boss.hpMax/2;
+    if(standLeft(boss)!==duration||boss.hp!==half)throw Error('threshold overrun '+k);
+    const mount=boss.turrets[0],mountHP=mount?.hp;
+    // Aim between the centre and flank turrets so both probes hit hull.
+    bombBoss();damageBossWithSideLaser(boss.x+26,1,5);
+    if(boss.hp!==half||(mount&&mount.hp!==mountHP-8))throw Error('guard or mount damage '+k);
+    paused=true;stepLogic();paused=false;
+    if(standLeft(boss)!==duration)throw Error('paused guard '+k);
     for(let frame=0;frame<96;frame++){
       if(frame===21)shots=[{x:boss.x,y:boss.y,dmg:1}];
       updateBoss();shots=[];
+      if(frame<duration-1&&boss.hp!==half)throw Error('shield leak '+k);
+      if(frame===duration-1){
+        if(standLeft(boss)||!eshots.some(s=>s.weapon===['bow','rail','seed','fang','brood'][k]))throw Error('missing counter '+k);
+        damageBossWithSideLaser(boss.x+26,1,5);
+        if(boss.hp!==half-5)throw Error('guard did not open '+k);
+      }
       if(frame%20===0){
         const state=JSON.stringify([boss,eshots]);render();render();
         if(state!==JSON.stringify([boss,eshots]))throw Error('phase render mutation '+k);

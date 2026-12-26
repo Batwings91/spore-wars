@@ -31,6 +31,34 @@ function finishBoss(b){
   boss=null;waveT=VICTORY_TICKS;sectorPending=true;enemies=[];eshots=[];shots=[];
   resetRockets();resetSideLasers();SFX.bossTheme(false);
 }
+// Use the boss clock so pause, hit stop and the painted transformation stay in sync.
+const standDuration=b=>b.kind===0?60:90;
+function standLeft(b){
+  return b.phaseStart==null||bossDying?0:Math.max(0,standDuration(b)-(b.t-b.phaseStart));
+}
+function startStand(b){
+  b.phase=2;b.phaseStart=b.t;
+  // Advance the next signature volley without restarting an existing warning.
+  if(b.kind===0)b.volT=Math.min(b.volT,30);
+  else if(b.mother)b.volT=Math.min(b.volT,46);
+  else b.fireT=Math.min(b.fireT,46);
+  evt=45;evtText=PHASE_NAMES[b.kind];evtCol=PHASE_INK[b.kind];
+  shake=reduceEffects?0:6;SFX.shield();
+}
+function damageHull(b,damage,x,y){
+  if(standLeft(b)){
+    if(b.t!==(b.deflect?.tick)){
+      b.deflect={tick:b.t,x:x-b.x,y:y-b.y};
+      if(b.t>=(b.nextPing||0)){SFX.shieldHit();b.nextPing=b.t+18;}
+    }
+    return 0;
+  }
+  const floor=b.phase===1?Math.floor(b.hpMax/2):0;
+  const dealt=Math.min(damage,Math.max(0,b.hp-floor));
+  b.hp-=dealt;
+  if(b.phase===1&&b.hp<=floor&&b.y>=b.ty)startStand(b);
+  return dealt;
+}
 function updateBoss(){
   if(bossWarn>0){bossWarn--;if(bossWarn===120)SFX.announce(campaignBossKind());if(bossWarn===0)spawnBoss();return;}
   if(!boss)return;const b=boss;b.t++;if(b.flash>0)b.flash--;
@@ -66,12 +94,12 @@ function updateBoss(){
   // player shots vs turrets then hull
   for(const s of shots){if(s.y<-50)continue;let hit=false;
     for(const tu of b.turrets){if(tu.hp>0&&Math.abs(s.x-(b.x+tu.dx))<14&&Math.abs(s.y-(b.y+tu.dy))<14){const damage=shotDamage(s,tu);tu.hp-=damage;tu.hurt=10;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother,tu);if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}break;}}
-    if(!hit&&(b.mother?((Math.abs(s.x-b.x)<32&&Math.abs(s.y-b.y)<142)||(Math.abs(s.x-b.x)<96&&Math.abs(s.y-b.y)<62)):(Math.abs(s.x-b.x)<(b.mech?54:80)&&Math.abs(s.y-b.y)<(b.mech?36:60)))){const damage=shotDamage(s,b);b.hp-=damage;b.hurt=10;b.flash=3;hit=true;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother,b);SFX.hit();}
+    if(!hit&&(b.mother?((Math.abs(s.x-b.x)<32&&Math.abs(s.y-b.y)<142)||(Math.abs(s.x-b.x)<96&&Math.abs(s.y-b.y)<62)):(Math.abs(s.x-b.x)<(b.mech?54:80)&&Math.abs(s.y-b.y)<(b.mech?36:60)))){hit=true;
+      const damage=damageHull(b,shotDamage(s,b),s.x,s.y);
+      if(!damage){s.y=-99;continue;}
+      b.hurt=10;b.flash=3;addHitImpact(s.x,s.y,b.kind>=2||b.mother);addDamageFloat(s.x,s.y,damage,b.kind>=2||b.mother,b);SFX.hit();}
     if(hit)s.y=-99;}
-  if(b.phase===1&&b.hp<b.hpMax*0.5){
-    b.phase=2;b.phaseStart=b.t;
-    pickupEvent(PHASE_NAMES[b.kind],PHASE_INK[b.kind]);shake=10;flash=6;
-  }
+  if(b.phase===1&&b.hp>0&&b.hp<=b.hpMax/2)startStand(b);
   if(b.hp<=0){bossDying=110;eshots=[];SFX.bossTheme(false);}
 }
 function updateMech(b){
@@ -96,12 +124,14 @@ function updateMothership(b){
     for(let i=0;i<8;i++){if(i===b.gap||i===b.gap+1)continue;launchBossShot('brood',{x:PX+32+i*spacing,y:b.y+135,vx:0,vy:b.phase===2?2.4:2,blue:true});}
     b.salvo=(b.salvo||0)+1;b.kick=12;b.volT=b.phase===2?160:210;SFX.plasma();}
 }
-function bombBoss(){if(!boss||bossDying)return;boss.hp-=25;boss.hurt=10;boss.flash=6;for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;tu.hurt=10;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false,boss.kind>=2);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
+function bombBoss(){if(!boss||bossDying)return;if(damageHull(boss,25,boss.x,boss.y+25)){boss.hurt=10;boss.flash=6;}for(const tu of boss.turrets){const wasAlive=tu.hp>0;tu.hp-=8;tu.hurt=10;if(wasAlive&&tu.hp<=0){boom(boss.x+tu.dx,boss.y+tu.dy,false,boss.kind>=2);awardKill(150,boss.x+tu.dx,boss.y+tu.dy);}}}
 function damageBossWithSideLaser(x,halfWidth,damage){
   if(!boss||bossDying||boss.y<boss.ty)return false;const b=boss,bio=b.kind>=2||b.mother;
   for(const tu of b.turrets){if(tu.hp>0&&Math.abs(x-(b.x+tu.dx))<=halfWidth+14){tu.hp-=damage;tu.hurt=10;if(tu.hp<=0){boom(b.x+tu.dx,b.y+tu.dy,false,b.kind>=2);awardKill(150,b.x+tu.dx,b.y+tu.dy);}return true;}}
   const overlaps=b.mother?Math.abs(x-b.x)<=halfWidth+96:Math.abs(x-b.x)<=halfWidth+(b.mech?54:80);
-  if(!overlaps)return false;b.hp-=damage;b.hurt=10;b.flash=4;addHitImpact(x,b.y+(bio?35:20),bio);return true;
+  if(!overlaps)return false;
+  if(!damageHull(b,damage,x,b.y+(bio?35:20)))return true;
+  b.hurt=10;b.flash=4;addHitImpact(x,b.y+(bio?35:20),bio);return true;
 }
 const BATTLESHIP_MOUNT=(()=>{
   const o=document.createElement('canvas');o.width=o.height=X(28);const g=o.getContext('2d');g.scale(K,K);g.translate(14,14);
@@ -917,10 +947,58 @@ function drawBossArrival(b){
   castFlightShadow(BOSS_MASKS[k],0,k===1?7:0,22+18*(1-p),0,.73*p);
   ctx.scale(1/K,1/K);ctx.translate(-X(b.x),-X(b.y));drawBossBody(b);ctx.restore();
 }
+function drawHullGuard(b){
+  const left=standLeft(b);if(!left)return;
+  const k=b.kind,ink=PHASE_INK[k],age=b.t-b.phaseStart;
+  const close=reduceEffects?1:Math.min(1,(age+1)/12,left/12);
+  ctx.save();ctx.translate(X(b.x),X(b.y));ctx.scale(K,K);
+  if(IMG.boss_parts){
+    for(const side of [-1,1]){
+      ctx.save();ctx.scale(side,1);ctx.globalAlpha=close;
+      if(k===0){
+        // Sliding exhaust shutters.
+        ctx.translate((1-close)*28,0);
+        for(let i=0;i<3;i++)bossPart('vent',0,-22+i*14,34,18);
+      }else if(k===1){
+        ctx.translate(22+(1-close)*20,4);ctx.rotate(.32*close);
+        bossPart('vane',-8,-35,16,63);
+      }else if(k===2){
+        ctx.translate(12,18);ctx.rotate(.95*(1-close)-.21);
+        bossPart('petal',-12,-48,22,52);
+      }else if(k===3){
+        ctx.translate(25,15);ctx.rotate(-.62*close);
+        bossPart('blade',-32,-34,54,44);
+      }else{
+        ctx.translate(1+(1-close)*32,-10);ctx.rotate(.14);
+        bossPart('wing',-2,-32,54,78);
+      }
+      ctx.restore();
+    }
+  }
+  // A bright rim remains readable with the parts sheet disabled.
+  const rx=[84,58,59,62,100][k],ry=[63,41,43,44,78][k];
+  ctx.save();ctx.scale(rx,ry);ctx.globalCompositeOperation='lighter';
+  ctx.globalAlpha=close*(k===1?.92:.65);
+  const g=ctx.createRadialGradient(0,0,.25,0,0,1);
+  g.addColorStop(0,ink+'12');g.addColorStop(.83,ink+'21');
+  g.addColorStop(.97,ink+'ac');g.addColorStop(1,ink+'00');
+  ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+  const d=b.deflect;
+  if(d&&!reduceEffects&&b.t-d.tick<10){
+    const f=(b.t-d.tick)/10;
+    ctx.globalAlpha=1-f;ctx.strokeStyle='#fff7ce';ctx.lineWidth=1.7;
+    for(const sign of [-1,1]){
+      ctx.beginPath();ctx.moveTo(d.x+sign*18*f,d.y+10*f);
+      ctx.lineTo(d.x+sign*(18*f+7),d.y+10*f+6);ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
 function drawBoss(){
   if(bossWarn>0)drawBossIntro();
   if(!boss)return;const b=boss;
   if(bossDying)drawBreakingBoss(b);else if(b.y<b.ty)drawBossArrival(b);else drawBossBody(b);
+  drawHullGuard(b);
   drawBossGuides(b);
   // Telegraph existing attacks without changing their timers.
   if(!b.mother&&!b.mech&&!bossDying&&b.y>=b.ty){ctx.save();

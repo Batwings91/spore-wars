@@ -107,7 +107,8 @@ function bossInstruction(b){
   }
 }
 function drawBossStatus(b){
-  const fraction=Math.max(0,Math.min(1,b.hp/b.hpMax)),health=b.phase===2?'#ff8784':'#ffc079';
+  const guard=standLeft(b);
+  const fraction=Math.max(0,Math.min(1,b.hp/b.hpMax)),health=guard?PHASE_INK[b.kind]:b.phase===2?'#ff8784':'#ffc079';
   const instruction=bossInstruction(b),notice=evt>0&&!sectorPending;
   const action=instruction||(notice?evtText:bossDying?'TARGET DOWN':'PHASE '+b.phase);
   const accent=instruction?'#ffda87':notice?evtCol:'#a0bac9';
@@ -117,10 +118,14 @@ function drawBossStatus(b){
   ctx.fillStyle='#07121ef5';ctx.fillRect(X(PX),0,X(PW),X(26));
   ctx.fillStyle='#324753';ctx.fillRect(X(PX),X(25),X(PW),X(1));
   ctx.fillRect(X(PX+164),X(4),X(1),X(17));
-  txt(b.name,PX+9,4,'#e5edf4',12);
+  if(guard)hangarText('SHIELDED  '+(Math.ceil(guard/6)/10).toFixed(1)+'s',PX+9,8,11,health,'left',800);
+  else txt(b.name,PX+9,4,'#e5edf4',12);
   txt(Math.ceil(fraction*100)+'%',PX+155,4,health,11,'right');
   ctx.fillStyle='#2c3b49';ctx.fillRect(X(PX+9),X(15),X(146),X(5));
   ctx.fillStyle=health;ctx.fillRect(X(PX+9),X(15),X(146*fraction),X(5));
+  if(guard){
+    ctx.fillStyle='#fff5cf';ctx.fillRect(X(PX+9),X(21),X(146*guard/standDuration(b)),X(2));
+  }
   txt(action,cx,detail?2:7,accent,15,'center');
   if(detail){ctx.globalAlpha=Math.min(1,evt/12);txt(detail,cx,15,evtCol,10,'center');}
   ctx.restore();

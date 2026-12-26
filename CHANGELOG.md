@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Boss half-health defences
+
+- Added timed hull protection, painted armour, deflection feedback and a shield countdown for all five bosses. Each advances its signature attack. Turrets and bays stay vulnerable.
+- Added campaign regression checks and compared 240 matched simulations per build with Pass 22. See TESTING.md for results.
+
 ## 2026-12-26 — Calmer opening waves
 
 - Deferred Foundry spiders to wave 4 and spaced ground sentries further apart on waves 1–3. Kept firing, rewards and bosses unchanged.

@@ -12,6 +12,12 @@ Check waves 5, 10, 15, 20 and 25 for one spoken name per warning. Compare the sp
 
 World smoke checks shot pass-through, one hit per passing shot, lance and bomb damage, the missing damage atlas, fixture recycling and the six-core ceiling in each industrial sector. Check waves 1 and 6 visually for slowing, sparks, broken blades and grounded ram wrecks.
 
+## Pass 23 boss comparison
+
+Campaign smoke covers threshold overrun, shots, rockets, bombs, lances, mount damage, pause, each signature attack and reopening. Check the countdown and deflection feedback during normal and reduced effects play.
+
+Repeat the Pass 22 protocol on 78526d9 and Pass 23. The first Exchange changed from 33 to 20 novice, 94 to 91 competent and 40 to 40 expert runs. Wins changed from 0 to 0, 40 to 30 and 40 to 40 respectively. Median combat seconds for competent victories by boss in campaign order were 7.8 → 9.4, 9.0 → 11.5, 10.2 → 12.2, 10.3 → 11.3 and 8.2 → 10.0. These include shield time and exclude entrance and destruction. Different runs survive to later bosses. Test whether new players understand when to dodge and when damage resumes.
+
 ## Pass 22 opening comparison
 
 Use the supplied Opus playability archive's harness/simcore.js in a fresh browser context with animation frames disabled and assets ready. Run SIM.run({seed,skill,buy:'pods'}) without alt.js on 1960c60 and the changed build. Seeds 1–100 for novice and competent, 1–40 for expert. No Continue or doubled rewards. Count the first boss via bosses.length, the Exchange via shops.length and completion via end === 'complete'.
