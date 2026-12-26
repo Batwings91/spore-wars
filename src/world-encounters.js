@@ -297,7 +297,8 @@ function keepRouteEntitiesReachable(){
   if(!routeSegment)return;
   // Air enemies, bullets and rockets overfly the island and remain targetable. Ground fixtures and rewards must occupy a lane.
   for(const e of ground)placeInOpenLane(e,24);
-  for(const d of drops)placeInOpenLane(d,12);
+  // Allow for the wider lance mounts and the 16-unit step at either end.
+  for(const d of drops)placeInOpenLane(d,sideLaserOwned()?40:12);
 }
 
 function updateRouteSegment(){

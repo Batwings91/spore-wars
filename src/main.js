@@ -34,23 +34,23 @@ function stepLogic(){const gameplay=(mode==='play'||mode==='travel')&&(!paused||
   if(mode==='boot'){bootBeep();if(tapped&&t>60&&(assetsReady||assetsFailed)){SFX.unlock();SFX.preload();mode='title';t=0;}}
   else if(mode==='title'){
     if(tapped&&t>10){
-      const i=tapSrc==='ptr'?TITLE_BUTTONS.findIndex(b=>ptr.x>=b.x&&ptr.x<=b.x+b.w&&ptr.y>=b.y&&ptr.y<=b.y+b.h):titleSel;
+      const i=tapSrc==='ptr'?titleButtons().findIndex(b=>ptr.x>=b.x&&ptr.x<=b.x+b.w&&ptr.y>=b.y&&ptr.y<=b.y+b.h):titleSel;
       if(i===4){
         titleScores=!titleScores;
         if(!titleScores)titleSel=0;
       }else if(i===2||i===3)titleAudioAction(i,tapSrc==='ptr'?ptr.x:undefined);
-      else if(i===0||i===1){
+      else if(i===0||i===1||i===5){
         titleScores=false;titleSel=0;
         if(i===1){shopInstalled=null;mode='shop';}
-        else{newRun();mode='play';t=0;}
+        else{newRun(i===5?1:0);mode='play';t=0;}
       }
     }
   }
   else if(mode==='play'){if(!paused){if(slow>0){slow--;if(blink%2===0)update();}else update();}}
   else if(mode==='finale')updateFinale();
   else if(mode==='travel'){if(!paused)updateSectorTravel();}
-  else if(mode==='dead'){if(tapped&&!highScoreEntry&&!deathInputLocked()){if(tapSrc==='key')chooseDead(deadSel);else if(ptr.x>=130&&ptr.x<=330){const i=Math.floor((ptr.y-170)/25);if(i>=0&&i<deadOptions().length&&ptr.y<=170+i*25+23)chooseDead(i);}}}
-  else if(mode==='sector'||mode==='victory'){if(tapped&&t>15){if(t<60)t=60;else if(tapSrc==='key')chooseSector(sectorSel);else if(ptr.x>=LW/2-130&&ptr.x<=LW/2+130){const i=Math.floor((ptr.y-174)/42);if(i>=0&&i<sectorOptions().length&&ptr.y<=174+i*42+30)chooseSector(i);}}}
+  else if(mode==='dead'){if(tapped&&!highScoreEntry&&!deathInputLocked()){if(tapSrc==='key')chooseDead(deadSel);else if(ptr.x>=130&&ptr.x<=330){const i=Math.floor((ptr.y-deadOptionY(0))/25);if(i>=0&&i<deadOptions().length&&ptr.y<=deadOptionY(i)+23)chooseDead(i);}}}
+  else if(mode==='sector'||mode==='victory'){if(tapped&&t>(mode==='victory'?45:15)){if(t<60)t=60;else if(tapSrc==='key')chooseSector(sectorSel);else if(ptr.x>=LW/2-130&&ptr.x<=LW/2+130){const i=Math.floor((ptr.y-174)/42);if(i>=0&&i<sectorOptions().length&&ptr.y<=174+i*42+30)chooseSector(i);}}}
   else if(mode==='shop'&&tapped){
     if(tapSrc==='key')shopAction(shopSel===SHOP.length?2:0);
     else{

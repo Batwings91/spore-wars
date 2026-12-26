@@ -77,7 +77,9 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   if(!dead)errors.push('ship never died within 120 s at ?wave=4');
   await sleep(800);await shot('12-fleet-lost');
   if(await evalJs('!!highScoreEntry')){await key('KeyC');await key('KeyA');await key('KeyT');await key('Enter');await sleep(300);await shot('12b-fleet-lost-table');}
-  await key('Escape');await sleep(400);if(await evalJs('mode')!=='title')throw Error('Fleet Lost Escape did not reach title');await shot('13-title-from-fleet-lost');
+  await key('Escape');await sleep(200);
+  if(!await evalJs("mode==='dead'&&deadOptions()[deadSel]==='MAIN MENU'"))throw Error('Escape discarded Continue');
+  await key('Enter');await sleep(400);if(await evalJs('mode')!=='title')throw Error('Fleet Lost confirmation');await shot('13-title-from-fleet-lost');
 
   console.log('\n=== page errors ===');console.log(errors.length?errors.join('\n'):'(none)');
   ws.close();finish(errors.length?1:0);

@@ -19,14 +19,18 @@ if(hadStoredScores||highScores.length)persistHighScores();
 let highScoreEntry=null,scoreRunBaseline=save.best,scoreRunId='',scoreRunInitials='';
 function startScoreRun(){scoreRunBaseline=save.best;scoreRunId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);scoreRunInitials='';highScoreEntry=null;}
 function recordHighScore(initials,score,id=scoreRunId){
-  const entry={initials:cleanInitials(initials),score:Math.max(0,Math.floor(score)),id},at=highScores.findIndex(row=>row.id===id);
+  const entry={initials:cleanInitials(initials,initials==='---'),score:Math.max(0,Math.floor(score)),id},at=highScores.findIndex(row=>row.id===id);
   if(at>=0)highScores[at]=entry;else highScores.push(entry);
   highScores.sort((a,b)=>b.score-a.score);highScores=highScores.slice(0,10);persistHighScores();
 }
-function considerHighScore(score){
+function unnamedBest(){
+  return highScores.some(row=>row.id===scoreRunId&&row.initials==='---');
+}
+function considerHighScore(score,quickRetry=false){
   if(ASSISTED)return false;
   score=Math.max(0,Math.floor(score));if(score<=scoreRunBaseline)return false;
   if(scoreRunInitials){recordHighScore(scoreRunInitials,score);return false;}
+  if(quickRetry){recordHighScore('---',score);return false;}
   if(!highScoreEntry)highScoreEntry={letters:['A','A','A'],position:0,score};else highScoreEntry.score=Math.max(highScoreEntry.score,score);
   return true;
 }

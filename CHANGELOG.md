@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 - Pass 33 player protection and replay access
+- Unlock Harder Replay on the title after campaign completion outside practice. Keep normal Launch and successive victory difficulty intact.
+- Protect victory from rapid skip input and require confirmation after Escape on defeat. Early defeat bests support immediate retry and optional initials.
+- Move island rewards clear of lance wings. All eight development suites reported success. Reviewed 800 x 450 title and defeat captures. No release build or publication.
+
 ## 2026-09-19 — Smoother wall fauna and painted organic aftermath
 - Smoothed wall creatures, scenery and ground anchoring with fractional rendering; eased opening/recovery poses and added stronger anchored breathing, sway and firing recoil. Scrolling speed/direction and all attack logic remain unchanged.
 - Replaced flat biological wreck polygons with three original painted remains, and organic spore shots/snapping tongues with authored artwork. Retained procedural fallbacks, smoke, damage/collision, lifecycle rules and side-laser behaviour.

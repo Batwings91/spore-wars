@@ -234,6 +234,10 @@ function pauseTap(p){
   else if(p.y>=y+44&&p.y<=y+74){if(exitConfirm)quitRun();else{exitConfirm=true;exitChoice=0;exitWait=15;}}
 }
 let titleScores=false;
+function titleButtons(){
+  if(save.replay!==1)return TITLE_BUTTONS;
+  return [{...TITLE_BUTTONS[0],w:139},...TITLE_BUTTONS.slice(1),{x:185,y:178,w:155,h:38}];
+}
 const TITLE_BUTTONS=[{x:40,y:178,w:300,h:38},{x:40,y:224,w:300,h:32},{x:40,y:262,w:300,h:24},{x:40,y:290,w:300,h:24},{x:402,y:285,w:210,h:29}]; // audio rows end at x=340 so they clear the hangar art
 function titleAudioAction(i,x){const k=i===2?'sound':'music';
   if(x===undefined||x<164){if(i===2)SFX.toggleMute();else SFX.toggleMusic();}
@@ -293,8 +297,8 @@ function titleScreen(){
   const status=saveStatus();
   hangarText(status||'B E Y O N D   T H E   L A S T   M A C H I N E',190,160,10,status?'#ffd685':'#abcee0','center',600,292);
   if(titleScores)drawHighScoreTable(402,31,210,247,21);
-  const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'Sound off':'Sound on',SFX.isMusicMuted()?'Music off':'Music on',titleScores?'CLOSE SCORES':'HIGH SCORES'];
-  TITLE_BUTTONS.forEach(({x,y,w,h},i)=>{
+  const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'Sound off':'Sound on',SFX.isMusicMuted()?'Music off':'Music on',titleScores?'CLOSE SCORES':'HIGH SCORES','HARDER REPLAY'];
+  titleButtons().forEach(({x,y,w,h},i)=>{
     const hot=titleSel===i,cy=y+h/2,audio=i===2||i===3;
     const fill=ctx.createLinearGradient(X(x),0,X(x+w),0);
     fill.addColorStop(0,hot?'#126179':'#112639');
@@ -304,7 +308,7 @@ function titleScreen(){
     ctx.strokeRect(X(x)+.5,X(y)+.5,X(w)-1,X(h)-1);
     if(hot){ctx.fillStyle='#ffbe52';ctx.fillRect(X(x),X(y),X(4),X(h));}
     const ink=hot?'#ffffff':'#c6deec';
-    hangarText(labels[i],i===4?x+w/2:x+18,cy,i===0?20:i===1?15:12,ink,i===4?'center':'left',audio?600:800);
+    hangarText(labels[i],i>=4?x+w/2:x+18,cy,i===0?(save.replay?15:20):i===1?15:12,ink,i>=4?'center':'left',audio?600:800);
     if(i<2)hangarText(TOUCH?'›':i?'Q':'ENTER',x+w-16,cy,TOUCH?21:11,hot?'#acefff':'#90aaba','right');
     if(audio){
       const v=SFX.getVolume(i===2?'sound':'music');
@@ -331,11 +335,12 @@ function menuChoice(label,x,y,w,h,selected,size=12){
   hangarText(label,x+w/2,y+h/2,Math.max(size,12),selected?'#f5ffff':'#c8dae5','center',selected?800:600,w-14);ctx.restore();
 }
 function rewardSuffix(){return ads.ready()?' / WATCH AD':' / FREE';}
-function deadOptions(){return usedContinue?['RETRY','WORKSHOP','MAIN MENU']:['RETRY','CONTINUE [C]'+rewardSuffix(),'WORKSHOP','MAIN MENU'];}
+function deadOptions(){return ['RETRY',...(!usedContinue?['CONTINUE [C]'+rewardSuffix()]:[]),'WORKSHOP',...(unnamedBest()?['ADD INITIALS']:[]),'MAIN MENU'];}
 async function claimReward(kind,grant){if(rewardPending)return;rewardPending=kind;rewardNotice='';const granted=await ads.showRewarded(kind);rewardPending=null;if(granted)grant();else{rewardNotice='AD UNAVAILABLE - TRY AGAIN';rewardNoticeT=180;}}
 function requestContinue(){if(mode==='dead'&&!usedContinue)return claimReward('continue',()=>{if(mode==='dead')continueRun();});}
-function chooseDead(i){const action=deadOptions()[i];if(action==='RETRY'){newRun();mode='play';t=0;}else if(action.startsWith('CONTINUE'))requestContinue();else if(action==='WORKSHOP')openDefeatShop();else if(action==='MAIN MENU'){clearScene();mode='title';t=0;}}
+function chooseDead(i){const action=deadOptions()[i];if(action==='RETRY'){newRun();mode='play';t=0;}else if(action.startsWith('CONTINUE'))requestContinue();else if(action==='WORKSHOP')openDefeatShop();else if(action==='ADD INITIALS'){considerHighScore(score);deadSel=0;}else if(action==='MAIN MENU'){clearScene();mode='title';t=0;}}
 // At 60 ticks/s, discard half a second of carry-over input on defeat.
+function deadOptionY(i){return (deadOptions().length>4?147:170)+i*25;}
 function deathInputLocked(){return mode==='dead'&&t<30;}
 function nextUpgrade(){
   let goal=null;
@@ -361,7 +366,7 @@ function deadScreen(){
   hangarText(save.cores+' available',230,136,18,'#ffd377','center',800);
   const locked=deathInputLocked();
   deadOptions().forEach((label,i)=>{
-    const selected=deadSel===i,y=170+i*25;
+    const selected=deadSel===i,y=deadOptionY(i);
     ctx.fillStyle=selected?'#15495a':'#102230';ctx.fillRect(X(130),X(y),X(200),X(23));
     if(selected){ctx.fillStyle='#85deeb';ctx.fillRect(X(130),X(y),X(3),X(23));}
     hangarText(rewardPending==='continue'&&label.startsWith('CONTINUE')?'CONTACTING PORTAL...':label,
@@ -415,6 +420,7 @@ function drawVictorySweep(){
 function completeSector(){
   if(!sectorPending)return;
   resetGround();resetWorldEncounters(); // travel resets worldScroll to 0, so anchored scenery encounters must clear too
+  if(level>=CAMPAIGN_WAVES&&!ASSISTED)save.replay=1;
   sectorBanked=bankRunProgress();sectorDoubled=false;
   sectorPending=false;mode=level>=CAMPAIGN_WAVES?'finale':'sector';sectorSel=0;t=0;setPaused(false);shots=[];eshots=[];resetRockets();resetSideLasers();
 }

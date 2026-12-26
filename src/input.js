@@ -19,6 +19,7 @@ function migrateSaveData(raw,legacy=false){
     const value=source[saveKey];
     if(Number.isInteger(value))next[saveKey]=Math.min(maxOwned,Math.max(0,value));
   }
+  if(source.replay===1)next.replay=1;
   // Old v3 saves predate separately purchased rocket pods.
   if(legacy&&!Object.prototype.hasOwnProperty.call(source,'rockets'))next.rockets=1;
   return next;
@@ -114,8 +115,8 @@ addEventListener('keydown',e=>{
   if((mode==='sector'||mode==='victory')&&!e.repeat&&(e.code==='ArrowDown'||e.code==='KeyS'))sectorSel=(sectorSel+1)%sectorOptions().length;
   if(mode==='dead'&&!e.repeat){const n=deadOptions().length;if(e.code==='ArrowUp'||e.code==='KeyW')deadSel=(deadSel+n-1)%n;if(e.code==='ArrowDown'||e.code==='KeyS')deadSel=(deadSel+1)%n;}
   if(mode==='title'&&(titleSel===2||titleSel===3)){const k=titleSel===2?'sound':'music';if(e.code==='ArrowLeft'||e.code==='ArrowRight'){SFX.setVolume(k,SFX.getVolume(k)+(e.code==='ArrowLeft'?-0.1:0.1));SFX.preview(k);}if(e.code==='KeyV'&&!e.repeat)SFX.preview(k);}
-  if(mode==='title'){if(e.code==='ArrowUp'||e.code==='KeyW')titleSel=(titleSel+TITLE_BUTTONS.length-1)%TITLE_BUTTONS.length;if(e.code==='ArrowDown'||e.code==='KeyS')titleSel=(titleSel+1)%TITLE_BUTTONS.length;}
-  if(e.code==='Escape'&&!e.repeat){if(mode==='title'&&titleScores){titleScores=false;titleSel=0;}else if(mode==='shop')leaveShop();else if(mode==='dead'){clearScene();mode='title';t=0;}}
+  if(mode==='title'){if(e.code==='ArrowUp'||e.code==='KeyW')titleSel=(titleSel+titleButtons().length-1)%titleButtons().length;if(e.code==='ArrowDown'||e.code==='KeyS')titleSel=(titleSel+1)%titleButtons().length;}
+  if(e.code==='Escape'&&!e.repeat){if(mode==='title'&&titleScores){titleScores=false;titleSel=0;}else if(mode==='shop')leaveShop();else if(mode==='dead'){deadSel=deadOptions().length-1;tapped=false;}}
   if(mode==='dead'&&e.code==='KeyC'&&!e.repeat&&!usedContinue)requestContinue();
   if(mode==='boot'&&t>60&&(assetsReady||assetsFailed)){SFX.unlock();mode='title';t=0;}
 });
@@ -174,7 +175,7 @@ function dragPoint(e){
   return Array.from(e.changedTouches).find(point=>point.identifier===ptr.id);
 }
 function pmove(e){
-  if(mode==='title'&&!e.touches){const p=pos(e),i=TITLE_BUTTONS.findIndex(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);if(i>=0)titleSel=i;}
+  if(mode==='title'&&!e.touches){const p=pos(e),i=titleButtons().findIndex(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h);if(i>=0)titleSel=i;}
   if(!ptr.down)return;
   if(e.cancelable)e.preventDefault();
   const point=dragPoint(e);if(!point)return;

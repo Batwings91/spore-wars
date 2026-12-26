@@ -3,7 +3,7 @@
 const FINALE_END=720;
 function updateFinale(){
   if(t>=FINALE_END||(tapped&&t>15)){
-    mode='victory';t=60;sectorSel=0;ptr.down=false;considerHighScore(score);
+    mode='victory';t=0;sectorSel=0;ptr.down=false;considerHighScore(score);
     return;
   }
   if(t===74||t===105)SFX.boom(true);

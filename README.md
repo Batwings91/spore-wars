@@ -29,6 +29,12 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 33 — replay and retries
+
+Complete wave 25 outside practice to unlock Harder Replay on the title in this browser. Press Up from Launch or tap Harder Replay to start the first harder campaign. Winning again still offers a tougher run directly from victory. Launch always starts normal difficulty.
+
+At Fleet Lost, Escape highlights Main Menu. Confirm with Enter or choose Continue if available. New bests on defeat in waves 1–5 are saved as --- immediately. Choose Add Initials to sign the score or Retry to fly again.
+
 ## HD review build
 Main guns fire automatically. With Twin Ion Lances fitted, press Space or L or tap the meter from 40% charge to fire early. At full charge the lances fire automatically.
 See [the assessment, capture guide and release checks](docs/hd-review.md). The display adapts from 720p to 4K. Both builders default to the self-contained package. Add `--crazygames` for SDK preview only.

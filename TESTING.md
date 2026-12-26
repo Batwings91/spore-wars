@@ -1,5 +1,9 @@
 # Testing
 
+## Pass 33
+
+Startup smoke covers optional initials, Continue updating a single row, rapid ending skip, replay after reload, normal launch, assisted isolation and both island lanes with six rewards and both ship widths. Inspect 33-early and 33-title at 800 × 450. General smoke checks Escape then Enter on defeat. Also try Up then Enter from unlocked Launch, a quick anonymous retry, wave 6 mandatory initials and a fresh victory with Double Cores. Check physical touch separately.
+
 ## Defeat and early discharge
 
 Ship smoke checks Space discharge and repeat suppression, last-hit input, the first 30 ticks of keyboard and pointer protection, Continue selection, upgrade shortfall, full equipment and Workshop focus. Manually check entering initials and immediately pressing Space before selecting Continue. Check Space also resumes from pause without firing.

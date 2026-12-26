@@ -6,6 +6,7 @@ const base=process.env.URL||'http://127.0.0.1:8000/index.html';
 const key='640k.sporewars.v3';
 const valid={weapon:1,engine:2,shield:1,cores:91,best:200,rockets:1,orb:1,sideLaser:1};
 (async()=>{
+  require('fs').mkdirSync('tools/smoke-out',{recursive:true});
   const browser=await chromium.launch({channel:'chrome',args:['--mute-audio']});
   try{
     async function check({raw,backup,blocked,query='',missing,stall},verify){
@@ -72,11 +73,56 @@ const valid={weapon:1,engine:2,shield:1,cores:91,best:200,rockets:1,orb:1,sideLa
         assert(info.practice);assert.match(info.status,/PRACTICE/);
         assert.deepEqual(info.save,valid);
         assert.deepEqual(await p.evaluate(()=>{
-          cores=1234;score=87654;quitRun();
+          level=25;sectorPending=true;completeSector();assertNoUnlock();
+          function assertNoUnlock(){if(save.replay)throw Error('practice unlock');}
+          mode='play';cores=1234;score=87654;quitRun();
           return [JSON.parse(localStorage.getItem(KEY)),localStorage.getItem(BACKUP_KEY),localStorage.getItem(SCORES_KEY),highScoreEntry];
         }),[valid,null,null,null]);
       });
     }
+    await check({},async(_,p)=>{
+      assert.deepEqual(await p.evaluate(()=>{
+        level=3;score=740;ship.inv=shield=0;ship.hull=lives=1;hitShip();
+        return [!!highScoreEntry,highScores[0].initials,deadOptions()[0]];
+      }),[false,'---','RETRY']);
+      await p.waitForFunction('t>30');
+      await p.screenshot({path:'tools/smoke-out/33-early.png'});
+      await p.mouse.click(288,291);
+      await p.waitForFunction('!!highScoreEntry');
+      for(const key of ['a','b','c','Enter'])await p.keyboard.press(key);
+      await p.waitForFunction('t>30');
+      await p.keyboard.press('Escape');
+      await p.keyboard.press('c');
+      await p.waitForFunction("mode==='play'&&usedContinue");
+      assert.deepEqual(await p.evaluate(()=>{
+        level=25;score=900;sectorPending=true;completeSector();t=20;tapped=true;stepLogic();
+        for(let i=0;i<8;i++)stepLogic();
+        tapped=true;stepLogic();
+        return [mode,highScores.length,highScores[0].initials,highScores[0].score,save.replay];
+      }),['victory',1,'ABC',900,1]);
+      await p.reload();
+      await p.waitForFunction('assetsReady&&t>60');
+      await p.keyboard.press('Enter');
+      await p.waitForFunction("mode==='title'&&t>15");
+      await p.screenshot({path:'tools/smoke-out/33-title.png'});
+      await p.mouse.click(325,245);
+      await p.waitForFunction("mode==='play'&&level===1");
+      assert.equal(await p.evaluate(()=>campaignLoop),1);
+      await p.evaluate(()=>quitRun());
+      await p.waitForFunction("mode==='title'&&t>15");
+      await p.keyboard.press('Enter');
+      await p.waitForFunction("mode==='play'");
+      assert.equal(await p.evaluate(()=>campaignLoop),0);
+      await p.evaluate(()=>{
+        for(const fit of [0,1])for(const side of [-1,1])for(const k of ['core','w','h','b','s','o']){
+          save.sideLaser=fit;newRun();level=18;resetWorld(18);waveT=999;
+          spawnRouteSegment();routeSegment.y=30;ship.inv=0;ship.y=160;
+          ship.x=320+side*(52+(fit?58:30)+3);
+          const d={x:320+side,y:159,k};drops=[d];keepRouteEntitiesReachable();update();
+          if(drops.includes(d)||ship.inv||routeSegment.playerContact)throw Error('island '+[fit,side,k]);
+        }
+      });
+    });
     await check({missing:'title_mark'},async()=>{});
     await check({stall:'world_foundry'},async()=>{});
     console.log('PASS opening art, failed and stalled requests, save recovery, blocked storage and practice isolation');
