@@ -393,6 +393,11 @@ Kind 8 uses deferred colony_body.webp: five fused amber spore sacs, ivory ridges
 
 Final visual review: boss hull impacts use the shared impact effect; Seeder and Matriarch charge glows preserve inherited hit-flash opacity.
 
+## 2026-12-26 — Salvage Exchange progression
+
+- Replaced MAX with distinct installed and full-tier labels. Added permanent upgrade progress, purchase previews and clearer costs.
+- Repriced pods to 100, Orb to 85 and the second starting gun upgrade to 225 cores. Halved the Orb reload to 90 ticks. Extended ship checks and compared 320 matched pairs of simulated runs.
+
 ## 2026-12-26 — Combat mix and ship computer
 
 - Increased lance charge and discharge levels, added a brighter harmonic and lowered the main gun during bursts.

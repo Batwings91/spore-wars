@@ -17,7 +17,7 @@ const GUN=[
 ];
 const MAXW=GUN.length-1,GUN_PORTS=GUN.map(g=>g.shots.map(s=>s.slice(0,2)));
 const EQUIPMENT=Object.freeze({
-  primary:{id:'primary',saveKey:'weapon',loadoutKey:'weapon',label:'PRIMARY',name:'Starting gun',maxOwned:2,costs:[80,200],tiers:GUN,
+  primary:{id:'primary',saveKey:'weapon',loadoutKey:'weapon',label:'PRIMARY',name:'Starting gun',maxOwned:2,costs:[80,225],tiers:GUN,
     effect:t=>'Launch and respawn with at least '+GUN[t].n,note:'Pickups can raise your gun above this minimum.',
     draw:(tier,x,y,v)=>{if(tier===5&&!IMG.armament)drawSiegeHousings(x,y,v.frame,v.flash);drawGunMounts(tier,x,y,v.flash);}},
   defence:{id:'defence',saveKey:'shield',loadoutKey:'shield',label:'SHIELD',name:'Shield emitters',maxOwned:2,costs:[60,150],tiers:[{capacity:0},{capacity:1},{capacity:2}],
@@ -26,12 +26,12 @@ const EQUIPMENT=Object.freeze({
   engine:{id:'engine',saveKey:'engine',loadoutKey:'engine',label:'ENGINE',name:'Engine tune',maxOwned:3,costs:[20,120,190],tiers:[{bonus:0},{bonus:0.5},{bonus:1},{bonus:1.5}],
     effect:t=>'Flight speed +'+Math.round(EQUIPMENT.engine.tiers[t].bonus/3.7*100)+'%',note:'Installs immediately and persists.',
     draw:(tier,x,y,v)=>drawEngines(tier,x,y,v.frame,v.bank)},
-  ordnance:{id:'ordnance',saveKey:'rockets',loadoutKey:'rockets',label:'ROCKET PODS',name:'Twin rocket pods',maxOwned:1,costs:[90],tiers:[null,{reload:180,limit:2,damage:1,life:180,turn:0.055,maxSpeed:4.2,accel:0.06}],
+  ordnance:{id:'ordnance',saveKey:'rockets',loadoutKey:'rockets',label:'ROCKET PODS',name:'Twin rocket pods',maxOwned:1,costs:[100],tiers:[null,{reload:180,limit:2,damage:1,life:180,turn:0.055,maxSpeed:4.2,accel:0.06}],
     effect:t=>t?(POD_TRIAL?'Homing pods / 3.0 sec reload':'Twin homing pods / 3.0 sec reload'):'No ordnance fitted',
     note:POD_TRIAL?'Boss damage capped at 5%, mounts at 8.':'Boss hulls: up to 10% per hit. Other targets: lethal.',
     draw:(tier,x,y,v)=>{if(tier)drawRocketPods(x,y,v.open,v.flash,v.side);}},
-  support:{id:'support',saveKey:'orb',loadoutKey:'orb',label:'SEEKER ORB',name:'Seeker orb',maxOwned:1,costs:[120],tiers:[null,{reload:180,limit:2,damage:1}],
-    effect:t=>t?'Trailing homing missile support':'No support fitted',note:'Equips now and on future runs.',
+  support:{id:'support',saveKey:'orb',loadoutKey:'orb',label:'SEEKER ORB',name:'Seeker orb',maxOwned:1,costs:[85],tiers:[null,{reload:90,limit:2,damage:1}],
+    effect:t=>t?'Homing support missile / 1.5 sec reload':'No support fitted',note:'One damage per hit. Tracks targets automatically.',
     draw:(tier,x,y,v)=>{if(tier)drawSeekerOrb(x+SHIP_MOUNTS.support[0][0],y+SHIP_MOUNTS.support[0][1],v.frame,0);}},
   sideWeapon:{id:'sideWeapon',saveKey:'sideLaser',loadoutKey:'sideLaser',label:'SIDE LASER',name:'Twin ion lances',maxOwned:1,costs:[240],tiers:[null,{recharge:150,windup:48,duration:36,pulse:6,damage:1,width:14}],
     effect:t=>t?'Twin sustained beams / 3.9 sec cycle':'No side weapon fitted',note:'Space, L or tap at 40% for a short burst. Wider hull (+28 each side).',
@@ -299,8 +299,8 @@ function drawSideLaserBeams(){if(!sideLaserOwned()||sideLaserPhase!==2)return;co
 }
 
 // Independent, run-owned support orb; saved ownership equips it on new runs.
-let orbActive=false,orbX=0,orbY=0,orbT=180,orbFlash=0,orbReady=false;
-function resetOrb(){orbT=180;orbFlash=0;orbReady=false;}
+let orbActive=false,orbX=0,orbY=0,orbT=EQUIPMENT.support.tiers[1].reload,orbFlash=0,orbReady=false;
+function resetOrb(){orbT=EQUIPMENT.support.tiers[1].reload;orbFlash=0;orbReady=false;}
 function updateOrb(){
   if(!orbActive)return;
   const profile=EQUIPMENT.support.tiers[1];

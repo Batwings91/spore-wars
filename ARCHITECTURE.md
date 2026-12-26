@@ -167,3 +167,7 @@ audio.js decodes contact.wav on audio unlock. The effects bus plays at most one 
 ## Half-health defences
 
 damageHull in bosses.js clamps incoming shots, rockets, bombs and lance damage at the halfway point. startStand uses phaseStart to protect only the hull for 60 Battleship ticks or 90 ticks for later bosses. The next signature attack moves forward without delaying an existing warning. Mounted weapons remain separate targets. The shield countdown in screens.js follows simulation time.
+
+## Exchange progression
+
+The header counts permanent tiers owned across non-virtual items. Multi-tier equipment shows current tier and capacity. FITTED denotes a single installation. Reserve ships are temporary and excluded. The price catalogue in weapons.js controls purchases, the defeat goal and resale (half of current tier price, rounded down). Existing saves keep ownership. The Seeker Orb uses the same 90-tick reload for its initial delay and later shots, including pickup copies. Its one damage and two live missiles are unchanged.
