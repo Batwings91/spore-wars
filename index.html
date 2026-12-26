@@ -1,0 +1,53 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Spore Wars · Playtest 41</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#070f18;color:#eff8ff;font:17px/1.45 system-ui}main{max-width:650px;margin:auto;padding:24px 16px 80px}
+header{display:flex;align-items:center;justify-content:space-between;color:#7de4ff;font:bold 14px monospace;letter-spacing:2px}
+img{display:block;width:70%;max-height:155px;object-fit:contain;margin:24px auto}
+a,button,label{display:inline-block;background:#12263a;color:inherit;border:1px solid #34536c;border-radius:9px;padding:11px 14px;font:inherit;cursor:pointer;text-decoration:none}
+a,button.primary,label:has(:checked){background:#ffcb69;color:#0a1421;font-weight:bold;border-color:#ffcb69}
+fieldset{border:none;margin:20px 0;padding:0}legend{font-weight:650;margin-bottom:7px}label{margin:3px 4px 3px 0}input{accent-color:#0d2338}textarea{display:block;width:100%;background:#102236;border:1px solid #55738e;color:white;padding:10px;font:inherit;border-radius:8px}p{color:#bad0de}h2{margin-top:36px;border-top:1px solid #34536c;padding-top:24px}button{margin:4px}small{color:#83e8ff}
+</style>
+<main><header>640K / PLAYTEST 41 <button id="lang" type="button">Magyar</button></header>
+<img src="assets/title_mark.webp" alt="Spore Wars">
+<p data-t="Try a run. Stop whenever you want. The game opens in a new tab. Come back here afterwards.|Próbáld ki a játékot! Bármikor abbahagyhatod. A játék új lapon nyílik meg. Utána térj vissza ide."></p>
+<a href="play.html" target="_blank" rel="noopener" data-t="Play Spore Wars ↗|Játék indítása ↗"></a>
+<h2 data-t="One minute of feedback|Egyperces visszajelzés"></h2>
+<form id="survey"></form>
+<p data-t="What stood out, confused you or made you stop? Optional.|Mi tetszett, mi volt zavaros, vagy miért hagytad abba? Nem kötelező."></p>
+<textarea id="note" aria-label="Comments / Megjegyzések" rows="3" maxlength="800"></textarea>
+<p data-t="Nothing is sent automatically. Share with Omar or copy your answers and paste them into a private message.|Semmit sem küldünk el automatikusan. Oszd meg a válaszaidat Omarral, vagy másold be őket egy privát üzenetbe."></p>
+<button class="primary" id="copy" data-t="Copy answers|Válaszok másolása"></button><button id="share" data-t="Share…|Megosztás…"></button>
+<p role="status" id="status"></p><textarea id="out" readonly hidden style="display:none" rows="9" aria-label="Answers / Válaszok"></textarea>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const fields=[
+['Device|Eszköz','Computer|Számítógép','Phone|Telefon','Tablet|Táblagép'],
+['How far did you get?|Meddig jutottál?','Didn’t load|Nem töltött be','Before boss 1|Az első főellenségig sem','Boss 1|Első főellenség','Level 2|2. pálya','Level 3+|3. pálya vagy tovább'],
+['Opening pace|A játék eleje','Slow|Lassú','Just right|Pont jó','Fast|Gyors'],
+['Hardest boss you met|A legnehezebb főellenség','None yet|Még egyik sem','Battleship','Assault Mech','Seed Matriarch','Later boss|Későbbi főellenség'],
+['How was that fight?|Milyen volt az a harc?','Too easy|Túl könnyű','Fair|Kiegyensúlyozott','Too hard|Túl nehéz'],
+['Would you play again?|Játszanál még vele?','Yes|Igen','Maybe|Talán','No|Nem']];
+let hu=navigator.language.startsWith('hu');
+const tr=s=>s.split('|')[+hu]||s.split('|')[0];
+fields.forEach(([q,...opts],i)=>{
+ const box=document.createElement('fieldset');
+ box.innerHTML='<legend data-t="'+q+'"></legend>'+opts.map((s,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'"> <span data-t="'+s+'"></span></label>').join('');
+ el('survey').append(box);
+});
+function translate(){document.documentElement.lang=hu?'hu':'en';el('lang').textContent=hu?'English':'Magyar';document.querySelectorAll('[data-t]').forEach(x=>x.textContent=tr(x.dataset.t));}
+el('lang').onclick=()=>{hu=!hu;translate()};translate();
+function answers(){
+ const a=['Spore Wars · 41'];
+ fields.forEach(([q,...opts],i)=>{const v=el('survey').elements['q'+i].value;if(v!=='')a.push(q.split('|')[0]+' — '+opts[v].split('|')[0])});
+ if(el('note').value.trim())a.push(el('note').value.trim());
+ if(a.length===1){el('status').textContent=tr('Choose an answer first.|Előbb válassz egy választ!');return}
+ return a.join('\n')
+}
+document.oninput=()=>{el('out').style.display='none';el('status').textContent=''};
+el('copy').onclick=async()=>{const text=answers();if(!text)return;
+ try{await navigator.clipboard.writeText(text);el('status').textContent=tr('Copied. Paste into a message to Omar.|Másolva. Illeszd be egy Omarnak szóló üzenetbe.')}
+ catch{const o=el('out');o.hidden=false;o.style.display='block';o.value=text;o.select();el('status').textContent=tr('Copy the text below.|Másold ki az alábbi szöveget.')}};
+if(!navigator.share)el('share').style.display='none';
+el('share').onclick=async()=>{const text=answers();if(text)try{await navigator.share({text})}catch(e){if(e.name!=='AbortError')el('copy').click()}};
+</script></html>

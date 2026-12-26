@@ -1,0 +1,336 @@
+SPORE WARS — a 640K Games production
+====================================
+
+AI-generated content disclosure
+-------------------------------
+640K Games directed, selected and edited illustrations generated with OpenAI image generation.
+OpenAI Sound generated the five spoken boss names and five creature and machine cues in contact.wav.
+The complete AI-assisted runtime list is: flight_kit.webp, wall_life.webp, boss_ordnance.webp, contact.wav, industrial_damage.webp, foundry_spider.webp, ordnance.webp, foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp,
+  ground_bunkers.webp, ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png, lurker_body.webp, matriarch_body.webp,
+mech_body.webp, menu_hangar.webp, mothership_body.webp, needle_body.webp,
+  player_hull.png, player_hd.webp, seeder_body.webp, spore_skimmer.webp, trader_shop.webp, wall_fauna.png,
+warden_body.webp, world_brood.webp, world_foundry.webp, world_heart.webp,
+world_labyrinth.webp, world_salvage.webp and world_wilds.webp. Each is described below.
+Gameplay code has also been developed with AI coding assistants under owner direction and review.
+The recorded gameplay theme is Space Adventure by MintoDog (CC0). No AI-generated music recordings are used.
+The title arrangement and entrance effects use AI-assisted programming and in-game synthesis.
+
+Art credits
+-----------
+Organic Mothership (assets/mothership_body.webp):
+  Original AI-assisted illustration generated with OpenAI image generation for 640K Games.
+  Art direction: 640K Games. Generated 2026-09-06; no third-party source pack used.
+  Encoded as quality-86 WebP with alpha quality 100; colour encoding is lossy.
+  Body and chamber regions are composed in Canvas; chamber opening, ruptures and charge are game code.
+  The original Skorpio-derived Mothership remains a fallback.
+
+Infected Mech body (assets/mech_body.webp):
+  Original AI-assisted illustration generated with OpenAI image generation for 640K Games.
+  Art direction: 640K Games. Generated 2026-09-06; no third-party source pack used.
+  Encoded as quality-86 WebP with alpha quality 100 at original dimensions; colour encoding is lossy.
+  Legs, cannons, charge, recoil and reactor heat are drawn by the game code.
+  The original Skorpio-derived normal/fire Mech sprites remain fallbacks.
+
+Battleship hull (assets/battleship_hull.webp):
+  Original AI-assisted illustration generated with OpenAI image generation for 640K Games.
+  Art direction: 640K Games. Generated 2026-09-06; no third-party source pack used.
+  Encoded as quality-86 WebP with alpha quality 100 at original dimensions; colour encoding is lossy.
+  Turret aiming, charge, destroyed sockets and reactor heat are drawn by the game code.
+  The original Skorpio-derived Battleship sprite remains a fallback.
+
+World scenery (assets/world_foundry.webp, world_salvage.webp, world_heart.webp):
+  Original AI-assisted illustrations generated with OpenAI image generation for 640K Games.
+  Art direction: 640K Games. Generated 2026-09-05; no third-party source pack used.
+  Encoded as quality-82 WebP at the original 1024x1536 size. Not lossless.
+  Vertical reflection, scrolling and world transitions are drawn by the game code.
+
+Crawler body (assets/crawler_body.webp):
+  Original AI-assisted illustration generated with OpenAI image generation for 640K Games.
+  Art direction: 640K Games. Generated 2026-09-05; no third-party source pack used.
+  Encoded as quality-90 WebP at original dimensions; transparency preserved exactly.
+  Colour encoding is lossy; original lossless versions remain in Git history.
+  Legs, breathing and lunge glow are animated by the game code.
+
+Wave-six lurker body (assets/lurker_body.webp):
+  Original AI-assisted illustration generated with OpenAI image generation for 640K Games.
+  Art direction: 640K Games. Generated 2026-09-05; no third-party source pack used.
+  Animated tentacles, charge effect and breathing are drawn by the game code.
+  Encoded as quality-90 WebP at original dimensions; transparency preserved exactly.
+  Colour encoding is lossy; original lossless versions remain in Git history.
+
+Flight equipment and ammunition (assets/flight_kit.webp)
+  OpenAI ImageGen under 640K Games direction. Source exec-de08e9a1-6bd0-49a6-bce2-4ae2839fd82c.png.
+  Six bolts, missile, beam, Orb, repair, bomb and flare. Alpha cleaned, cropped into twelve
+  cells and encoded as a transparent 1024 by 768 WebP at quality 93.
+
+Wall cranes, cargo and living nests (assets/wall_life.webp)
+  OpenAI ImageGen under 640K Games direction. Source exec-c7b2399a-ec9b-437f-b8b4-6b368f663e14.png.
+  Three industrial parts, three intact and three burst growths, transparent 768 square WebP at quality 90.
+
+Boss ammunition and muzzle flashes (assets/boss_ordnance.webp)
+  OpenAI ImageGen under 640K Games direction. Source exec-2656952b-6396-43b9-8350-08774421ca17.png.
+  Six projectiles and three flashes, transparent 768 square WebP at quality 92.
+
+Damaged ventilation fans and hydraulic rams (assets/industrial_damage.webp)
+  OpenAI ImageGen under 640K Games direction using foundry_spider.webp as reference.
+  Source exec-dbb5c25c-91f8-4273-a46a-459d1c929c59.png. Transparent 768 x 768 WebP, quality 93.
+
+Foundry spider and industrial machinery (assets/foundry_spider.webp)
+  Original OpenAI ImageGen artwork under 640K Games direction. Source exec-6d0a6f33-488f-46b8-b9e6-3a78f20feaf4.png.
+  Painted chassis, leg, turret, rotor, casing and hydraulic ram. Transparent 768 x 512 WebP, quality 94.
+
+Pickup badges, turret bolt, Seed Matriarch thorn and bloom (assets/ordnance.webp)
+  Original OpenAI ImageGen artwork under 640K Games direction. Source exec-7a55082a-1af4-4ae0-869d-c6efbaa2bb49.png.
+  Transparent six-piece atlas reduced to 768 x 512, WebP quality 94.
+
+World edge artwork (assets/foreground.webp)
+  Five original painted foreground pieces. OpenAI ImageGen under 640K Games direction.
+
+Finale backgrounds (assets/touchdown.webp)
+  Nebula and colony flight deck adapted from epilogue.webp with OpenAI ImageGen under 640K Games direction.
+
+Boss entrances and Megabomb (assets/arrival.webp)
+  Original painted machinery, living tissue and plasma shockwave. OpenAI ImageGen under 640K Games direction.
+
+Title lettering (assets/title_mark.webp)
+  Original silver and gold lettering with a living spore nucleus. OpenAI ImageGen under 640K Games direction, exported as transparent WebP.
+
+Title-menu hangar (assets/menu_hangar.webp):
+  Original AI-assisted illustration generated with OpenAI image generation for 640K Games.
+  Art direction: 640K Games. Generated 2026-09-05; no third-party source pack used.
+  Interface text and controls are drawn separately by the game.
+  Encoded as quality-90 WebP at original dimensions; transparency preserved exactly.
+  Colour encoding is lossy; original lossless versions remain in Git history.
+
+Player ship, alien fleet, bosses and mechs:
+  "Space Ship Construction Kit" and "Space Ship / Mech Construction Kit 2" by Skorpio
+  https://opengameart.org/content/space-ship-construction-kit
+  https://opengameart.org/content/space-ship-mech-construction-kit-2
+  Licence: CC-BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+  Modified: cropped, resized, palette-reduced, recoloured and outlined by 640K Games.
+  The modified ship/alien sprites in assets/ are released under the same CC-BY-SA 3.0 licence.
+
+Player weapon bolts, gun mounts, muzzle flashes and pickup capsule frames:
+  Original procedural artwork by 640K Games, generated by the game code.
+
+Legacy weapon bolts (reserved), plasma, pickup icons, fireball flashes:
+  "Remastered Tyrian Graphics" by Daniel Cook (Lostgarden.com)
+  https://lostgarden.com/2007/04/05/free-game-graphics-tyrian-ships-and-tiles/
+  Licence: CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  Modified: individual sprites extracted, upscaled and palette-reduced.
+
+Explosions, hit sparks, muzzle flash, smoke:
+  "explosions" by chabull
+  https://opengameart.org/content/explosions-0
+  Licence: CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
+  Modified: frames selected, resized, alpha dithered and palette-reduced.
+
+Space background (retained fallback):
+  "Parallax Space Scene" by LuminousDragonGames — CC0
+  https://opengameart.org/content/parallax-space-scene-seamlessly-scrolls-too
+  Modified: resized, palette-reduced, alpha dithered.
+
+UI icons and particles (reserved):
+  Kenney (www.kenney.nl) — CC0
+
+Music
+-----
+Title music: a slower FM arrangement of the game's existing synthesised fallback score.
+Boss entrances: nine synthesised effects generated in the game. No additional samples.
+
+Gameplay theme: "Space Adventure" by MintoDog — CC0
+  https://opengameart.org/content/space-adventure
+  Source: space_adventure_bpm140.mp3 (140 BPM, loopable).
+  Converted to stereo AAC, 32 kHz / 56 kbps. Runtime EQ and tempo-synchronised echo vary by world.
+
+Studio logo (assets/logo_prompt.png, assets/logo_icon.png):
+  The 640K Games prompt wordmark and icon, exported from the studio's master SVG artwork
+  at integer pixel scales. © 640K Games, all rights reserved. Not covered by the CC licences above.
+
+Alien salvage trader (assets/trader_shop.webp):
+  Original AI-assisted artwork generated with OpenAI for 640K Games, 2026-09-06.
+  No third-party source pack used. Quality-86 WebP, original dimensions, lossy colour encoding.
+  Product text, icons and controls are rendered separately by the game.
+
+Everything else — code, sound synthesis, procedural art, design — © 640K Games.
+(The recorded gameplay theme is MintoDog's CC0 work, credited above.)
+
+Game UI bitmap alphabet: extended from the 640K Games Logo repository’s original 5x7 letterforms, with added lowercase, numerals and punctuation. Original studio artwork, © 640K Games.
+
+Lurker redesign and Spore Skimmer (assets/lurker_body.webp, assets/spore_skimmer.webp):
+  Original AI-assisted artwork generated with OpenAI for 640K Games, 2026-09-07.
+  No new third-party source assets; lurker reference was the existing studio illustration.
+  Transparent cutouts, trimmed/resized, quality-90 WebP. Prompts: docs/enemy-art-20260907.md.
+
+Ground sentries (assets/ground_sentries.webp): original AI-assisted artwork generated
+  with OpenAI for 640K Games, 2026-09-07. Mechanical, infected and biological variants.
+  Transparent cells trimmed/resized and packed into quality-90 WebP; no third-party source pack.
+  Prompt and processing: docs/ground-art-20260907.md.
+
+Wall fauna (assets/wall_fauna.png): original AI-assisted artwork generated with OpenAI
+  image generation for 640K Games, 2026-09-19. Four transparent cells provide idle/open
+  Spore Spitter and Snap Bloom states; selected, cropped and resized to 768x232 PNG.
+  No third-party source pack. Prompt and processing: docs/wall-fauna-20260919.md.
+
+Sampled impacts:
+  impact.wav: thud2.wav by Brian MacIntosh (BMacZero), CC0.
+  https://opengameart.org/content/metal-impact-sounds
+  contact.wav: five female ship computer announcements and five creature and machine cues
+  generated with OpenAI Sound for 640K Games, edited to 24 kHz mono.
+  enemy-burst.wav: mechanical_explosion.wav by Spring Spring, CC0.
+  https://opengameart.org/content/mechanical-explosion
+  The two CC0 samples were trimmed, faded, gain-reduced and converted to mono 22.05 kHz / 16-bit WAV. Original synthesised effects remain fallbacks.
+
+Recessed ground emplacements (assets/ground_bunkers.webp):
+  Generated original artwork with OpenAI image generation, 2026-09-08; three terrain stages, resized to 576x192 WebP. Prompt/provenance: docs/ground-bunkers-20260908.md.
+
+Modular player hull (assets/player_hull.png):
+  Original AI-assisted artwork generated with OpenAI image generation for 640K Games, 2026-09-08.
+  Derived from the owner-approved original concept sheet; no third-party source pack used.
+  Sprite import: magenta keyed to alpha, trimmed, resized to 79x100, 256-colour PNG without dithering.
+  Guns, engine upgrades, shield emitters and rocket pods are composed by game code.
+  Original Skorpio-derived player.png remains a fallback with its attribution and licence above.
+  Prompt/provenance: docs/player-hull-20260908.md.
+
+Biological rupture (assets/rupture.webp):
+  Original OpenAI image generation for 640K Games, 2026-12-24.
+  Nine painted frames with runtime spore and chitin effects.
+  Prompt and processing in docs/rupture.md.
+
+Detonation (assets/detonation.webp):
+  Original OpenAI image generation for 640K Games, 2026-12-24.
+  Nine painted frames. Prompt and processing in docs/detonation.md.
+  Fragment motion and pressure waves by 640K Games. Credited strips retained.
+
+Foundry fleet (assets/foundry_fleet.webp):
+  Original OpenAI image generation for 640K Games, 2026-12-24.
+  Scout, bomber and frigate. Prompt and processing in docs/foundry-fleet.md.
+  Older credited sprites remain fallbacks.
+
+HD player hull (assets/player_hd.webp):
+  Original OpenAI image generation under 640K Games direction, 2026-12-24.
+  Reference was our player_hull.png. Trimmed, resized to 316 x 400 with alpha and
+  encoded at WebP quality 93. Prompt and processing in docs/hd-review.md.
+  The original hull remains a fallback.
+
+Siege cannon housings and Seeker Orb:
+  Original procedural artwork by 640K Games, drawn by game code; no third-party assets.
+
+Workshop equipment wall, module thumbnails and locked side-laser hardpoint marker:
+  Original runtime UI composition by 640K Games, drawn by game code in 2026-09-08.
+  Thumbnails reuse the credited player hull and existing procedural equipment renderers; no new third-party or binary art.
+  Design/provenance: docs/ship-shop-foundation-20260908.md.
+
+Spore Wilds background (assets/world_wilds.webp):
+  Original AI-assisted artwork generated with OpenAI image generation for 640K Games, 2026-09-08.
+  Based on the approved original five-world concept sheet; no third-party source pack.
+  Quality-82 WebP, original resolution; scrolling/reflection by game code.
+  Prompt/provenance: docs/spore-wilds-20260908.md.
+
+Seeder body (assets/seeder_body.webp):
+  Original AI-assisted artwork generated with OpenAI image generation for 640K Games, 2026-09-08.
+  Trimmed/resized to 176x176, quality-86 WebP with alpha quality 100.
+  Breathing and firing-organ glow drawn by game code. No third-party asset pack used.
+  Prompt/provenance: docs/seeder-20260908.md.
+
+Seed Matriarch (assets/matriarch_body.webp):
+  Original AI-assisted artwork generated with OpenAI image generation for 640K Games, 2026-09-08.
+  Trimmed, resized to width 432, quality-86 WebP with alpha quality 100.
+  No third-party source pack. Prompt/provenance: docs/matriarch-20260908.md.
+
+Living Labyrinth background (world_labyrinth.webp): original AI-assisted artwork generated with OpenAI under 640K Games direction, 2026-09-08. No third-party asset pack. See docs/labyrinth-20260908.md.
+
+Needle creature (needle_body.webp): original AI-assisted artwork generated with OpenAI under 640K Games direction, 2026-09-08. No third-party asset pack. See docs/needle-20260908.md.
+
+Tendril Warden (warden_body.webp): original AI-assisted artwork generated with OpenAI under 640K Games direction, 2026-09-08. No third-party pack. See docs/warden-20260908.md.
+
+Brood Heart background (world_brood.webp): original AI-assisted OpenAI artwork under 640K Games direction, 2026-09-08. No third-party pack. See docs/brood-heart-20260908.md.
+
+Colony creature (colony_body.webp): original AI-assisted OpenAI artwork under 640K Games direction, 2026-09-08. No third-party pack. See docs/colony-20260908.md.
+
+Phase 4 alien-family silhouette study (docs/phase4-creature-silhouettes.png):
+  Original design reference generated with OpenAI built-in image generation under 640K Games art direction, 2026-09-08.
+  No uploaded reference image or third-party asset pack was used. The sheet is documentation and is not loaded at runtime.
+  Exact prompt, family mapping and production-use notes: docs/phase4-creature-design.md.
+
+Carapace Rammer, Tendril Hunter, Spore Ray membrane/projectile and Brood Lattice:
+  Original procedural Canvas artwork by 640K Games, 2026-09-08. No third-party assets.
+  Design and gameplay contract: docs/phase4-creature-design.md.
+
+epilogue.webp, homebound.webp, orbit.webp — final campaign cinematic
+  OpenAI image generation under 640K Games direction. See docs/finale.md.
+
+workshop_parts.webp — six Workshop product illustrations
+  Original OpenAI image generation under 640K Games direction. See docs/ship-shop-foundation-20260908.md.
+
+boss_parts.webp — transforming boss armour, turrets and biological parts
+  Original OpenAI image generation under 640K Games direction. See docs/boss-parts.md.
+
+brood_tissue.webp — Living Labyrinth island and Brood Heart lattice
+  Original OpenAI image generation under 640K Games direction. See docs/phase4-creature-design.md.
+
+alien_parts.webp, ray_wing.webp — limbs, organic barrels, plasma and Skimmer wings
+  Original OpenAI image generation under 640K Games direction. See docs/alien-parts.md.
+
+foundry_wrecks.webp — broken sentries, bunker and scrap
+  OpenAI image generation under 640K Games direction using ground_sentries.webp as reference.
+
+armament.webp — fighter wings, cannon, missile pod and laser lance
+  OpenAI image generation under 640K Games direction using player_hd.webp as reference.
+
+late_creatures.webp — Carapace Rammer and Tendril Hunter
+  Original OpenAI image generation under 640K Games direction, including articulated fang segments.
+
+trial_parts.webp — painted Warden blades and cores
+  Original scythe and collectible core illustrations generated using OpenAI image
+  generation under 640K Games art direction. Encoded as a transparent 512px sheet.
+  Enabled by default. Use artTrial=0 for comparison. See docs/painted-trial.md.
+
+Runtime asset manifest
+----------------------
+This manifest is exhaustive for assets/ and is checked by tools/release-audit.js.
+
+Skorpio, CC-BY-SA 3.0 derivatives:
+  bomber.png, boss_battleship.png, boss_mech.png, boss_mech_fire.png,
+  boss_mothership.png, cruiser.png, destroyer.png, frigate.png, heavycruiser.png,
+  player.png, scout.png.
+
+Daniel Cook / Remastered Tyrian Graphics, CC-BY 3.0 derivatives:
+  bolt0.png, bolt1.png, bolt2.png, bolt3.png, bolt4.png, flash0.png, flash1.png,
+  icon_b.png, icon_core.png, icon_s.png, icon_w.png, plasma_blue.png, plasma_red.png.
+
+chabull, CC-BY 3.0 derivatives:
+  exp_big.png, exp_boss.png, exp_ring.png, exp_small.png, smoke.png.
+
+LuminousDragonGames / Parallax Space Scene, CC0 derivatives:
+  px_haze1.png, px_haze2.png, px_nebula.png, px_stars_far.png, px_stars_mid.png,
+  px_stars_near.png.
+
+OpenAI image generation under 640K Games art direction; original AI-assisted assets:
+  flight_kit.webp, wall_life.webp, boss_ordnance.webp, industrial_damage.webp, foundry_spider.webp, ordnance.webp, foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp, ground_bunkers.webp,
+  ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png,
+  lurker_body.webp, matriarch_body.webp, mech_body.webp,
+  menu_hangar.webp, mothership_body.webp, needle_body.webp, player_hull.png, player_hd.webp,
+  seeder_body.webp, spore_skimmer.webp, trader_shop.webp, wall_fauna.png, warden_body.webp,
+  world_brood.webp, world_foundry.webp, world_heart.webp, world_labyrinth.webp,
+  world_salvage.webp, world_wilds.webp.
+
+Original 640K Games studio artwork:
+  logo_icon.png, logo_prompt.png.
+
+MintoDog / "Space Adventure", CC0:
+  space-adventure.m4a.
+
+Brian MacIntosh (BMacZero), CC0 derivative:
+  impact.wav.
+
+Spring Spring, CC0 derivative:
+  enemy-burst.wav, contact.wav.
+
+Organic aftermath and weapons (assets/ground_wrecks.webp, assets/spore_globule.png, assets/snap_barb.png):
+  Replacement wreck artwork generated with OpenAI image generation under 640K Games direction,
+  2026-12-26. Prompt and processing in docs/ground-wrecks-20261226.md.
+  Spore globule and snap barb:
+  Original AI-assisted artwork generated with the built-in OpenAI image-generation tool,
+  2026-09-19, under 640K Games direction. No third-party source pack.
+  Full prompts and processing: docs/organic-effects-20260919.md.
