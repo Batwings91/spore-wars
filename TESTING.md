@@ -1,5 +1,11 @@
 # Testing
 
+## Pass 39
+
+Run node tools/audio-smoke.js with the startup suite's Chrome and Playwright setup. The test meters the Web Audio output before browser mute. It checks title playback, independent mute and volume, reload, portal mute, Workshop silence, recorded loop handover, touch and missing-track fallback. It checks all nine entrance events against simulation ticks, pause, render independence and non-silent buffers. Inspect 39-mech-24, 39-mech-75 and 39-mech-180. Campaign smoke covers fallback art and unchanged entry times.
+
+Listen on speakers and headphones from a fresh and returning launch. Check browser gesture prompts, both TEST buttons, the full title variation, focus changes and pause. Try waves 4, 9, 14, 19 and 24. Listen for the announcement before each entrance and a distinct metal lock and landing on wave 9. Compare reduced effects. Automated measurements do not judge the mix.
+
 ## Private release candidate, 26 December 2026
 
 Source fc8d72b on codex/hd-foundation. The Node and Python standard builders ran in separate clean folders with tracked game files. Both passed release-audit.js (3.01 MB initial, 93 credited assets, 53 disclosed AI assets). All 54 output files matched byte for byte across builders and after ZIP extraction. The local Spore-Wars-RC-fc8d72b.zip is 13,312,822 bytes. SHA-256 is 8861f7347e29cc9864a950b0a6a1f20dc3108b560a1340dbca533a5e0e0013fb. Generated files remain outside version control. The earlier dist folder was left alone.

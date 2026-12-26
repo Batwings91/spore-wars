@@ -29,6 +29,10 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 39 - hangar music and boss entrances
+
+The title plays a slower rendition of the existing FM score. If the browser blocks automatic sound, click or tap the hangar, or use an arrow key. Music and effects retain separate volume and mute settings. Launch switches to Space Adventure. Each boss has an entrance sound after its spoken warning. Try ?wave=9 for the Assault Mech platform, lock, descent and landing.
+
 ## Pass 38 - in-game credits
 
 Choose Credits between FX and High Scores on the title screen. Scroll or jump to a section for the AI disclosure, artists, music, licence links and full asset list. Close or Escape returns to Launch. The viewer reads CREDITS.txt on demand. Keep it beside index.html when hosting.

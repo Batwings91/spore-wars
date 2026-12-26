@@ -48,13 +48,14 @@ const SFX=(function(){
   function sample(k,rate=1){const a=ctx();if(!a||!samples[k])return false;if(k==='impact'&&a.currentTime-lastImpact<0.045)return true;if(k==='impact')lastImpact=a.currentTime;if(k==='burst'&&a.currentTime-lastBurst<0.06)return true;if(k==='burst')lastBurst=a.currentTime;
     const src=a.createBufferSource();src.buffer=samples[k];src.playbackRate.value=rate;src.connect(pcmBus);src.start();return true;}
   function setVolume(k,v){if(!(k in volume))return;volume[k]=Math.max(0,Math.min(1,Math.round(v*10)/10));try{localStorage.setItem('640k.volume.'+k,String(volume[k]));}catch(e){}
+    if(titleBus)titleBus.gain.setTargetAtTime(volume.music,ac.currentTime,.025);
     if(voiceBus)voiceBus.gain.value=muted?0:volume.sound;
     if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;if(previewBus)previewBus.gain.value=0.8*volume.sound;
     if(musicBus)musicBus.gain.value=mainOn?0.5*volume.music:0;
     const tr=TR.main;if(tr.g&&ac){tr.g.gain.cancelScheduledValues(ac.currentTime);tr.g.gain.setTargetAtTime(mainOn?Math.max(0.0001,tr.gain*volume.music):0.0001,ac.currentTime,0.06);}}
   // The title TEST buttons must be audible even when that channel is switched off, or they read as broken: the
   // sound preview plays through its own bus at the row's volume, bypassing the mute but not the lowpass.
-  function preview(k){previewUntil=performance.now()+5000;if(k==='music')return;const a=ctx();if(!a)return;
+  function preview(k){if(k==='music'){previewUntil=performance.now()+5000;return;}const a=ctx();if(!a)return;
     if(!previewBus){previewBus=a.createGain();previewBus.connect(pcmLP);}previewBus.gain.value=0.8*volume.sound;pcm('previewBoom',0.55,explosion(0.55,0),11025,127,previewBus);}
   function stopPreview(){previewUntil=0;}
 
@@ -81,7 +82,7 @@ const SFX=(function(){
   const cache={};
   function pcm(name,dur,gen,rate=11025,depth=127,bus=null){const a=ctx();if(!a)return;let b=cache[name];
     if(!b){const n=Math.floor(rate*dur);b=a.createBuffer(1,n,rate);const d=b.getChannelData(0);let st={};for(let i=0;i<n;i++){let v=gen(i/rate,i,st);v=Math.max(-1,Math.min(1,v));d[i]=Math.round(v*depth)/depth;}cache[name]=b;}
-    const src=a.createBufferSource();src.buffer=b;src.connect(bus||pcmBus);src.start(a.currentTime);}
+    const src=a.createBufferSource();src.buffer=b;src.connect(bus||pcmBus);src.start(a.currentTime);return src;}
   const rnd=()=>Math.random()*2-1;
   const env=(t,att,dec)=>t<att?t/att:Math.exp(-(t-att)/dec);
   // Realistic explosion: transient crack + low rumble + mid crackle + hiss + random debris pops. Layers are one-pole filtered noise.
@@ -159,8 +160,43 @@ const SFX=(function(){
     lanceSource=a.createBufferSource();lanceSource.buffer=cache[key];
     lanceSource.connect(pcmBus);lanceSource.start(0,Math.max(0,ticks-remaining)/60);
   }
+  // Short, locally seeded effects. The same stop path as the announcer
+  // cuts tails on pause, exit, focus loss and portal mute.
+  const entranceLength={doors:1.45,rumble:1.3,hydraulics:.96,lock:.48,drop:1.62,land:1.14,
+    bloom:1.7,tendrils:1.45,brood:2.05};
+  function entrance(cue){
+    if(muted||!volume.sound||!ctx()||ac.state!=='running')return;
+    const duration=entranceLength[cue],bio=['bloom','tendrils','brood'].includes(cue);
+    const noise=arrival(bio,duration),tau=2*Math.PI;
+    const source=pcm('entry-'+cue,duration,(t,i,state)=>{
+      const u=t/duration,n=noise(t,i,state);
+      const wave=f=>Math.sin(tau*t*f);
+      const fade=Math.min(1,t*80,(duration-t)*14);
+      if(cue==='lock'||cue==='land'){
+        const heavy=cue==='land';
+        let v=0;
+        for(const delay of [0,.085,.19]){
+          const x=t-delay;if(x<0)continue;
+          const ring=f=>Math.sin(tau*x*f);
+          const metal=(ring(263)+.58*ring(417)+.38*ring(797))*Math.exp(-x*11);
+          const thump=ring((heavy?49:92)+55*Math.exp(-x*13))*Math.exp(-x*(heavy?4:12));
+          v+=(delay===0?1:delay<.1?.38:.17)*(metal*(heavy?.11:.27)+thump*(heavy?.59:.32));
+        }
+        return fade*(v+n*(heavy?.87:.38));
+      }
+      if(cue==='hydraulics'||cue==='doors'){
+        const drive=wave(104+42*u)+.45*wave(207+84*u);
+        return fade*(n*.82+.12*drive*(.75+.25*wave(13))+.038*wave(770-136*u));
+      }
+      if(cue==='drop')return fade*(.19*wave(230-76*u)+n*(.18+.82*u*u))*u;
+      if(cue==='rumble')return fade*(.15*wave(54)+.11*wave(59)+n*.57);
+      const pitch=cue==='bloom'?144:cue==='tendrils'?94:54;
+      return fade*(n*.94+.22*wave(pitch*(1.2-.26*u))*(.65+.35*wave(cue==='brood'?3:7)));
+    },22050,32767);
+    contacts.add(source);source.onended=()=>contacts.delete(source);
+  }
   const S={
-    lanceSound,stopLance,creature,announce,stopContacts,
+    entrance,lanceSound,stopLance,creature,announce,stopContacts,
     shot:(w)=>{const f=[900,1250,700][w];pcm('shot'+w,0.12,(t)=>Math.sign(Math.sin(2*Math.PI*f*Math.pow(0.35,t/0.12)*t))*0.5*env(t,0.002,0.03)+rnd()*0.15*env(t,0.001,0.015),11025,127,gunBus);},
     hit:()=>{if(!sample('impact'))pcm('hit',0.1,(t)=>rnd()*0.7*env(t,0.002,0.03));},
     boom:(big)=>{if(sample('burst',big?0.9:1.15))return;const v=Math.floor(Math.random()*3);pcm('boom'+(big?'B':'S')+v,big?1.1:0.55,explosion(big?1:0.55,v));},
@@ -208,6 +244,43 @@ const SFX=(function(){
     if(melWait<=0){const [n,len]=melody[melPos];if(n)opl(N(n),t0,STEP*len*0.9,{mod:3,idx:200,idxDecay:0.25,a:0.01,d:0.12,s:0.55,r:0.15,vol:0.26,vib:len>=4});
       melWait=len;melPos=(melPos+1)%melody.length;}
     melWait--;step++;}
+  // Hangar mix of the existing eight-bar FM score. Use the audio clock so
+  // the phrase stays in time when a frame is late. No network or drum samples.
+  const titleBeat=60/96/4;
+  let titleBus=null,titleNext=0,titleStep=0,titleNote=0,titleWait=0;
+  function titleMusic(on){
+    if(!on||!ac||ac.state!=='running'){
+      if(titleBus){
+        const tail=titleBus;
+        tail.gain.setTargetAtTime(0,ac.currentTime,.035);
+        setTimeout(()=>tail.disconnect(),220);
+        titleBus=null;
+      }
+      return;
+    }
+    if(!titleBus){
+      titleBus=ac.createGain();titleBus.connect(background);
+      titleBus.gain.value=volume.music;
+      titleStep=titleNote=titleWait=0;titleNext=ac.currentTime+.015;
+    }
+    titleNext=Math.max(titleNext,ac.currentTime);
+    while(titleNext<ac.currentTime+.09){
+      const bar=(titleStep>>4)%8,beat=titleStep%16,full=(titleStep&128)!==0;
+      if(!beat)chords[bar].forEach((note,i)=>opl(N(note),titleNext+i*.035,titleBeat*15,
+        {bus:titleBus,mod:2,idx:26,a:.24,d:.3,s:.72,r:.48,vol:.062}));
+      if(beat%8===0)opl(N(roots[bar]),titleNext,titleBeat*6,
+        {bus:titleBus,mod:1,idx:54,a:.025,d:.31,s:.45,r:.22,vol:.115});
+      if(full&&beat%4===2)opl(N(chords[bar][(beat>>2)%3]+12),titleNext,.24,
+        {bus:titleBus,mod:3,idx:145,a:.01,d:.14,s:.12,r:.34,vol:.045});
+      if(!titleWait){
+        const [note,length]=melody[titleNote];
+        if(note)opl(N(note),titleNext,titleBeat*length*.84,
+          {bus:titleBus,mod:2,idx:100,a:.018,d:.09,s:.55,r:.28,vol:.12});
+        titleNote=(titleNote+1)%melody.length;titleWait=length;
+      }
+      titleWait--;titleStep++;titleNext+=titleBeat;
+    }
+  }
   const TR={main:{uri:MAIN_TRACK,gain:0.7}};let cur=null,mainOn=false,musicStage=0;
   function loadTrack(k){const a=ctx();const t=TR[k];if(!a||t.buf||t.busy)return;t.busy=true;fetch(t.uri).then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(buf=>{
       // Author's 140-BPM loop: 76 bars. Preserve its musical tail instead of silence-trimming it.
@@ -229,7 +302,10 @@ const SFX=(function(){
   function stop(k){const t=TR[k];if(!t.src)return;t.src.stop();for(const n of ['src','filter','bass','delay','echo','feedback','g']){t[n].disconnect();t[n]=null;}delete t.stage;}
   function select(k){if(cur===k)return;if(cur)stop(cur);cur=k;if(!k)return;loadTrack(k);if(TR[k].buf)play(k);else if(k==='main'){step=0;melPos=0;melWait=0;if(!seq)seq=setInterval(tick,STEP*1000);}}
   // Duck the recorded loop rather than stopping it, so it keeps its position across pause, menus and focus changes.
-  function music(on,stage=0){on=on&&!musicMuted&&!document.hidden&&!audioBlocked&&!externalMuted;if(on)setMusicStage(stage);if(mainOn===on)return;mainOn=on;const t=TR.main;
+  function music(on,stage=0,title=false){
+    const audible=!document.hidden&&!audioBlocked&&!externalMuted;
+    titleMusic(title&&audible&&(!musicMuted||performance.now()<previewUntil));
+    on=on&&!title&&!musicMuted&&audible;if(on)setMusicStage(stage);if(mainOn===on)return;mainOn=on;const t=TR.main;
     const ramp=(to,secs)=>{if(!t.src||!t.g||!ac)return;const g=t.g.gain;g.cancelScheduledValues(ac.currentTime);g.setValueAtTime(Math.max(0.0001,g.value),ac.currentTime);g.exponentialRampToValueAtTime(to,ac.currentTime+secs);};
     if(on){const a=ctx();if(a)musicBus.gain.value=0.5*volume.music;if(cur!=='main')select('main');else if(t.src)ramp(Math.max(0.0001,t.gain*volume.music),0.6);else if(!t.buf&&!seq){step=0;melPos=0;melWait=0;seq=setInterval(tick,STEP*1000);}}
     else{ramp(0.0001,0.25);if(seq){clearInterval(seq);seq=null;}if(musicBus)musicBus.gain.value=0;}}
@@ -258,6 +334,6 @@ const SFX=(function(){
   function toggleMute(){muted=!muted;if(muted){stopLance();stopContacts();}if(voiceBus)voiceBus.gain.value=muted?0:volume.sound;if(pcmBus)pcmBus.gain.value=muted?0:0.8*volume.sound;try{localStorage.setItem('640k.mute',muted?'1':'0');}catch(e){}return muted;}
   // Only the off side is handled here: stepLogic() calls music() every step, so switching back on takes effect
   // on the next step for whichever mode is current.
-  function toggleMusic(){musicMuted=!musicMuted;if(musicMuted)music(false);try{localStorage.setItem('640k.musicMute',musicMuted?'1':'0');}catch(e){}return musicMuted;}
-  return Object.assign(S,{music,bossTheme,toggleMute,toggleMusic,setExternalMute,setVolume,getVolume:k=>volume[k],preview,stopPreview,previewing:()=>performance.now()<previewUntil,isMuted:()=>muted,isMusicMuted:()=>musicMuted,unlock:ctx,preload:loadBoss});
+  function toggleMusic(){stopPreview();musicMuted=!musicMuted;if(musicMuted)music(false);try{localStorage.setItem('640k.musicMute',musicMuted?'1':'0');}catch(e){}return musicMuted;}
+  return Object.assign(S,{music,bossTheme,toggleMute,toggleMusic,setExternalMute,setVolume,getVolume:k=>volume[k],preview,stopPreview,needsGesture:()=>!musicMuted&&volume.music>0&&(!ac||ac.state!=='running'),isMuted:()=>muted,isMusicMuted:()=>musicMuted,unlock:ctx,preload:loadBoss});
 })();

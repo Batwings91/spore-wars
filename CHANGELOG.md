@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 - Pass 39 title music and boss arrivals
+- Arranged the existing FM score for the hangar with a gesture prompt and independent music control. Kept the recorded gameplay theme and fallback.
+- Added nine synthesised cues across five boss entrances. The Mech platform slides into place before descent and impact. Kept combat, saves and boss timing unchanged.
+- Added audio regression checks and updated credits. Ten development suites and source asset disclosure checks passed. Physical listening remains open.
+
 ## 2026-12-26 - Private release candidate verification
 - Built both standard packages from fc8d72b and compared them with the extracted ZIP. Recorded test results, loading times and open human and compatibility checks in TESTING.md. No gameplay changes or publication.
 

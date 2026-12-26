@@ -10,6 +10,7 @@ const BOOT_SEEN='640k.sporewars.bootSeen';
 let returningPilot=false;
 try{returningPilot=localStorage.getItem(BOOT_SEEN)==='1';}catch(e){}
 function enterTitle(){
+  if(!SFX.isMusicMuted()&&SFX.getVolume('music'))SFX.unlock();
   mode='title';t=0;tapped=false;ptr.down=false;
   try{localStorage.setItem(BOOT_SEEN,'1');}catch(e){}
 }
@@ -78,7 +79,7 @@ function stepLogic(){const gameplay=(mode==='play'||mode==='travel')&&(!paused||
   }
   if(mode!=='title')SFX.stopPreview();
   // Music runs through play and the sector travel sequence; ducking it for the 3-second flight read as the track stopping.
-  SFX.music(((mode==='play'||mode==='travel')&&!paused)||(mode==='title'&&SFX.previewing()),worldStage);
+  SFX.music((mode==='play'||mode==='travel')&&!paused,worldStage,mode==='title');
   tapped=false;}
 // Draw exactly once per animation frame. Catch-up logic steps no longer multiply the render cost, which used to
 // triple the drawing work on a device that was already falling behind.

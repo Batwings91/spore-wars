@@ -294,7 +294,7 @@ function titleScreen(){
   ctx.imageSmoothingEnabled=true;
   if(IMG.title_mark)ctx.drawImage(IMG.title_mark,X(26),X(13),X(328),X(137));
   else hangarText('SPORE WARS',190,89,45,'#ffdc92','center',900,318);
-  const status=saveStatus();
+  const status=saveStatus()||(SFX.needsGesture()?(TOUCH?'Tap for music':'Click or press a key for music'):'');
   hangarText(status||'B E Y O N D   T H E   L A S T   M A C H I N E',190,160,10,status?'#ffd685':'#abcee0','center',600,292);
   if(titleScores)drawHighScoreTable(402,31,210,247,21);
   const labels=['LAUNCH','WORKSHOP',SFX.isMuted()?'Sound off':'Sound on',SFX.isMusicMuted()?'Music off':'Music on',reduceEffects?'FX: REDUCED':'FX: FULL','CREDITS',titleScores?'CLOSE SCORES':'HIGH SCORES','HARDER REPLAY'];
@@ -324,7 +324,7 @@ function titleScreen(){
   hangarText(audio?(TOUCH?'Tap the level to adjust volume   ·   TEST to listen':'← / →  Volume     ·     Enter  Toggle     ·     V  Test'):(TOUCH?'Drag to move     ·     Tap BOMB to clear enemy fire':'Arrows / WASD  Move     ·     B / X  Bomb     ·     P  Pause'),320,330,11,'#c8e3f1','center');
   if(IMG.logo_prompt)ctx.drawImage(IMG.logo_prompt,X(12),X(336),X(131),X(20));
   else hangarText('640K GAMES',76,347,12,'#ffd17a','center',800);
-  hangarText('640K Games  /  Licensed art + AI artwork and audio  /  Music by MintoDog',386,347,10,'#b7cad7','center',500,474);
+  hangarText('640K Games  /  Licensed art + AI artwork and audio  /  Gameplay music by MintoDog',386,347,10,'#b7cad7','center',500,474);
   ctx.restore();
 }
 

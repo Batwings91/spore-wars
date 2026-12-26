@@ -72,6 +72,17 @@ function sweepXs(tick){
   return campaignLoop?[PX+offset,PX+PW-offset]:[PX+offset];
 }
 function railSpread(b){return campaignLoop&&b.phase===2?2:1;}
+// Progress is shared by the illustrated and fallback entrances and their sound.
+const PAD_LOCK=.32,MECH_DROP=.34,MECH_LAND=.76;
+const entranceCues=[
+  [[.14,'doors']],
+  [[0,'rumble'],[.06,'hydraulics'],[PAD_LOCK,'lock'],[MECH_DROP,'drop'],[MECH_LAND,'land']],
+  [[.18,'bloom']],[[.22,'tendrils']],[[.36,'brood']]
+];
+function arrivalProgress(b){
+  const start=b.mother?-180:-120;
+  return arrivalRamp((b.y-start)/(b.ty-start));
+}
 function updateBoss(){
   if(bossWarn>0){bossWarn--;if(bossWarn===120)SFX.announce(campaignBossKind());if(bossWarn===0)spawnBoss();return;}
   if(!boss)return;const b=boss;b.t++;if(b.flash>0)b.flash--;
@@ -88,7 +99,15 @@ function updateBoss(){
     if(bossDying===0)finishBoss(b);
     return;}
   // entry
-  if(b.y<b.ty){b.y+=0.9;return;}
+  if(b.y<b.ty){
+    const before=arrivalProgress(b);
+    b.y+=0.9;
+    const after=arrivalProgress(b);
+    for(const [at,cue] of entranceCues[b.kind]){
+      if((before<at||at===0&&before===0)&&after>=at)SFX.entrance(cue);
+    }
+    return;
+  }
   if(b.kind===2||b.kind===3)updateCampaignBoss(b);else if(b.mother)updateMothership(b);else if(b.mech)updateMech(b);else{
   // sway
   b.x+=b.dir*(b.phase===2?0.9:0.55);if(b.x<PX+110){b.dir=1;}if(b.x>PX+PW-110){b.dir=-1;}
@@ -825,7 +844,7 @@ function drawBossIntro(){
   ctx.restore();
 }
 function drawBossArrival(b){
-  const k=b.kind,ink=ARRIVAL_INK[k],p=arrivalRamp((b.y+(b.mother?180:120))/(b.ty+(b.mother?180:120)));
+  const k=b.kind,ink=ARRIVAL_INK[k],p=arrivalProgress(b);
   const fade=arrivalRamp((1-p)*7),rise=arrivalRamp(p*6),a=b.t*.04;
   let x=0,y=b.y-b.ty,angle=0,size=1;
   ctx.save();ctx.translate(X(b.x),X(b.ty));ctx.scale(K,K);
@@ -850,10 +869,15 @@ function drawBossArrival(b){
         ctx.restore();
       }
     }else if(k===1){
-      const drop=arrivalRamp((p-.34)/.42),impact=arrivalRamp((p-.76)/.24);
+      const drop=arrivalRamp((p-MECH_DROP)/(MECH_LAND-MECH_DROP)),impact=arrivalRamp((p-MECH_LAND)/(1-MECH_LAND));
       y=-148*(1-drop*drop)+Math.sin(impact*Math.PI*2)*11*(1-impact);
       size=.65+.35*drop;
-      ctx.drawImage(sheet,526,8,486,474,-80,-62,160,156);
+      // Rails close before the feet descend. Rejoin the original image at lock.
+      const slide=reduceEffects?0:36*(1-arrivalRamp((p-.06)/(PAD_LOCK-.06)))**2;
+      if(slide){
+        ctx.drawImage(sheet,526,8,243,474,-80-slide,-62,80,156);
+        ctx.drawImage(sheet,769,8,243,474,slide,-62,80,156);
+      }else ctx.drawImage(sheet,526,8,486,474,-80,-62,160,156);
       if(impact>0){
         const r=80+155*impact;
         ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=1-impact;
@@ -916,7 +940,7 @@ function drawBossArrival(b){
     }
   }else if(k===1){
     // Lock onto the landing pad, drop, compress the legs and rebound.
-    const drop=arrivalRamp((p-.34)/.42),impact=arrivalRamp((p-.76)/.24);
+    const drop=arrivalRamp((p-MECH_DROP)/(MECH_LAND-MECH_DROP)),impact=arrivalRamp((p-MECH_LAND)/(1-MECH_LAND));
     y=-148*(1-drop*drop)+Math.sin(impact*Math.PI*2)*11*(1-impact);
     size=.65+.35*drop;
     for(let i=0;i<4;i++){

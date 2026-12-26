@@ -12,7 +12,8 @@ mech_body.webp, menu_hangar.webp, mothership_body.webp, needle_body.webp,
 warden_body.webp, world_brood.webp, world_foundry.webp, world_heart.webp,
 world_labyrinth.webp, world_salvage.webp and world_wilds.webp. Each is described below.
 Gameplay code has also been developed with AI coding assistants under owner direction and review.
-The main music is Space Adventure by MintoDog (CC0). No AI-generated music is used.
+The recorded gameplay theme is Space Adventure by MintoDog (CC0). No AI-generated music recordings are used.
+The title arrangement and entrance effects use AI-assisted programming and in-game synthesis.
 
 Art credits
 -----------
@@ -134,7 +135,10 @@ UI icons and particles (reserved):
 
 Music
 -----
-Main theme: "Space Adventure" by MintoDog — CC0
+Title music: a slower FM arrangement of the game's existing synthesised fallback score.
+Boss entrances: nine synthesised effects generated in the game. No additional samples.
+
+Gameplay theme: "Space Adventure" by MintoDog — CC0
   https://opengameart.org/content/space-adventure
   Source: space_adventure_bpm140.mp3 (140 BPM, loopable).
   Converted to stereo AAC, 32 kHz / 56 kbps. Runtime EQ and tempo-synchronised echo vary by world.
@@ -149,7 +153,7 @@ Alien salvage trader (assets/trader_shop.webp):
   Product text, icons and controls are rendered separately by the game.
 
 Everything else — code, sound synthesis, procedural art, design — © 640K Games.
-(The music is MintoDog's CC0 work, credited above; it is not our composition.)
+(The recorded gameplay theme is MintoDog's CC0 work, credited above.)
 
 Game UI bitmap alphabet: extended from the 640K Games Logo repository’s original 5x7 letterforms, with added lowercase, numerals and punctuation. Original studio artwork, © 640K Games.
 
