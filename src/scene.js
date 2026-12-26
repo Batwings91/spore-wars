@@ -273,7 +273,8 @@ function drawWorldDepth(){
   if(stage<2)drawFoundryMachinery();
   if(IMG.foreground){
     const [sx,sw,w,h]=EDGE_ART[stage];
-    const period=465,scrollY=worldScroll/K*(reduceEffects?1:1.42);
+    // The Wilds fans grow from the floor. Keep their roots on its scroll plane.
+    const period=465,scrollY=worldScroll/K*(reduceEffects||stage===2?1:1.42);
     ctx.globalAlpha=(1-worldFade/150)*.94;
     for(const side of [-1,1]){
       const phase=stage*39+(side===1?245:28);
@@ -281,7 +282,7 @@ function drawWorldDepth(){
       for(const centre of [y-period,y]){
         if(centre+h/2<0||centre-h/2>LH)continue;
         ctx.save();ctx.translate(side===1?PX+PW:PX,centre);ctx.scale(-side,1);
-        const sway=reduceEffects?0:Math.sin(worldScroll*.009+side)*.036;
+        const sway=reduceEffects||stage===2?0:Math.sin(worldScroll*.009+side)*.036;
         ctx.rotate(stage<2?-.065:stage===3?-.18:-.13+sway);
         // Local spill on the wall follows the passing fixture, never a projectile.
         if(stage!==3){

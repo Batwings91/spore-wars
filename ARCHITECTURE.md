@@ -114,6 +114,12 @@ Inter-level Workshop exit reads SECTOR MENU and returns to the checkpoint; title
 SPREAD fires five damage-2 shots every 16 ticks; STORM fires six every 18. Their outer horizontal velocities are now 1.0/1.05 (previously 1.4/1.5), inner 0.55/0.5. PULSE/TWIN/TRIPLE and rockets are unchanged. Shield impacts show remaining protection or SHIELD DOWN; unshielded hits show 67% or critical 33%, using existing floating text without altering damage, invulnerability or pickup rates.
 
 ## Terrain sentries
+
+Pass 40 rendering order is floor and rooted decoration, ground debris, flight shadows, routes and Lattice, live ground units, wall fauna, then flying enemies and weapons. Wilds fans use the floor scroll rate without additional rotation. Only mechanical hits leave separate scorch marks. Organic impact flashes are transient and the remains carry their own residue. The four atlas crops and prompt are in docs/ground-wrecks-20261226.md.
+
+drawGroundCharge() uses the same aim as updateGround(). Local muzzle positions are 18 units forward and, for twins, seven units to either side. The final glint follows the spread and is omitted in reduced effects. Foundry charges use a cached sound on the effects bus. Firing still checks range at release.
+
+### Earlier tuning history
 ground[] is separate from aerial enemies, so surviving sentries never hold up waves. From wave 2, a 360-tick initial delay then 540-tick spacing alternates edges, capped at two live units. Each is anchored to worldScroll in rendered pixels: y=(worldScroll-anchor)/K. Stage-specific art uses a three-cell ground_sentries WebP with procedural fallback. HP4, 40 base kill points, no pickup drops; bullets and homing rockets can hit them, bombs kill them. Their bodies do not collide with the flying ship. A 45-tick locked-direction charge precedes one 1.7-speed shot, with 240 ticks between shots; no firing within 90 units of the ship or below LH-90. Bosses/recovery suppress and clear them; new run, Continue, quit and sector completion reset their state.
 
 ## Compact adaptive soundtrack
@@ -162,7 +168,7 @@ Enemy hit flashes redraw the rendered silhouette additively without Canvas filte
 Asset provenance and processing are recorded in the dated art documents under docs/ and in CREDITS.txt. Validation belongs in [TESTING.md](TESTING.md#campaign-artwork); the [dated visual reference](docs/visual-direction-20260908.md) includes proposals beyond the implemented game.
 
 ### Organic effects (2026-09-19)
-Wall fauna, world art, decoration and ground anchors use fractional render coordinates to avoid whole-pixel scroll judder; simulation speed and direction are unchanged. Painted organic wrecks use the three-cell `ground_wrecks.webp` atlas, retaining age-driven Salvage smoke. `spore_globule.png` replaces wall-spitter and biological ground ammunition, with its bright head centred on the unchanged damage circle; `snap_barb.png` ends at the existing snap reach. Every new image has the previous procedural fallback. Full prompts: `docs/organic-effects-20260919.md`.
+Wall fauna, world art, decoration and ground anchors use fractional render coordinates to avoid whole-pixel scroll judder; simulation speed and direction are unchanged. Painted organic wrecks use the four-cell `ground_wrecks.webp` atlas, retaining age-driven Salvage smoke. `spore_globule.png` replaces wall-spitter and biological ground ammunition, with its bright head centred on the unchanged damage circle; `snap_barb.png` ends at the existing snap reach. Every new image has the previous procedural fallback. Full prompts: `docs/organic-effects-20260919.md`.
 
 ## Industrial machinery
 

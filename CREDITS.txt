@@ -328,6 +328,9 @@ Spring Spring, CC0 derivative:
   enemy-burst.wav, contact.wav.
 
 Organic aftermath and weapons (assets/ground_wrecks.webp, assets/spore_globule.png, assets/snap_barb.png):
+  Replacement wreck artwork generated with OpenAI image generation under 640K Games direction,
+  2026-12-26. Prompt and processing in docs/ground-wrecks-20261226.md.
+  Spore globule and snap barb:
   Original AI-assisted artwork generated with the built-in OpenAI image-generation tool,
   2026-09-19, under 640K Games direction. No third-party source pack.
   Full prompts and processing: docs/organic-effects-20260919.md.

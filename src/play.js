@@ -57,8 +57,15 @@ function dropFor(e){kills++;
   if(!orbActive&&level>=6&&r>=0.57&&r<0.60)return 'o';
   return null;}
 function addHitImpact(x,y,bio){booms.push({x,y,life:8,kind:'impact',bio});}
-function addGroundImpact(e,x,y){const world=e.world===undefined?(e.stage||0):e.world,seed=(e.visualSeed||17)+groundMarks.length*29;
-  addHitImpact(x,y,world>0);groundMarks.push({x:e.x,dx:x-e.x,dy:y-e.y,anchor:e.anchor,world,seed,age:0,life:world>0?420:70});if(groundMarks.length>40)groundMarks.shift();}
+function addGroundImpact(e,x,y){
+  const bio=(e.world??e.stage??0)>0;
+  addHitImpact(x,y,bio);
+  // Organic residue belongs to the painted remains, never to a separate dot layer.
+  if(bio)return;
+  const seed=(e.visualSeed||17)+groundMarks.length*29;
+  groundMarks.push({x:e.x,dx:x-e.x,dy:y-e.y,anchor:e.anchor,seed,age:0,life:70});
+  if(groundMarks.length>40)groundMarks.shift();
+}
 function addFloat(x,y,txt,col,big,life=60){
   // Kills can occur at the top edge. Keep points beside the falling reward.
   if(!big&&/^\+\d+( x\d+)?$/.test(txt)){
@@ -273,7 +280,10 @@ function updateGround(){
   for(const e of ground){e.y=(worldScroll-e.anchor)/K;if(e.flash>0)e.flash--;
     if(suppress||e.y<24||e.y>LH-90)continue;
     e.ct--;
-    if(e.ct===45)e.aim=Math.atan2(ship.y-e.y,ship.x-e.x);
+    if(e.ct===45){
+      e.aim=Math.atan2(ship.y-e.y,ship.x-e.x);
+      if(!e.stage)SFX.turretCharge();
+    }
     if(e.ct<=0){if(Math.hypot(ship.x-e.x,ship.y-e.y)>90){for(const spread of (e.variant===1?[-0.12,0.12]:[0])){const a=e.aim+spread,side=spread?Math.sign(spread)*7:0;eshots.push({x:e.x+Math.cos(e.aim)*18-Math.sin(e.aim)*side,y:e.y+Math.sin(e.aim)*18+Math.cos(e.aim)*side,vx:Math.cos(a)*1.7,vy:Math.sin(a)*1.7,ground:true,bio:e.stage>0});}SFX.creature(e.stage?'gulp':'ratchet',.92);SFX.plasma();}e.ct=e.variant?300:240;}
   }
   ground=ground.filter(e=>e.y<LH+35&&e.hp>0);
@@ -312,15 +322,26 @@ function drawFoundryWreck(w){
   }
   ctx.restore();
 }
-function drawGround(){
-  for(const m of groundMarks){const bio=m.world>0,fade=Math.min(1,m.age/10,m.life/60);ctx.save();ctx.translate(X(m.x+m.dx),groundRenderY(m.anchor)+X(m.dy));ctx.globalAlpha=fade;
-    if(!bio){ctx.fillStyle='rgba(8,10,11,0.72)';ctx.beginPath();ctx.ellipse(0,0,X(3.5),X(2.3),m.seed,0,Math.PI*2);ctx.fill();if(m.age<24)for(let i=0;i<4;i++){const a=m.seed+i*1.7,r=3+m.age*0.55;ctx.strokeStyle=i%2?'#ffd285':'#e98843';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();}}
-    else{const fluids=[null,['#77a747','#b6ce69','#704157'],['#7fa64b','#d2b65c','#60364e'],['#7e5aa0','#b7d06b','#713d68'],['#9d4855','#d49a55','#6d9a43']],pal=fluids[Math.min(4,m.world)];ctx.fillStyle=pal[m.seed%pal.length];ctx.beginPath();for(let i=0;i<9;i++){const a=i/9*Math.PI*2,r=X(3.5+((m.seed+i*11)%5));ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r*0.65);}ctx.closePath();ctx.fill();for(let i=0;i<3;i++){const a=m.seed+i*2.1,r=X(7+i*3);ctx.fillStyle=pal[(i+1)%pal.length];ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r*0.7,X(1.2+i*0.4),0,Math.PI*2);ctx.fill();}}
+const WRECK_SHADOW=(()=>{
+  const c=document.createElement('canvas');c.width=c.height=96;
+  const g=c.getContext('2d'),shadow=g.createRadialGradient(48,48,12,48,48,48);
+  shadow.addColorStop(0,'#0b030b');shadow.addColorStop(.68,'#09040dde');shadow.addColorStop(1,'#09040d00');
+  g.fillStyle=shadow;g.fillRect(0,0,96,96);return c;
+})();
+function drawGroundDebris(){
+  for(const m of groundMarks){const fade=Math.min(1,m.age/10,m.life/60);ctx.save();ctx.translate(X(m.x+m.dx),groundRenderY(m.anchor)+X(m.dy));ctx.globalAlpha=fade;
+    ctx.fillStyle='rgba(8,10,11,0.72)';ctx.beginPath();ctx.ellipse(0,0,X(3.5),X(2.3),m.seed,0,Math.PI*2);ctx.fill();if(m.age<24)for(let i=0;i<4;i++){const a=m.seed+i*1.7,r=3+m.age*0.55;ctx.strokeStyle=i%2?'#ffd285':'#e98843';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();}
     ctx.restore();}
   for(const w of groundWrecks){ctx.save();ctx.translate(X(w.x),groundRenderY(w.anchor));
     if(w.stage>0&&IMG.ground_wrecks){
-      const art=IMG.ground_wrecks,cell=art.width/3,frame=w.variant===2?2:(w.world||w.stage)===1?0:1,size=w.variant===2?76:68;
-      ctx.imageSmoothingEnabled=true;ctx.drawImage(art,frame*cell,0,cell,art.height,-size*K/2,-size*K/2,size*K,size*K);
+      const art=IMG.ground_wrecks,cell=art.width/2;
+      const frame=w.variant===2?3:(w.world??w.stage)===1?0:1+(w.seed&1);
+      const size=(w.variant===2?72:61)*K;
+      ctx.imageSmoothingEnabled=true;
+      ctx.rotate(((w.seed%11)-5)*.058);
+      ctx.globalAlpha=.68;ctx.drawImage(WRECK_SHADOW,-size*.51,-size*.42,size*1.08,size);
+      ctx.globalAlpha=.9;
+      ctx.drawImage(art,(frame%2)*cell,Math.floor(frame/2)*cell,cell,cell,-size/2,-size/2,size,size);
       // Keep the existing age-driven smoke subtle over the authored remains.
       if((w.world||w.stage)===1)for(let i=0;i<8;i++){const age=w.age-i*18;if(age<0||age>=300)continue;const f=age/300,puff=(16+f*24)*K;
         ctx.globalAlpha=0.2*Math.sin(Math.PI*f);ctx.drawImage(WRECK_SMOKE,(Math.sin(i*2+w.variant)*8+f*11)*K-puff/2,(-5-f*37)*K-puff/2,puff,puff);}
@@ -330,7 +351,14 @@ function drawGround(){
     if(!bio&&IMG.foundry_wrecks)drawFoundryWreck(w);
     else{
       const r=w.variant===2?32:27;ctx.fillStyle='rgba(5,8,12,0.4)';ctx.beginPath();ctx.ellipse(0,X(3),X(r),X(r*0.7),0,0,Math.PI*2);ctx.fill();
-      if(bio){ctx.fillStyle=fluid[0];ctx.globalAlpha=0.72;ctx.beginPath();for(let i=0;i<12;i++){const a=i/12*Math.PI*2,rr=X((i%2?18:25)+(w.seed+i*7)%8);ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr*0.62);}ctx.closePath();ctx.fill();ctx.globalAlpha=1;for(let i=0;i<6;i++){const a=w.seed+i*1.4,rr=12+(i*7%24);ctx.fillStyle=fluid[i%fluid.length];ctx.beginPath();ctx.arc(X(Math.cos(a)*rr),X(Math.sin(a)*rr*0.6),X(2+(i%3)),0,Math.PI*2);ctx.fill();}}
+      if(bio){
+        ctx.fillStyle=fluid[0];ctx.globalAlpha=.52;ctx.beginPath();
+        for(let i=0;i<12;i++){
+          const a=i*Math.PI/6,rr=X((i%2?18:25)+(w.seed+i*7)%8);
+          ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr*.62);
+        }
+        ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+      }
       // Four dark fragments on the Foundry floor. Keep the full organic fallback.
       for(let i=0;i<(bio?14:4);i++){const a=i*2.4+w.variant*0.7,dx=Math.cos(a)*(8+(i*7%23)),dy=Math.sin(a)*(5+(i*11%18));
         ctx.save();ctx.translate(X(dx),X(dy));ctx.rotate(a);const scale=0.7+(i%3)*0.25;ctx.scale(scale,scale);ctx.fillStyle=w.stage?(i%2?'#654651':'#493039'):(i%2?'#34383b':'#282d31');ctx.strokeStyle='#1c2023';ctx.lineWidth=1;
@@ -338,14 +366,16 @@ function drawGround(){
       ctx.fillStyle='#0c0d10';ctx.beginPath();ctx.ellipse(0,0,X(w.variant===2?15:10),X(8),-0.2,0,Math.PI*2);ctx.fill();
       if(bio){
         ctx.save();ctx.rotate(0.8+w.variant*0.4);ctx.fillStyle='#49323e';ctx.beginPath();ctx.roundRect(X(5),X(-3),X(15),X(5),X(2));ctx.fill();ctx.fillStyle='#111216';ctx.beginPath();ctx.arc(X(18),X(-0.5),X(2.5),0,Math.PI*2);ctx.fill();ctx.restore();
-        ctx.strokeStyle=fluid[1];ctx.lineCap='round';for(let i=0;i<3;i++){ctx.lineWidth=X(2-i*0.4);ctx.beginPath();ctx.moveTo(X(-8+i*8),X(2));ctx.quadraticCurveTo(X(-14+i*11),X(13),X(-18+i*18),X(20));ctx.stroke();}for(let i=0;i<4;i++){const rise=(w.age+i*31)%120,f=rise/120;ctx.globalAlpha=0.5*(1-f);ctx.fillStyle=fluid[1];ctx.beginPath();ctx.arc(X(-12+i*8+Math.sin(i+w.age*0.03)*2),X(10-f*28),X(1.5+f*1.5),0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
-      if(w.heat>0){ctx.globalAlpha=w.heat/90;ctx.fillStyle=w.stage?'#c86786':'#d98b46';for(let i=0;i<3;i++)ctx.fillRect(X(i*5-6),X(i%2?3:-2),X(2),X(2));}
+        ctx.strokeStyle=fluid[1];ctx.lineCap='round';for(let i=0;i<3;i++){ctx.lineWidth=X(2-i*0.4);ctx.beginPath();ctx.moveTo(X(-8+i*8),X(2));ctx.quadraticCurveTo(X(-14+i*11),X(13),X(-18+i*18),X(20));ctx.stroke();}}
+      if(!bio&&w.heat>0){ctx.globalAlpha=w.heat/90;ctx.fillStyle='#d98b46';for(let i=0;i<3;i++)ctx.fillRect(X(i*5-6),X(i%2?3:-2),X(2),X(2));}
     }
     // Cached soft puffs: visible smoke without hiding incoming fire; logic age freezes on pause.
     if(world<=1)for(let i=0;i<8;i++){const age=w.age-i*18;if(age<0||age>=300)continue;const f=age/300,size=X(16+f*24);
       ctx.globalAlpha=(world===1?0.2:0.32)*Math.sin(Math.PI*f);ctx.drawImage(WRECK_SMOKE,X(Math.sin(i*2+w.variant)*8+f*11)-size/2,X(-5-f*37)-size/2,size,size);}
     ctx.restore();
   }
+}
+function drawGroundUnits(){
   for(const e of ground){drawGroundEnemy(e);if(e.flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(e.flash,4)*0.07;drawGroundEnemy(e);ctx.restore();}}
 }
 // Local coordinates in game units. A short overlap hides the moving joint.
@@ -361,6 +391,35 @@ function alienLink(x,y,tx,ty,width,claw=false){
   }else ctx.drawImage(IMG.alien_parts,60,8,122,374,-width*K/2,-K,width*K,(length+2)*K);
   ctx.restore();
 }
+// Aim locks for 45 ticks. Illuminate the painted vents first, then the
+// actual launch points. Positive local x is opposite the shot's side offset.
+function drawGroundCharge(e){
+  if(e.ct>45||e.y<24||e.y>LH-90)return;
+  const q=(45-e.ct)/45,heat=.38+.62*q;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;
+  const vent=e.variant===2?14:10;
+  ctx.globalAlpha=heat*.68;
+  for(const side of [-1,1]){
+    const x=side*vent;
+    ctx.drawImage(FOUNDRY_HEAT,(x-7)*K,-11*K,14*K,17*K);
+  }
+  ctx.globalAlpha=heat;
+  ctx.rotate(e.aim-Math.PI/2);
+  for(const offset of e.variant===1?[-7,7]:[0]){
+    ctx.save();ctx.translate(offset*K,18*K);
+    const width=(6+q*6)*K;
+    ctx.drawImage(FOUNDRY_HEAT,-width,-width,width*2,width*2);
+    // Final discharge points down the locked firing line, including twin spread.
+    ctx.rotate(-Math.sign(offset)*.12);
+    const length=(5+q*q*13)*K;
+    ctx.drawImage(ORGAN_LIGHT,-3*K,-length*.38,6*K,length);
+    if(!reduceEffects&&e.ct<=10){
+      ctx.drawImage(ORGAN_LIGHT,-13*K,-1.6*K,26*K,3.2*K);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
 function drawGroundEnemy(e){ctx.save();ctx.translate(X(e.x),groundRenderY(e.anchor));
     if(e.variant===2){
       if(e.stage===1&&IMG.alien_parts){
@@ -372,7 +431,7 @@ function drawGroundEnemy(e){ctx.save();ctx.translate(X(e.x),groundRenderY(e.anch
       if(IMG.ground_bunkers){const im=IMG.ground_bunkers,w=im.width/3;ctx.imageSmoothingEnabled=true;ctx.drawImage(im,e.stage*w,0,w,im.height,X(-34),X(-34),X(68),X(68));}
       else{ctx.fillStyle=e.stage?'#302631':'#252c30';ctx.beginPath();ctx.ellipse(0,0,X(32),X(30),0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=e.stage?'#74515e':'#657073';ctx.lineWidth=X(4);ctx.stroke();ctx.fillStyle='#17191c';ctx.fillRect(X(-13),X(-14),X(26),X(32));}
       if(e.stage===1&&!(IMG.alien_parts&&IMG.ground_bunkers)){ctx.strokeStyle='#c0919f';ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(X(-7),X(4),X(13),0.3,4.5);ctx.stroke();for(const [x,y,r] of [[-13,-8,4],[14,7,5],[4,16,3]]){ctx.fillStyle='#3b2038';ctx.beginPath();ctx.ellipse(X(x),X(y),X(r+2),X(r),0.4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d774a5';ctx.beginPath();ctx.arc(X(x-1),X(y-1),X(1.2),0,Math.PI*2);ctx.fill();}}
-      if(e.ct<=45&&e.y>=24&&e.y<=LH-90){ctx.strokeStyle=e.stage?'#ed83bc':'#f2bd64';ctx.globalAlpha=0.3+(1-e.ct/45)*0.6;ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(0,0,X(22),0,Math.PI*2);ctx.stroke();}
+      drawGroundCharge(e);
       ctx.restore();return;
     }
     ctx.fillStyle='rgba(0,0,0,0.38)';ctx.beginPath();ctx.ellipse(X(3),X(7),X(26),X(18),0,0,Math.PI*2);ctx.fill();
@@ -383,23 +442,20 @@ function drawGroundEnemy(e){ctx.save();ctx.translate(X(e.x),groundRenderY(e.anch
     else{const bio=e.stage>0;ctx.lineCap='round';for(const side of [-1,1])for(const y of [-12,12]){ctx.strokeStyle=bio?'#715365':'#69747a';ctx.lineWidth=X(4);ctx.beginPath();ctx.moveTo(X(side*8),X(y*0.5));ctx.lineTo(X(side*22),X(y));ctx.lineTo(X(side*24),X(y+7));ctx.stroke();}
       let g=GROUND_FALLBACK_GRADIENT[bio?1:0];if(!g){g=ctx.createRadialGradient(X(-5),X(-6),X(2),0,0,X(21));g.addColorStop(0,bio?'#a07583':'#a5a38e');g.addColorStop(1,bio?'#362236':'#27323a');GROUND_FALLBACK_GRADIENT[bio?1:0]=g;}ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,X(17),X(20),0,0,Math.PI*2);ctx.fill();}
     if(e.stage===1&&!(IMG.alien_parts&&IMG.ground_sentries)){ctx.fillStyle='#42223c';for(const [x,y,r] of [[-13,-4,5],[10,9,4],[5,-13,3]]){ctx.beginPath();ctx.ellipse(X(x),X(y),X(r+1),X(r),0.35,0,Math.PI*2);ctx.fill();ctx.fillStyle='#c66f9b';ctx.beginPath();ctx.arc(X(x-1),X(y-1),X(1.2),0,Math.PI*2);ctx.fill();}ctx.strokeStyle='#b68a99';ctx.lineWidth=X(0.8);ctx.beginPath();ctx.moveTo(X(-16),X(-7));ctx.quadraticCurveTo(0,X(-19),X(15),X(-6));ctx.stroke();}
-    const charging=e.ct<=45&&e.y>=24&&e.y<=LH-90;
+    ctx.save();
     ctx.rotate(e.aim-Math.PI/2);
     for(const offset of (e.variant?[-7,7]:[0])){ctx.fillStyle=e.stage?'#382433':'#1a252e';
       if(e.stage&&IMG.alien_parts){
         ctx.imageSmoothingEnabled=true;
         ctx.drawImage(IMG.alien_parts,510,0,235,390,(offset-6)*K,2*K,12*K,18*K);
-        if(charging)organLight(offset,18,1-e.ct/45);
         continue;
       }
       if(IMG.ground_sentries&&!e.stage){
-        if(charging)organLight(offset,18,1-e.ct/45);
         continue;
       }
       if(e.stage){ctx.beginPath();ctx.moveTo(X(offset-5),X(7));ctx.quadraticCurveTo(X(offset-8),X(13),X(offset-5),X(20));ctx.quadraticCurveTo(X(offset),X(24),X(offset+5),X(20));ctx.quadraticCurveTo(X(offset+8),X(13),X(offset+5),X(7));ctx.closePath();ctx.fill();}else{ctx.beginPath();ctx.roundRect(X(offset-4),X(8),X(8),X(13),X(2));ctx.fill();}
-      ctx.fillStyle=charging?(e.stage?'#ed83bc':'#f2bd64'):'#887459';ctx.beginPath();ctx.ellipse(X(offset),X(18),X(2.2),X(3),0,0,Math.PI*2);ctx.fill();}
-    if(charging){ctx.globalAlpha=0.35+(1-e.ct/45)*0.55;ctx.strokeStyle=e.stage?'#ed83bc':'#f2bd64';ctx.lineWidth=X(1);ctx.beginPath();ctx.arc(0,0,X(25),0,Math.PI*2);ctx.stroke();}
-    ctx.restore();
+      ctx.fillStyle='#887459';ctx.beginPath();ctx.ellipse(X(offset),X(18),X(2.2),X(3),0,0,Math.PI*2);ctx.fill();}
+    ctx.restore();drawGroundCharge(e);ctx.restore();
 }
 
 function blit(img,x,y,sc){sc=sc||1;const w=img.width*sc,h=img.height*sc;ctx.drawImage(img,X(x)-Math.floor(w/2),X(y)-Math.floor(h/2),w,h);}
@@ -853,7 +909,8 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   for(const st of STARS){const yy=(st.y+scroll*1.6)%H;ctx.fillStyle=st.c;ctx.fillRect(X(PX)+st.x,Math.floor(yy),st.s,st.s);}
   }
   if(mode==='dead'){ctx.restore();return;}
-  drawFaunaBackground();drawWorldDepth();drawFlightDepth();drawRouteSegments();drawBroodLattice();drawGround();drawWallFauna();
+  drawFaunaBackground();drawWorldDepth();drawGroundDebris();drawFlightDepth();
+  drawRouteSegments();drawBroodLattice();drawGroundUnits();drawWallFauna();
   for(const e of enemies){
     // The legacy PNGs point up, opposite the painted fleet.
     const reverse=e.bankOut&&!IMG.foundry_fleet&&IMG[e.k===0?'scout':'bomber'];

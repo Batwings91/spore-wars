@@ -1,5 +1,11 @@
 # Testing
 
+## Pass 40
+
+Desktop render probe on waves 6 and 11, milliseconds per frame. Painted before 0.51 / 0.76, after 0.69 / 0.53. Fallback before 0.64 / 0.50, after 0.50 / 0.53. Single diagnostic runs with three ground units and no wrecks. Wrecks are exercised by the separate visual fixtures. These timings do not measure phone performance.
+
+Run world-smoke, audio-smoke and the general and campaign checks. Inspect 40-turrets, 40-wilds, organic-art-salvage, organic-art-small and organic-art-fallback. The four wrecks in 40-wilds are a comparison fixture spanning multiple environments. Check the first and last charge ticks, single and double bearings, silence when muted, all four atlas crops, fractional root movement and absence of separate organic hit marks. Watch waves 2, 6 and 11 in motion with effects full and reduced. Confirm the warm muzzle remains distinct from hostile shots and that incoming green volleys stay visible above rooted scenery.
+
 ## Pass 39
 
 Run node tools/audio-smoke.js with the startup suite's Chrome and Playwright setup. The test meters the Web Audio output before browser mute. It checks title playback, independent mute and volume, reload, portal mute, Workshop silence, recorded loop handover, touch and missing-track fallback. It checks all nine entrance events against simulation ticks, pause, render independence and non-silent buffers. Inspect 39-mech-24, 39-mech-75 and 39-mech-180. Campaign smoke covers fallback art and unchanged entry times.
@@ -337,7 +343,7 @@ Check title Workshop BACK versus checkpoint MENU (returns to results, never bank
 Inject actual enemy shots through update: two shield charges must be spent before hull falls 3→2→1, then one life is lost and a replacement starts full. A second shot during invulnerability must do no damage. Read SHIELD DOWN / HULL DAMAGED 67% / HULL CRITICAL 33% on desktop and phone. Every successful player bullet or rocket must show a brief `-1`, `-2` or `-3` at its actual impact point on normal enemies, ground units, boss hulls/turrets and open Lattice nodes; misses and beams must not flood damage text. Verify 720 fixed ticks emit 60/132/216/225/240 main projectiles for PULSE/TWIN/TRIPLE/SPREAD/STORM respectively; five/six mounts remain visible and outer spread is narrower. Pause, pickups and support rockets remain functional.
 
 ## Terrain sentries
-Verify mechanical (waves 2–4), infected (6–9), biological (11+) appearances. Sentries track background displacement exactly, alternate edges and never exceed two; wave 1 and boss encounters remain free of them. Check visible charge, fixed aim during charge, single slow shots four seconds apart, no point-blank fire or shots from the bottom edge. Body flyover is safe, projectiles consume shields/hull normally. Guns, rockets and bombs destroy units once for 40 base points without new powerups; surviving sentries must not block the next aerial wave. Pause freezes scrolling/firing; Continue/new run/quit/checkpoint reset; test mobile and the procedural fallback.
+Verify mechanical, infected and biological sentries across sectors. Check single, twin and bunker fire, fixed aim during charge and suppression within 90 units or below the firing band. Flying over the body is safe. Shots consume shields or hull. Kills award 40 base points and can drop cores. Sentries do not delay the next aerial wave. Check pause, Continue, new run, quit, checkpoint reset, mobile and fallback rendering.
 
 ## Compact adaptive music
 Verify AAC decode/loop, a single looping source across worlds, and audible clear/darker/deeper mixes on waves 1/6/11. New run returns to the opening mix; Continue retains current world. Pause/menu/Workshop mute both dry and echo paths; mute persists; blur/hidden/other-tab ownership silence all output. Refresh must return to silent boot/menu. Delayed decode while paused must not make music audible. Listen across the 130.286-second boundary for a gap/click and compare compressed quality on phone speakers/headphones. Block the new file to verify existing procedural fallback. No fly.m4a request or old recording in the release folder.

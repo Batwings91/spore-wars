@@ -195,8 +195,19 @@ const SFX=(function(){
     },22050,32767);
     contacts.add(source);source.onended=()=>contacts.delete(source);
   }
+  // One short charging whine per lock. Stop with the other tracked combat cues.
+  function turretCharge(){
+    if(muted||!volume.sound||!ctx()||ac.state!=='running')return;
+    const source=pcm('sentry-charge',.68,t=>{
+      const u=t/.68,phase=2*Math.PI*t*(188+206*u);
+      const winding=.095*Math.sin(phase)+.035*Math.sin(phase*2.04);
+      const snap=.09*Math.sin(phase*3.3)*env(Math.max(0,t-.57),.004,.029);
+      return (winding*u+snap)*Math.min(1,(.68-t)*25);
+    },22050,32767);
+    contacts.add(source);source.onended=()=>contacts.delete(source);
+  }
   const S={
-    entrance,lanceSound,stopLance,creature,announce,stopContacts,
+    turretCharge,entrance,lanceSound,stopLance,creature,announce,stopContacts,
     shot:(w)=>{const f=[900,1250,700][w];pcm('shot'+w,0.12,(t)=>Math.sign(Math.sin(2*Math.PI*f*Math.pow(0.35,t/0.12)*t))*0.5*env(t,0.002,0.03)+rnd()*0.15*env(t,0.001,0.015),11025,127,gunBus);},
     hit:()=>{if(!sample('impact'))pcm('hit',0.1,(t)=>rnd()*0.7*env(t,0.002,0.03));},
     boom:(big)=>{if(sample('burst',big?0.9:1.15))return;const v=Math.floor(Math.random()*3);pcm('boom'+(big?'B':'S')+v,big?1.1:0.55,explosion(big?1:0.55,v));},

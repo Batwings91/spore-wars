@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 - Pass 40 turret warnings and organic wreckage
+- Replaced ground warning rings with heated vents and muzzle flares, plus a Foundry charging sound. Preserved the 45-tick warning, aim and firing rules.
+- Replaced three organic wrecks with four painted designs and contact shadows. Removed detached organic hit dots, anchored Wilds fans and moved flight shadows above floor debris.
+- Updated credits, art provenance and tests. Ten development suites, source credit checks and both rendering modes passed. See TESTING.md for desktop measurements. The exact moving overlap reported in Level 3 still needs player confirmation.
+
 ## 2026-12-26 - Pass 39 title music and boss arrivals
 - Arranged the existing FM score for the hangar with a gesture prompt and independent music control. Kept the recorded gameplay theme and fallback.
 - Added nine synthesised cues across five boss entrances. The Mech platform slides into place before descent and impact. Kept combat, saves and boss timing unchanged.

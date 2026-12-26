@@ -115,13 +115,72 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       return draw.call(this,img,x,y,...rest);
     };
     try{
-      drawGround();drawShard({x:200,y:150,vx:1,vy:2,spin:1,life:22,large:true});
+      drawGroundDebris();drawShard({x:200,y:150,vx:1,vy:2,spin:1,life:22,large:true});
       if(cells.join()!=='0,3,3,1,3,3,2,3,3,3')throw Error('wreck or scrap frames '+cells);
-      delete IMG.foundry_wrecks;drawGround();
+      delete IMG.foundry_wrecks;drawGroundDebris();
       if(cells.length!==10||before!==JSON.stringify(groundWrecks))throw Error('wreck fallback or drift');
     }finally{ctx.drawImage=draw;IMG.foundry_wrecks=art;}
     render();
   `);await shot('foundry-painted-wrecks');
+  await check(`
+    newRun();mode='play';level=2;resetWorld(2);worldNotice=hint=0;ship.inv=0;groundTimer=999;
+    const make=(variant,x,ct)=>({variant,x,y:120,ct,anchor:worldScroll-X(120),stage:0,world:0,hp:4,aim:1.2,flash:0});
+    const charge=SFX.turretCharge,arc=ctx.arc,draw=ctx.drawImage;
+    let calls=0,muzzles=0;
+    try{
+      SFX.turretCharge=()=>calls++;
+      ctx.arc=function(x,y,r,...args){
+        if(r===X(22)||r===X(25))throw Error('warning ring');
+        return arc.call(this,x,y,r,...args);
+      };
+      ctx.drawImage=function(im,...args){
+        if(im===ORGAN_LIGHT)muzzles++;
+        return draw.call(this,im,...args);
+      };
+      for(const variant of [0,1,2]){
+        const e=make(variant,230,46);ground=[e];eshots=[];muzzles=0;
+        drawGroundEnemy(e);if(muzzles)throw Error('early tell');
+        updateGround();drawGroundEnemy(e);
+        if(muzzles!==(variant===1?2:1)||calls!==variant+1)throw Error('charge count');
+        const aim=e.aim;
+        for(let i=0;i<44;i++)updateGround();
+        if(eshots.length||e.aim!==aim)throw Error('early fire');
+        updateGround();
+        if(eshots.length!==(variant===1?2:1)||calls!==variant+1)throw Error('release count');
+        for(const [j,shot] of eshots.entries()){
+          const angle=aim+(variant===1?(j? .12:-.12):0);
+          if(Math.abs(shot.vx-Math.cos(angle)*1.7)>1e-6||Math.abs(shot.vy-Math.sin(angle)*1.7)>1e-6)throw Error('bearing');
+        }
+      }
+    }finally{SFX.turretCharge=charge;ctx.arc=arc;ctx.drawImage=draw;}
+    eshots=[];ground=[make(0,174,6),make(1,452,12),make(2,320,22)];render();
+  `);await shot('40-turrets');
+  await check(`
+    newRun();mode='play';level=11;resetWorld(11);worldNotice=hint=0;ship.inv=0;
+    const art=IMG.ground_wrecks,draw=ctx.drawImage;
+    if(art.width!==384||art.height!==384)throw Error('wreck sheet');
+    groundWrecks=[0,1,2,3].map(i=>({x:155+i*108,y:175,anchor:worldScroll-X(175),
+      stage:i?2:1,world:i?2:1,variant:i===3?2:0,seed:20+(i===2?1:0),heat:0,age:70}));
+    for(const w of groundWrecks)addGroundImpact(w,w.x,w.y+18);
+    if(groundMarks.length)throw Error('detached organic residue');
+    addGroundImpact({...groundWrecks[0],stage:0,world:0},155,175);
+    if(groundMarks.length!==1)throw Error('missing scorch');
+    groundMarks=[];booms=[];
+    const cells=[],ys=[];
+    ctx.drawImage=function(im,...args){
+      if(im===art)cells.push(args[0]/192+2*args[1]/192);
+      if(im===IMG.foreground)ys.push(this.getTransform().f);
+      return draw.call(this,im,...args);
+    };
+    try{
+      drawGroundDebris();
+      if(String(cells)!=='0,1,2,3')throw Error('wreck crops '+cells);
+      drawWorldDepth();const n=ys.length;
+      worldScroll+=1.1;drawWorldDepth();worldScroll-=1.1;
+      if(!n||Math.abs(ys[n]-ys[0]-1.1*ctx.getTransform().d)>0.001)throw Error('Wilds root drift '+ys);
+    }finally{ctx.drawImage=draw;}
+    render();
+  `);await shot('40-wilds');
   await check("if(!IMG.ground_wrecks||!IMG.spore_globule||!IMG.snap_barb)throw Error('organic assets');newRun();mode='play';level=6;worldStage=worldFrom=1;worldNotice=0;hint=0;ground=[];groundWrecks=[0,1,2].map((variant,i)=>({x:PX+95+i*120,y:175,anchor:worldScroll-350,stage:1,world:i===1?2:1,variant,seed:29+i,heat:0,age:120}));wallFauna=[];let a=spawnWallFauna('spitter',-1);a.y=100.25;a.ct=28;a=spawnWallFauna('snap',1);a.y=230.25;a.ct=18;eshots=[{x:230,y:110,vx:1,vy:0,fauna:'spore',radius:6},{x:360,y:240,vx:-1,vy:1,ground:true,bio:true}];const state=JSON.stringify([groundWrecks,wallFauna,eshots,worldScroll,t]);render();if(state!==JSON.stringify([groundWrecks,wallFauna,eshots,worldScroll,t]))throw Error('render mutated state');");await shot('organic-art-salvage');
   await check("const names=['ground_wrecks','spore_globule','snap_barb'],art=names.map(n=>IMG[n]);names.forEach(n=>IMG[n]=null);render();names.forEach((n,i)=>IMG[n]=art[i]);");await shot('organic-art-fallback');
   await send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});await sleep(100);await check('render()');await shot('organic-art-small');await send('Emulation.clearDeviceMetricsOverride');

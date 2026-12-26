@@ -29,6 +29,10 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 40 - terrain and turret warnings
+
+Watch for the vents lighting up and a bright flare where each shot will emerge. Foundry guns also make a rising electrical sound. Aim still locks for 45 ticks. In the Spore Wilds the edge plants now move with the floor. Broken shells leave painted debris without stray coloured dots.
+
 ## Pass 39 - hangar music and boss entrances
 
 The title plays a slower rendition of the existing FM score. If the browser blocks automatic sound, click or tap the hangar, or use an arrow key. Music and effects retain separate volume and mute settings. Launch switches to Space Adventure. Each boss has an entrance sound after its spoken warning. Try ?wave=9 for the Assault Mech platform, lock, descent and landing.
