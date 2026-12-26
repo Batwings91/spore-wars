@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-26 - Pass 42 Orb guidance, pod upgrades and core pacing
+- Explained automatic homing fire and run duration on Orb pickup. Extended its notice to 150 ticks. The Exchange explains permanent ownership.
+- Added Mk II and Mk III pods, reload comparisons and magazine bands. Preserved damage, missile caps and existing installs. Twelve permanent tiers cost 1,630 cores.
+- Reduced surplus core values on waves 6-15 after 260 collected this run. Protected early purchases and fixed rewards. See TESTING.md for matched scripted trials and remaining human questions.
+- All ten Chrome suites passed after updating the old budget assertion. Reviewed both new screenshots. Family playtest uses the existing Pages link.
+
 ## 2026-12-26 - Pass 41 first-launch sound hotfix
 - Reproduced both switches off on the old Pages game with only 640k.mute=1 on the host. The original player's browser state is unknown.
 - Isolated sound and music settings, kept returning pilots' preferences and added a touch-release retry for browser audio activation. No save reset or balance changes.

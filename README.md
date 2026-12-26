@@ -29,6 +29,20 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 42 - Seeker Orb, Rocket Pods and run cores
+
+The Seeker Orb follows your ship and automatically fires a homing missile every 1.5 seconds when it has a target and a free shot. A pickup lasts for the run, even after losing a ship. Buying it for 85 cores keeps it for future runs.
+
+Rocket Pods now have three marks. Each price buys the next step. Existing fitted pods start at Mk I.
+
+| Pods | Cost | Reload | Sell back one tier |
+| --- | ---: | ---: | ---: |
+| Mk I | 100 | 3.0 s | 50 |
+| Mk II | 150 | 2.6 s | 75 |
+| Mk III | 210 | 2.2 s | 105 |
+
+All marks keep the same two-missile limit and damage. On waves 6-15, ordinary core pickups roll lower values more often after you collect 260 cores in the run. Boss pickups still count towards the total. Shop spending and past savings do not affect it.
+
 ## Pass 41 - first-launch audio fix
 
 New players start with both channels on at full volume. Click or tap the game or press an arrow key if the browser waits for interaction. M toggles effects and N toggles music. Check both volume bars if the switches are on but the game is silent. Existing Spore Wars players retain their previous settings, including mute and zero volume.

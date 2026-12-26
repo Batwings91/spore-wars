@@ -16,6 +16,7 @@ const GUN=[
   {n:'SIEGE',dmg:3,rate:20,shots:[[-6,-34,0,-10],[6,-34,0,-10],[-28,-24,-0.2,-9],[28,-24,0.2,-9],[-34,-18,-0.4,-8.5],[34,-18,0.4,-8.5]]}
 ];
 const MAXW=GUN.length-1,GUN_PORTS=GUN.map(g=>g.shots.map(s=>s.slice(0,2)));
+const POD_MARKS=["","I","II","III"];
 const EQUIPMENT=Object.freeze({
   primary:{id:'primary',saveKey:'weapon',loadoutKey:'weapon',label:'PRIMARY',name:'Starting gun',maxOwned:2,costs:[80,225],tiers:GUN,
     effect:t=>'Launch and respawn with at least '+GUN[t].n,note:'Sector 2 onwards, W drops 3 kills sooner per tier.',
@@ -26,12 +27,13 @@ const EQUIPMENT=Object.freeze({
   engine:{id:'engine',saveKey:'engine',loadoutKey:'engine',label:'ENGINE',name:'Engine tune',maxOwned:3,costs:[20,120,190],tiers:[{bonus:0},{bonus:0.5},{bonus:1},{bonus:1.5}],
     effect:t=>'Flight speed +'+Math.round(EQUIPMENT.engine.tiers[t].bonus/3.7*100)+'%',note:'Also adds 4 px of core reach per tier.',
     draw:(tier,x,y,v)=>drawEngines(tier,x,y,v.frame,v.bank)},
-  ordnance:{id:'ordnance',saveKey:'rockets',loadoutKey:'rockets',label:'ROCKET PODS',name:'Twin rocket pods',maxOwned:1,costs:[100],tiers:[null,{reload:180,limit:2,damage:1,life:180,turn:0.055,maxSpeed:4.2,accel:0.06}],
-    effect:t=>t?(POD_TRIAL?'Homing pods / 3.0 sec reload':'Twin homing pods / 3.0 sec reload'):'No ordnance fitted',
+  ordnance:{id:'ordnance',saveKey:'rockets',loadoutKey:'rockets',label:'ROCKET PODS',name:'Twin rocket pods',maxOwned:3,costs:[100,150,210],
+    tiers:[null,...[180,156,132].map(reload=>({reload,limit:2,damage:1,life:180,turn:0.055,maxSpeed:4.2,accel:0.06}))],
+    effect:t=>t?'Mk '+POD_MARKS[t]+' homing pods / '+(EQUIPMENT.ordnance.tiers[t].reload/60).toFixed(1)+' sec reload':'No ordnance fitted',
     note:POD_TRIAL?'Boss damage capped at 5%, mounts at 8.':'Boss hulls: up to 10% per hit. Other targets: lethal.',
-    draw:(tier,x,y,v)=>{if(tier)drawRocketPods(x,y,v.open,v.flash,v.side);}},
+    draw:(tier,x,y,v)=>{if(tier)drawRocketPods(x,y,v.open,v.flash,v.side,tier);}},
   support:{id:'support',saveKey:'orb',loadoutKey:'orb',label:'SEEKER ORB',name:'Seeker orb',maxOwned:1,costs:[85],tiers:[null,{reload:90,limit:2,damage:1}],
-    effect:t=>t?'Homing support missile / 1.5 sec reload':'No support fitted',note:'One damage per hit. Tracks targets automatically.',
+    effect:t=>t?'Homing support missile / 1.5 sec reload':'No support fitted',note:'Auto-fires for 1 damage. Buying keeps it for future runs.',
     draw:(tier,x,y,v)=>{if(tier)drawSeekerOrb(x+SHIP_MOUNTS.support[0][0],y+SHIP_MOUNTS.support[0][1],v.frame,0);}},
   sideWeapon:{id:'sideWeapon',saveKey:'sideLaser',loadoutKey:'sideLaser',label:'SIDE LASER',name:'Twin ion lances',maxOwned:1,costs:[240],tiers:[null,{recharge:150,windup:48,duration:36,pulse:6,damage:1,width:14}],
     effect:t=>t?'Twin sustained beams / 3.9 sec cycle':'No side weapon fitted',note:'Space, L or tap at 40% for a short burst. Wider hull (+28 each side).',
@@ -47,7 +49,7 @@ function equipmentFor(key){return EQUIPMENT[key]||SHOP.find(it=>it.saveKey===key
 function equipmentOwned(it,source=save){return it.saveKey?Math.max(0,Math.min(it.maxOwned,Number(source[it.saveKey])||0)):0;}
 function equipmentCost(it,level=equipmentOwned(it)){return it.virtual||it.locked||level>=it.maxOwned?null:it.costs[level];}
 function equipmentSellValue(it,level=equipmentOwned(it)){return !it||it.virtual||level<=0?null:Math.floor(it.costs[level-1]*0.5);}
-function savedLoadout(source=save){return{weapon:Number(source.weapon)||0,shield:Number(source.shield)||0,engine:Number(source.engine)||0,rockets:source.rockets===1?1:0,orb:source.orb===1?1:0,sideLaser:source.sideLaser===1?1:0};}
+function savedLoadout(source=save){return{weapon:Number(source.weapon)||0,shield:Number(source.shield)||0,engine:Number(source.engine)||0,rockets:equipmentOwned(EQUIPMENT.ordnance,source),orb:source.orb===1?1:0,sideLaser:source.sideLaser===1?1:0};}
 function candidateLoadout(base,kind,tier){const it=equipmentFor(kind),loadout=Object.assign({},base);if(it&&!it.locked&&it.loadoutKey)loadout[it.loadoutKey]=tier;return loadout;}
 function previewLoadout(kind,tier,source=save){return candidateLoadout(savedLoadout(source),kind,tier);}
 function drawEquipmentModule(id,tier,x,y,visual={}){const it=EQUIPMENT[id];if(!it)return;it.draw(tier,x,y,{bank:visual.bank||0,frame:visual.frame||0,flash:visual.flash||0,open:visual.open||0,side:visual.side===undefined?-1:visual.side,laserPhase:visual.laserPhase||0,laserT:visual.laserT||0});}
@@ -171,7 +173,7 @@ function rocketTarget(x,y){
   return best;
 }
 function updateRockets(){
-  const tier=save.rockets===1?1:0,profile=EQUIPMENT.ordnance.tiers[tier];
+  const tier=equipmentOwned(EQUIPMENT.ordnance),profile=EQUIPMENT.ordnance.tiers[tier];
   if(rocketFlash>0)rocketFlash--;
   podOpen=Math.max(0,Math.min(24,podOpen+(profile?1:-1)));
   if(!profile)rocketT=240;
@@ -192,7 +194,7 @@ function updateRockets(){
     const speed=Math.min(steer.maxSpeed,Math.hypot(s.vx,s.vy)+steer.accel);s.vx=Math.cos(angle)*speed;s.vy=Math.sin(angle)*speed;
   }
 }
-function drawRocketPods(sx=ship.x,sy=ship.y,openTicks=podOpen,flash=rocketFlash,nextSide=rocketSide){if(openTicks<=0)return;ctx.save();
+function drawRocketPods(sx=ship.x,sy=ship.y,openTicks=podOpen,flash=rocketFlash,nextSide=rocketSide,tier=1){if(openTicks<=0)return;ctx.save();
   for(const [i,side] of [-1,1].entries()){const open=openTicks/24,ease=open*open*(3-2*open),firing=flash>0&&side===-nextSide,mount=SHIP_MOUNTS.ordnance[i];
     const x=sx+side*(25+(Math.abs(mount[0])-25)*ease),y=sy+mount[1]+(firing?flash*0.3:0);
     if(IMG.armament){
@@ -208,6 +210,11 @@ function drawRocketPods(sx=ship.x,sy=ship.y,openTicks=podOpen,flash=rocketFlash,
       // Visible magazines use the player missile's silver body and cyan band.
       if(openTicks>=12)for(const offset of [-2,2]){ctx.fillStyle='#c6d5d9';ctx.beginPath();ctx.roundRect(X(offset-0.8),X(-5),X(1.6),X(9),X(0.8));ctx.fill();ctx.fillStyle='#6be7f6';ctx.fillRect(X(offset-0.8),X(-1),X(1.6),X(2));}
       ctx.fillStyle='#bffaff';ctx.beginPath();ctx.roundRect(X(-2),X(-7),X(4),X(2),X(1));ctx.fill();
+    }
+    // Magazine bands stay on the same pod anchors in both render paths.
+    if(tier>1){
+      ctx.fillStyle=tier===3?'#ffca68':'#69eeff';
+      for(let j=0;j<tier-1;j++)ctx.fillRect(X(-3),X(6-j*3),X(6),X(1.5));
     }
     if(firing&&IMG.armament){
       ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=flash/12;

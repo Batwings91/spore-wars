@@ -1,5 +1,20 @@
 # Testing
 
+## Pass 42
+
+Run ship-smoke. Inspect 42-orb and 42-pods. Check timed launches, no credit for repeated taps, shortfalls, sales one tier at a time, save round trips, all 12 prices, the 259/260 threshold and each roll boundary. In human play collect an Orb on wave 6 or later and confirm the message is legible before another pickup replaces it. Compare the permanent version after a restart. Look for faster launches from alternating mounts without stacking extra missiles. Ask whether saving for Mk III still feels worthwhile.
+
+Matched audit pilot trials against 3f38dd2, seeds 1-30 per profile, fresh normal kit, same balanced purchase plan through Mk I, no Continue or doubles. Upper middle sorted values, sector figures only for pilots clearing that sector. The first trial reduced rewards from wave 6 immediately and learner clears fell from 13 to 9. The selected rule protects 260 run cores, the combined price of engine I, Twin, shield I and pods I. It does not guarantee a purchase.
+
+| Scripted measure | Before | Pass 42 |
+| --- | --- | --- |
+| Casual earnings by sector | 114 / 149 / 149 / 128 / 132 | 114 / 149 / 130 / 129 / 132 |
+| Casual run cores | 675 | 656 |
+| Casual clears | 30/30 | 30/30 |
+| Learner clears | 13/30 | 14/30 |
+
+A separate first replay learner trial with a fully equipped Mk III ship cleared 9/30, with 13 runs ending on waves 18-19. Different equipment and replay rules prevent a direct comparison with normal play. These are scripted checks, not human difficulty estimates.
+
 ## Pass 41 audio follow-up
 
 Run audio-smoke with fresh profiles. Check clean touch defaults and a desktop first visit with only shared mute and zero volumes. Both must start on at 1. Verify independent migration from bootSeen or a v3 save, reload after changing preferences, malformed settings, no writes to shared keys, browser activation, portal mute and missing-track fallback. On Pages, open the family link, launch the game and interact inside the new tab. Check title music and gameplay effects on real devices. The output meter cannot verify speaker volume or browser tab mute.
@@ -52,7 +67,7 @@ Run node tools/credits-smoke.js with the startup suite's Chrome and Playwright s
 
 ## Pass 37
 
-Run ship-smoke for the eight-tile Exchange. At each of the four breaks start with all ten upgrades, three ships, one bomb and 150 cores. Both purchases should be affordable individually. Check insufficient funds, duplicate actions, sale after buying, last-ship protection, bomb capacity, pointer selection, keyboard navigation, departure and replay reset. Check shop-reserve, shop-bomb and shop-four-ships. The title and defeat shops allow previews only for these two items.
+Run ship-smoke for the eight-tile Exchange. At each of the four breaks start with all twelve upgrades, three ships, one bomb and 150 cores. Both purchases should be affordable individually. Check insufficient funds, duplicate actions, sale after buying, last-ship protection, bomb capacity, pointer selection, keyboard navigation, departure and replay reset. Check shop-reserve, shop-bomb and shop-four-ships. The title and defeat shops allow previews only for these two items.
 
 Matched replay probe using the Pass 35 loader and learner, full kit, loop 1, seeds 1-30, no Continue or doubling. After normal purchases at each break, try one ship then one bomb using buy(), clearing the receipt between selections. Count only actual debits.
 
@@ -156,7 +171,7 @@ Check round pad proportions, painted shots and missing-sheet fallback in campaig
 
 ## Pass 25 Exchange
 
-Check a fresh balance of 95 cores. Pods should be five short, Orb should show Buy 85, and previewing either must preserve the bank. With engine 3, primary 1, shield 1 and pods installed, check 6/10, FULL 3/3 and FITTED. Check receipts, resale, spare ships and that all ten permanent tiers cost 1,270 in total.
+Check a fresh balance of 95 cores. Pods should be five short, Orb should show Buy 85, and previewing either must preserve the bank. With engine 3, primary 1, shield 1 and pods installed, check 6/12, FULL 3/3 and Mk II available for 150. Check receipts, resale, spare ships and that all twelve permanent tiers cost 1,630 in total.
 
 Repeat the Pass 22 seed protocol on 0602017 and the packaged game. Of 91 competent fresh pilots reaching the Exchange, 89 → 64 could afford pods and 3 → 91 could afford the Orb. Campaign completions were 0 → 0 of 100 novice, 30 → 35 of 100 competent and 40 → 40 of 40 expert. For seeds 1–40 with competent steering, pods-first pilots already owning engine 1, primary 1, shield 1 and pods finished 32 → 35 runs. Fresh pilots prioritising support, primary, defence, ordnance and side weapon in order reached wave 10 in 24 → 30 runs but finished 2 → 1. The scripted plan waits for its next purchase. Test actual purchase choices with humans.
 

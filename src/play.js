@@ -19,7 +19,9 @@ const BOMB_DROUGHT_LIMIT=22;
 function rollCoreValue(r=Math.random(),wave=level){
   // A richer opening cache helps a new pilot get within reach of Twin.
   if(wave>=1&&wave<=5&&cores<50)return r<.35?1:r<.85?2:r<.98?5:10;
-  if(wave>=6&&wave<=15)return r<.55?1:r<.96?2:r<.995?5:10;
+  // Protect the first 260 run cores (engine, Twin, shield and Mk I pods).
+  if(wave>=6&&wave<=15&&cores<260)return r<.55?1:r<.96?2:r<.995?5:10;
+  if(wave>=6&&wave<=15)return r<.76?1:r<.98?2:r<.998?5:10;
   return r<.9?1:r<.98?2:r<.995?5:10;
 }
 function updateCombatHints(){
@@ -249,7 +251,7 @@ function update(){
       const dx=ship.x-d.x,dy=ship.y-d.y,len=Math.hypot(dx,dy)||1;d.x+=dx/len*7;d.y+=dy/len*7;}else d.y+=1.4;if(Math.hypot(d.x-ship.x,d.y-ship.y)<34+(d.k==='core'?4*save.engine:0)||(sectorPending&&waveT<=0)){const pickupX=d.x,pickupY=d.y;d.y=999;
       if(d.k==='core'){const value=d.value||1;if(Math.floor((cores+value)/25)>Math.floor(cores/25))coreNotice=96;cores+=value;score+=5*value;SFX.core();if(!d.scatter)addFloat(pickupX,pickupY,'+'+value+' CORE'+(value===1?'':'S'),value>=5?C.G:C.cyan,value>=5);}
       if(d.k==='w'){if(wpn<weaponCeiling()){wpn++;pickupEvent('GUN '+(wpn+1)+'/'+GUN.length+' / '+GUN[wpn].n,C.cyan);}else{score+=100;pickupEvent(wpn===MAXW?'GUN MAX / +100 SCORE':'STORM / +100 SCORE',C.cyan);}SFX.power();}
-      if(d.k==='o'){if(orbActive){score+=100;pickupEvent('ORB ONLINE / +100 SCORE',C.cyan);}else{orbActive=true;resetOrb();pickupEvent('SEEKER ORB ONLINE',C.cyan);}SFX.power();}
+      if(d.k==='o'){if(orbActive){score+=100;pickupEvent('ORB ONLINE / +100 SCORE',C.cyan);}else{orbActive=true;resetOrb();pickupEvent('SEEKER ORB / AUTO-FIRES HOMING MISSILES THIS RUN',C.cyan);evt=150;}SFX.power();}
       if(d.k==='h'&&lives>0){const full=ship.hull>=MAX_HULL;ship.hull=Math.min(MAX_HULL,ship.hull+1);pickupEvent(full?'HULL FULL':'HULL REPAIRED', '#79e69b');SFX.power();}
       if(d.k==='s'){shield=Math.min(2,shield+1);pickupEvent('SHIELD',C.cyan);SFX.shield();}
       if(d.k==='b'){const full=bombs>=6;bombs=Math.min(6,bombs+1);pickupEvent(full?'BOMB FULL':'BOMB +1',C.G);SFX.power();}}}
@@ -770,7 +772,7 @@ function drawEquipmentIcon(id,tier,x,y,scale=0.5){ctx.save();ctx.translate(X(x),
   if(id==='primary')drawGunMounts(tier,0,16,0);
   else if(id==='engine')drawEngines(tier,0,-16,0);
   else if(id==='defence')drawShieldLayers(Math.max(1,tier),0,0,0,0);
-  else if(id==='ordnance')drawRocketPods(0,0,24,0,-1);
+  else if(id==='ordnance')drawRocketPods(0,0,24,0,-1,tier);
   else if(id==='support')drawSeekerOrb(0,0,0,0);
   else if(id==='sideWeapon')drawSideLaserMounts(0,0,0,0,EQUIPMENT.sideWeapon.tiers[1].recharge);
   else if(id==='life'){for(let i=2;i>=0;i--){ctx.globalAlpha=i?0.42:1;drawHull(i*9,-i*5);}}

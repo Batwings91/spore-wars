@@ -165,7 +165,7 @@ function playScene(){const sx=shake?Math.round((Math.random()-0.5)*shake):0,sy=s
     ctx.fillStyle=blast?DEATH_COLOURS[campaignBossKind()]:bombFx>0?C.G:'#fff';ctx.fillRect(X(PX),0,X(PW),H);ctx.restore();
   }
   if(boss&&mode==='play'&&!paused)drawBossStatus(boss);
-  else if(evt>0&&mode==='play'&&!sectorPending&&!paused&&!bossWarn){ctx.save();ctx.globalAlpha=Math.min(1,evt/12);ctx.fillStyle='#07121ef5';ctx.fillRect(X(PX),0,X(PW),X(24));txt(evtText,LW/2,6,evtCol,15,'center');ctx.restore();}
+  else if(evt>0&&mode==='play'&&!sectorPending&&!paused&&!bossWarn){ctx.save();ctx.globalAlpha=Math.min(1,evt/12);ctx.fillStyle='#07121ef5';ctx.fillRect(X(PX),0,X(PW),X(24));txt(evtText,LW/2,6,evtCol,15,'center',PW-16);ctx.restore();}
   if(mode==='play'&&sectorPending&&!paused)drawVictorySweep();
   if(mode==='play'&&!paused&&!bossWarn&&!bossDying&&!sectorPending){
     const danger=bombHint>0&&bombs>0&&!bombFx;
@@ -560,6 +560,7 @@ function shopTierName(it,tier){
   if(it.id==='bomb')return tier+' bomb'+(tier===1?'':'s');
   if(it.virtual)return tier+' ship'+(tier===1?'':'s');
   if(it.id==='primary')return GUN[tier].n;
+  if(it.id==='ordnance'&&tier)return 'Mk '+POD_MARKS[tier]+' / '+(it.tiers[tier].reload/60).toFixed(1)+'s';
   if(it.id==='engine')return tier?it.effect(tier):'Base speed';
   if(it.id==='defence')return tier+' charge'+(tier===1?'':'s');
   return tier?'Fitted':'Not fitted';
