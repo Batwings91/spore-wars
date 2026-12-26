@@ -29,6 +29,10 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
+## Pass 41 - first-launch audio fix
+
+New players start with both channels on at full volume. Click or tap the game or press an arrow key if the browser waits for interaction. M toggles effects and N toggles music. Check both volume bars if the switches are on but the game is silent. Existing Spore Wars players retain their previous settings, including mute and zero volume.
+
 ## Pass 41 - Foundry and first three bosses
 
 With three ships, the Foundry moves from quick scout kills to crossing patrols, a staggered gun battery and escorted frigates. Losing a ship restores longer gaps for subsequent groups and drops the extra formations.

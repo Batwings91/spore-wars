@@ -1,5 +1,9 @@
 # Testing
 
+## Pass 41 audio follow-up
+
+Run audio-smoke with fresh profiles. Check clean touch defaults and a desktop first visit with only shared mute and zero volumes. Both must start on at 1. Verify independent migration from bootSeen or a v3 save, reload after changing preferences, malformed settings, no writes to shared keys, browser activation, portal mute and missing-track fallback. On Pages, open the family link, launch the game and interact inside the new tab. Check title music and gameplay effects on real devices. The output meter cannot verify speaker volume or browser tab mute.
+
 ## Pass 41
 
 Campaign smoke exercises crossings, staggered battery, escort recovery, blast chains and reset, bow feints, locked alternating rail widths and pod loss. Ship smoke checks rocket damage against all five updated hull values. In a fresh human run, check the first weapon still comes early, crossings and battery feel readable, and wave 4 builds towards the ship. Compare four quick bombs with spaced blasts. Try dodging both rail widths, then compare leaving both pods alive with breaking them. Check whether the extra time means more decisions, especially with upgraded weapons.
@@ -252,7 +256,7 @@ Do **not** open `index.html` by double-clicking: `file://` blocks the music fetc
 | `?god=1` | player never takes damage |
 | `?wave=N` | start at wave N (level counter = N). Bosses trigger when `(level+1)%5===0`, so `?wave=4`, `?wave=9`, `?wave=14` give an immediate boss |
 | `?god=1&wave=4` | both — the standard boss-testing URL |
-Mute state persists in `localStorage['640k.mute']`; save data in `localStorage['640k.sporewars.v3']`. When deliberately resetting a test profile, clear the primary record and its .backup and .damaged siblings. Positive wave starts, god mode and the pod trial read the normal loadout but cannot persist progression or scores. Existing v3 records without `rockets` migrate to Mk I pods; a fresh save starts without them.
+Mute and volume persist in `localStorage['640k.sporewars.audio.v1']`; save data in `localStorage['640k.sporewars.v3']`. When deliberately resetting a test profile, clear the primary record and its .backup and .damaged siblings. Positive wave starts, god mode and the pod trial read the normal loadout but cannot persist progression or scores. Existing v3 records without `rockets` migrate to Mk I pods; a fresh save starts without them.
 
 ## Rewarded ads
 

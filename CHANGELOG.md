@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-26 - Pass 41 first-launch sound hotfix
+- Reproduced both switches off on the old Pages game with only 640k.mute=1 on the host. The original player's browser state is unknown.
+- Isolated sound and music settings, kept returning pilots' preferences and added a touch-release retry for browser audio activation. No save reset or balance changes.
+- All ten Chrome suites passed, including fresh and returning profiles, mute, volume, fallback and Web Audio output checks.
+
 ## 2026-12-26 - Pass 41 Foundry pacing and boss counters
 - Shortened the opening with three ships, added crossing patrols, a staggered battery and frigate escorts, and retained longer recovery intervals after a loss.
 - Added Battleship feints, alternating Mech volleys and destructible Matriarch pods. Raised the first three hulls and reduced rapid repeat bomb damage while preserving bullet clearance.

@@ -11,7 +11,10 @@ const url=process.env.URL||'http://127.0.0.1:8000/index.html';
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     await p.addInitScript(()=>{
-      localStorage.setItem('640k.sporewars.bootSeen','1');
+      // Simulate another project on the same GitHub Pages origin.
+      localStorage.setItem('640k.mute','1');
+      localStorage.setItem('640k.volume.music','0');
+      localStorage.setItem('640k.volume.sound','0');
       const connect=AudioNode.prototype.connect,start=AudioBufferSourceNode.prototype.start;
       window.loops=0;window.cues=[];
       AudioNode.prototype.connect=function(to,...args){
@@ -38,7 +41,9 @@ const url=process.env.URL||'http://127.0.0.1:8000/index.html';
       }
     }
     const title=()=>p.waitForFunction("typeof mode!=='undefined'&&mode==='title'&&t>12");
+    const settings=page=>page.evaluate(()=>[SFX.isMuted(),SFX.isMusicMuted(),SFX.getVolume('sound'),SFX.getVolume('music')]);
     await p.goto(url);await title();
+    assert.deepEqual(await settings(p),[false,false,1,1],'foreign settings on first visit');
     if(await p.evaluate(()=>SFX.needsGesture()))await quiet();
     await p.keyboard.press('ArrowDown');await sound();
     assert.equal(await p.evaluate(()=>loops),0);
@@ -102,11 +107,34 @@ const url=process.env.URL||'http://127.0.0.1:8000/index.html';
       },frame);
       await p.screenshot({path:'tools/smoke-out/39-mech-'+frame+'.png'});
     }
+    assert.deepEqual(await p.evaluate(()=>['mute','musicMute','volume.music','volume.sound'].map(k=>localStorage.getItem('640k.'+k))),['1',null,'0','0']);
     await p.close();
+    for(const [seed,expected] of [
+      [{'bootSeen':'1'},[true,true,0,.4]],
+      [{'v3':'{}','legacyMusic':'0'},[true,false,0,.4]],
+      [{'audio.v1':'bad'},[false,false,1,1]]
+    ]){
+      const old=await browser.newPage();
+      await old.addInitScript(data=>{
+        localStorage.setItem('640k.mute','1');
+        localStorage.setItem('640k.volume.music','0.4');
+        localStorage.setItem('640k.volume.sound','0');
+        for(const [k,v] of Object.entries(data))localStorage.setItem(k==='legacyMusic'?'640k.musicMute':'640k.sporewars.'+k,v);
+      },seed);
+      await old.goto(url);await old.waitForFunction("typeof SFX!=='undefined'");
+      assert.deepEqual(await settings(old),expected);
+      if(seed.bootSeen){
+        await old.evaluate(()=>{SFX.toggleMute();SFX.setVolume('sound',.7);});
+        await old.reload();await old.waitForFunction("typeof SFX!=='undefined'");
+        assert.deepEqual(await settings(old),[false,true,.7,.4]);
+      }
+      await old.close();
+    }
     const phone=await browser.newPage({viewport:{width:800,height:450},hasTouch:true});
     phone.on('pageerror',e=>errors.push(e.message));
     await phone.route('**/space-adventure.m4a',route=>route.abort());
     await phone.goto(url);
+    assert.deepEqual(await settings(phone),[false,false,1,1]);
     await phone.waitForFunction("typeof mode!=='undefined'&&assetsReady&&t>60");
     if(await phone.evaluate(()=>mode==='boot'))await phone.touchscreen.tap(700,120);
     await phone.waitForFunction("mode==='title'&&t>15");
