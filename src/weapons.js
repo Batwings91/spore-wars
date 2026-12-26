@@ -51,6 +51,31 @@ function previewLoadout(kind,tier,source=save){return candidateLoadout(savedLoad
 function drawEquipmentModule(id,tier,x,y,visual={}){const it=EQUIPMENT[id];if(!it)return;it.draw(tier,x,y,{bank:visual.bank||0,frame:visual.frame||0,flash:visual.flash||0,open:visual.open||0,side:visual.side===undefined?-1:visual.side,laserPhase:visual.laserPhase||0,laserT:visual.laserT||0});}
 // Player-only, cached white/cyan bolts: needle, rails, spear, chevron, split lance.
 // Generated once at render resolution; no per-shot gradients or shared enemy sprites.
+// Flight kit cells are centred on the same anchors in the field and Exchange.
+function flightPart(cell,x,y,w,h){
+  ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(IMG.flight_kit,cell%4*256+2,Math.floor(cell/4)*256+2,252,252,x-w/2,y-h/2,w,h);
+}
+const BOLT_WIDTH=[30,29,24,24,26,25];
+function drawFlightShot(s){
+  ctx.save();ctx.translate(s.x*K,s.y*K);ctx.rotate(Math.atan2(s.vy,s.vx)+Math.PI/2);
+  if(IMG.flight_kit){
+    if(s.orb)flightPart(11,0,0,24,28);
+    else if(s.rocket){
+      flightPart(6,0,4,27,43);
+      if(!reduceEffects)flightPart(11,0,15,9,9+s.life%4*2);
+    }else flightPart(s.g,0,5,BOLT_WIDTH[s.g],42);
+  }else{
+    if(s.rocket){
+      const flame=7+(s.life%4)*2;
+      ctx.fillStyle='rgba(67,209,236,0.3)';ctx.beginPath();ctx.moveTo(X(-3),X(5));ctx.lineTo(0,X(5+flame));ctx.lineTo(X(3),X(5));ctx.fill();
+      ctx.fillStyle='#d9fbff';ctx.fillRect(X(-1),X(5),X(2),X(flame*.55));
+    }
+    ctx.imageSmoothingEnabled=true;
+    ctx.drawImage(s.rocket?ROCKET:BOLT[s.g],s.rocket?-10:-12,-12,s.rocket?20:24,s.rocket?40:52);
+  }
+  ctx.restore();
+}
 const BOLT=Array.from({length:6},(_,level)=>{
   const o=document.createElement('canvas');o.width=24*3;o.height=52*3;
   const g=o.getContext('2d');g.scale(3,3);
@@ -280,6 +305,19 @@ function drawSideLaserBeams(){if(!sideLaserOwned()||sideLaserPhase!==2)return;co
   const power=(lanceBurst||p.duration)/p.duration;
   ctx.save();ctx.globalCompositeOperation='lighter';ctx.lineCap='butt';
   for(const mount of SHIP_MOUNTS.sideWeapon){const x=X(ship.x+mount[0]),bottom=X(ship.y+mount[1]);
+    if(IMG.flight_kit){
+      ctx.save();ctx.globalCompositeOperation='source-over';
+      ctx.globalAlpha=flicker*(.68+.28*power);
+      const width=X(p.width*1.85);
+      // Reflect successive lengths to keep the electric edge continuous.
+      ctx.translate(x,bottom);
+      for(let y=0;y<bottom;y+=104){
+        flightPart(7,0,-52,width,104);
+        ctx.translate(0,-104);ctx.scale(-1,1);
+      }
+      ctx.restore();
+      continue;
+    }
     ctx.globalAlpha=(reduceEffects ? .10 : .27)*flicker*power;ctx.strokeStyle='#39dbe9';ctx.lineWidth=X(p.width+8);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,bottom);ctx.stroke();
     ctx.globalAlpha=.36+.36*power;ctx.strokeStyle='#72f4ff';ctx.lineWidth=X(p.width);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,bottom);ctx.stroke();
     ctx.globalAlpha=0.95;ctx.strokeStyle='#f4ffff';ctx.lineWidth=X(2+4*power);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,bottom);ctx.stroke();
@@ -287,7 +325,9 @@ function drawSideLaserBeams(){if(!sideLaserOwned()||sideLaserPhase!==2)return;co
   if(!reduceEffects){
     const r=X(10+9*power);
     for(const [dx,dy] of SHIP_MOUNTS.sideWeapon){
-      ctx.globalAlpha=.8;ctx.drawImage(THRUST_LIGHT,X(ship.x+dx)-r,X(ship.y+dy)-r,r*2,r*2);
+      ctx.globalAlpha=.8;
+      if(IMG.flight_kit)flightPart(11,X(ship.x+dx),X(ship.y+dy),2*r,2*r);
+      else ctx.drawImage(THRUST_LIGHT,X(ship.x+dx)-r,X(ship.y+dy)-r,r*2,r*2);
     }
     for(const hit of sideLaserImpacts){
       ctx.globalAlpha=hit.life/8;
@@ -311,7 +351,17 @@ function updateOrb(){
   if(!sectorPending&&orbT===0&&shots.filter(s=>s.orb&&s.y>0).length<profile.limit){const target=rocketTarget(orbX,ship.y);
     if(target){shots.push({x:orbX,y:orbY-7,vx:0,vy:-2.4,g:wpn,dmg:profile.damage,rocket:true,orb:true,target,life:180,retargeted:false});orbT=profile.reload;orbFlash=12;}}
 }
-function drawSeekerOrb(x,y,frame=t,flash=0){
+function drawSeekerOrb(x,y,frame=t,flash=0,pickup=false){
+  if(IMG.flight_kit){
+    ctx.save();
+    const w=pickup?54:39;
+    flightPart(8,X(x),X(y),w,w*.86);
+    if(flash&&!reduceEffects){
+      ctx.globalCompositeOperation='lighter';ctx.globalAlpha=flash/12;
+      flightPart(11,X(x),X(y),36,36);
+    }
+    ctx.restore();return;
+  }
   ctx.save();ctx.translate(X(x),X(y));const pulse=1+Math.sin(frame*0.07)*0.04;ctx.scale(pulse,pulse);
   ctx.fillStyle='#121d27';ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#a58f61';ctx.beginPath();ctx.arc(0,0,11,0,Math.PI*2);ctx.fill();

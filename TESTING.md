@@ -4,6 +4,10 @@
 
 Ship smoke checks Space discharge and repeat suppression, last-hit input, the first 30 ticks of keyboard and pointer protection, Continue selection, upgrade shortfall, full equipment and Workshop focus. Manually check entering initials and immediately pressing Space before selecting Continue. Check Space also resumes from pause without firing.
 
+## Pass 29 painted equipment
+
+Ship smoke exercises all twelve flight kit cells in live rendering, checks combat state and removes the atlas for fallback coverage. Compare Pulse through Siege, the missile and the Orb pulse at 1280 × 720 and 800 × 450. Check the repair cross, trailing Orb, depleted bomb slots and both lance emitters. Check the opening with the extra sheet on a cold connection.
+
 ## Pass 28 startup and progress
 
 Run the seven release suites plus `node tools/startup-smoke.js` with Playwright, Chrome and URL set to the local package. The extra check uses disposable profiles. It covers missing and stalled opening art, damaged records with and without a backup, invalid tiers, blocked storage and practice runs. Check a cold launch on 4 Mbps with 80 ms latency and 12 Mbps with 45 ms latency. Press Enter promptly and check for the painted hangar and Foundry. Verify the 800 × 450 lance panel with a full loadout.

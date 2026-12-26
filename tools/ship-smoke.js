@@ -112,6 +112,30 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("wpn=MAXW;level=1;kills=lastW=0;bombDrought=0;const random=Math.random;Math.random=()=>0.99;for(let i=0;i<BOMB_DROUGHT_LIMIT-1;i++)if(dropFor({})==='b')throw Error('early forced bomb');if(dropFor({})!=='b'||bombDrought!==0)throw Error('bomb drought');Math.random=()=>0.31;if(dropFor({})!=='b'||bombDrought!==0)throw Error('random bomb');Math.random=random;");
   await check("level=16;if(rollCoreValue(0.1)!==1||rollCoreValue(0.91)!==2||rollCoreValue(0.981)!==5||rollCoreValue(0.999)!==10)throw Error('core tiers');newRun();mode='play';cores=0;drops=[{k:'core',value:10,x:ship.x,y:ship.y}];update();if(cores!==10||!floats.some(f=>f.txt==='+10 CORES'&&f.y<LH))throw Error('core value/visible text');");
   await check(`
+    const kit=IMG.flight_kit,original=ctx.drawImage,cells=new Set();
+    if(kit?.width!==1024||kit.height!==768)throw Error('missing flight kit');
+    const flight=()=>{
+      newRun();mode='play';ship.inv=0;save.sideLaser=1;sideLaserPhase=2;sideLaserT=lanceBurst=36;
+      shots=Array.from({length:8},(_,g)=>({x:180+g*35,y:110,vx:0,vy:-8,g:g%6,rocket:g>=6,orb:g===7,life:80}));
+      drops=[{k:'h',x:220,y:180},{k:'o',x:420,y:180}];
+      const state=JSON.stringify([shots,drops,ship,bombs,sideLaserT]);
+      render();
+      if(state!==JSON.stringify([shots,drops,ship,bombs,sideLaserT]))throw Error('flight draw mutated combat');
+    };
+    const prevLaser=save.sideLaser,prevReduced=reduceEffects;
+    try{
+      reduceEffects=false;
+      ctx.drawImage=function(img,x,y,...args){
+        if(img===kit)cells.add((x-2)/256+4*(y-2)/256);
+        return original.call(this,img,x,y,...args);
+      };
+      flight();
+      for(let n=0;n<12;n++)if(!cells.has(n))throw Error('flight kit cell '+n);
+      cells.clear();delete IMG.flight_kit;flight();
+      if(cells.size)throw Error('flight kit fallback');
+    }finally{
+      ctx.drawImage=original;IMG.flight_kit=kit;save.sideLaser=prevLaser;reduceEffects=prevReduced;newRun();
+    }
     const sheet=IMG.armament,draw=ctx.drawImage;
     if(sheet?.width!==560||sheet.height!==709)throw Error('armament atlas missing');
     const ports=[],parts=[];

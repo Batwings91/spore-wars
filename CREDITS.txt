@@ -5,7 +5,7 @@ AI-generated content disclosure
 -------------------------------
 640K Games directed, selected and edited illustrations generated with OpenAI image generation.
 OpenAI Sound generated the five spoken boss names and five creature and machine cues in contact.wav.
-The complete AI-assisted runtime list is: wall_life.webp, boss_ordnance.webp, contact.wav, industrial_damage.webp, foundry_spider.webp, ordnance.webp, foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp,
+The complete AI-assisted runtime list is: flight_kit.webp, wall_life.webp, boss_ordnance.webp, contact.wav, industrial_damage.webp, foundry_spider.webp, ordnance.webp, foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp,
   ground_bunkers.webp, ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png, lurker_body.webp, matriarch_body.webp,
 mech_body.webp, menu_hangar.webp, mothership_body.webp, needle_body.webp,
   player_hull.png, player_hd.webp, seeder_body.webp, spore_skimmer.webp, trader_shop.webp, wall_fauna.png,
@@ -56,6 +56,11 @@ Wave-six lurker body (assets/lurker_body.webp):
   Animated tentacles, charge effect and breathing are drawn by the game code.
   Encoded as quality-90 WebP at original dimensions; transparency preserved exactly.
   Colour encoding is lossy; original lossless versions remain in Git history.
+
+Flight equipment and ammunition (assets/flight_kit.webp)
+  OpenAI ImageGen under 640K Games direction. Source exec-de08e9a1-6bd0-49a6-bce2-4ae2839fd82c.png.
+  Six bolts, missile, beam, Orb, repair, bomb and flare. Alpha cleaned, cropped into twelve
+  cells and encoded as a transparent 1024 by 768 WebP at quality 93.
 
 Wall cranes, cargo and living nests (assets/wall_life.webp)
   OpenAI ImageGen under 640K Games direction. Source exec-c7b2399a-ec9b-437f-b8b4-6b368f663e14.png.
@@ -298,7 +303,7 @@ LuminousDragonGames / Parallax Space Scene, CC0 derivatives:
   px_stars_near.png.
 
 OpenAI image generation under 640K Games art direction; original AI-assisted assets:
-  wall_life.webp, boss_ordnance.webp, industrial_damage.webp, foundry_spider.webp, ordnance.webp, foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp, ground_bunkers.webp,
+  flight_kit.webp, wall_life.webp, boss_ordnance.webp, industrial_damage.webp, foundry_spider.webp, ordnance.webp, foreground.webp, touchdown.webp, arrival.webp, title_mark.webp, epilogue.webp, homebound.webp, orbit.webp, workshop_parts.webp, boss_parts.webp, brood_tissue.webp, alien_parts.webp, ray_wing.webp, foundry_wrecks.webp, armament.webp, late_creatures.webp, trial_parts.webp, rupture.webp, detonation.webp, foundry_fleet.webp, battleship_hull.webp, colony_body.webp, crawler_body.webp, ground_bunkers.webp,
   ground_sentries.webp, ground_wrecks.webp, snap_barb.png, spore_globule.png,
   lurker_body.webp, matriarch_body.webp, mech_body.webp,
   menu_hangar.webp, mothership_body.webp, needle_body.webp, player_hull.png, player_hd.webp,

@@ -835,7 +835,7 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
   for(const e of enemies){drawAirEnemy(e);if(e.flash>0){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(e.flash,4)*0.07;drawAirEnemy(e);ctx.restore();}}
 
   drawBoss();drawSideLaserBeams();
-  for(const s of shots){ctx.save();ctx.translate(s.x*K,s.y*K);ctx.rotate(Math.atan2(s.vy,s.vx)+Math.PI/2);if(s.rocket){const flame=7+(s.life%4)*2;ctx.fillStyle='rgba(67,209,236,0.3)';ctx.beginPath();ctx.moveTo(X(-3),X(5));ctx.lineTo(0,X(5+flame));ctx.lineTo(X(3),X(5));ctx.fill();ctx.fillStyle='#d9fbff';ctx.fillRect(X(-1),X(5),X(2),X(flame*0.55));}const b=s.rocket?ROCKET:BOLT[s.g];ctx.imageSmoothingEnabled=true;ctx.drawImage(b,s.rocket?-10:-12,-12,s.rocket?20:24,s.rocket?40:52);ctx.restore();}
+  for(const s of shots)drawFlightShot(s);
   for(const b of booms){
     if(b.kind==='exp_ring'&&IMG.arrival){if(IMG.detonation&&!reduceEffects)drawDetonation(b);continue;}
     if(b.kind==='deathWave'){drawDeathWave(b);continue;}
@@ -855,8 +855,15 @@ function drawField(){ctx.save();ctx.beginPath();ctx.rect(X(PX),0,X(PW),H);ctx.cl
     if(sectorPending&&victoryAge()<(d.scatter?SALVAGE_START:BLAST_TICKS))continue;
     const bob=Math.sin(t*0.15+d.y)*2,p=1+Math.sin(t*0.2+d.x)*0.08;
     if(d.k==='core'){drawCoreDrop(d,bob,p);}
-    else if(d.k==='o'){drawSeekerOrb(d.x,d.y+bob,t,0);txt('ORB',d.x,d.y+bob+14,C.cyan,8,'center');}
-    else if(d.k==='h'){blit(CAP_H,d.x,d.y+bob,2*p);txt('+',d.x,d.y+bob-4,'#f0fff2',10,'center');txt('REPAIR',d.x,d.y+bob+17,'#79e69b',8,'center');}
+    else if(d.k==='o'){drawSeekerOrb(d.x,d.y+bob,t,0,true);txt('ORB',d.x,d.y+bob+16,C.cyan,8,'center');}
+    else if(d.k==='h'){
+      if(IMG.flight_kit){
+        ctx.save();flightPart(9,X(d.x),X(d.y+bob),54*p,54*p);ctx.restore();
+      }else{
+        blit(CAP_H,d.x,d.y+bob,2*p);txt('+',d.x,d.y+bob-4,'#f0fff2',10,'center');
+      }
+      txt('REPAIR',d.x,d.y+bob+17,'#79e69b',8,'center');
+    }
     else drawCapsule(d,d.y+bob,p);}
   for(const s of eshots){
     if(s.weapon){drawBossShot(s);continue;}

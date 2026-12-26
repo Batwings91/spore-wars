@@ -79,6 +79,9 @@ function drawPanels(){
     const bx=rx+16+(i%3)*22,by=197+Math.floor(i/3)*26;
     ctx.save();ctx.globalAlpha=i<bombs?1:0.2;
     ctx.fillStyle='#8a642e';ctx.fillRect(X(bx-6),X(by+3),X(12),X(6));
+    if(IMG.flight_kit){
+      flightPart(10,X(bx),X(by),X(15),X(24));ctx.restore();continue;
+    }
     ctx.fillStyle=i<bombs?'#e1b96c':'#70808a';ctx.beginPath();ctx.ellipse(X(bx),X(by),X(4.5),X(9),0,0,Math.PI*2);ctx.fill();
     ctx.fillStyle='#fff0c1';ctx.fillRect(X(bx-2),X(by-5),X(1.5),X(8));
     ctx.fillStyle='#493a28';ctx.fillRect(X(bx-4),X(by+3),X(8),X(2));ctx.restore();
@@ -532,7 +535,8 @@ function drawFitComparison(it,q){
     if(it.id==='primary'){
       const offset=reduceEffects?4:(frame%24)*.55;
       for(const [dx,dy] of GUN[fit.weapon].shots){
-        ctx.drawImage(BOLT[fit.weapon],dx*K-7,dy*K-offset-10,14,20);
+        if(IMG.flight_kit)flightPart(fit.weapon,dx*K,dy*K-offset,18,28);
+        else ctx.drawImage(BOLT[fit.weapon],dx*K-7,dy*K-offset-10,14,20);
       }
     }
     drawShipAssembly(0,0,fit,frame,0,fit.rockets?24:0);
