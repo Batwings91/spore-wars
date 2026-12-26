@@ -1,5 +1,19 @@
 # Testing
 
+## Pass 37
+
+Run ship-smoke for the eight-tile Exchange. At each of the four breaks start with all ten upgrades, three ships, one bomb and 150 cores. Both purchases should be affordable individually. Check insufficient funds, duplicate actions, sale after buying, last-ship protection, bomb capacity, pointer selection, keyboard navigation, departure and replay reset. Check shop-reserve, shop-bomb and shop-four-ships. The title and defeat shops allow previews only for these two items.
+
+Matched replay probe using the Pass 35 loader and learner, full kit, loop 1, seeds 1-30, no Continue or doubling. After normal purchases at each break, try one ship then one bomb using buy(), clearing the receipt between selections. Count only actual debits.
+
+| Policy | Ships bought | Bombs bought | Losses on 18-19 | Wins |
+| --- | ---: | ---: | ---: | ---: |
+| Skip supplies | 0 | 0 | 16 | 3 |
+| Allow another ship each break (rejected) | 80 | 0 | 2 | 24 |
+| One purchased ship per run | 29 | 0 | 11 | 11 |
+
+This is a scripted sensitivity check. It cannot show whether people value bombs or how long a bank lasts across careers. Two useful purchases depend on free stock space and an unused reserve purchase. A player with six bombs and a spent ship allowance can still accumulate surplus cores. Check with people who use bombs and those who hoard them. Test saving for permanent upgrades versus buying a ship, losing it and returning to the next break. No temporary gun tier was added because a fully armed ship already reaches Siege.
+
 ## Pass 36
 
 Use the Pass 35 pilot protocol below against 72cd890 and this pass. Extend novice to seeds 1-100 and stop after the first Exchange. For no purchases use an empty plan and kit. Active seconds use the upper middle winning duration at 60 ticks/s including the guard, excluding entry and death. These are scripted comparisons only.

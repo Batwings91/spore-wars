@@ -38,9 +38,11 @@ const EQUIPMENT=Object.freeze({
     draw:(tier,x,y,v)=>{if(tier)drawSideLaserMounts(x,y,v.frame,v.laserPhase,v.laserT);}}
 });
 const LIFE_SELL_VALUE=75;
-const LIFE_OFFER=Object.freeze({id:'life',virtual:true,label:'SPARE SHIP',name:'Reserve ship',maxOwned:3,costs:[],
-  effect:n=>n>1?'Sell one of '+(n-1)+' spare ships for '+LIFE_SELL_VALUE+' cores':'The final ship cannot be sold',note:'Available only at a sector Workshop.'});
-const SHOP_COLUMNS=4,SHOP=Object.freeze(['primary','defence','engine','ordnance','support','sideWeapon'].map(id=>EQUIPMENT[id]).concat(LIFE_OFFER));
+const LIFE_OFFER=Object.freeze({id:'life',virtual:true,label:'SPARE SHIP',name:'Reserve ship',maxOwned:4,price:150,
+  note:'Buy once per run. Keep at least one ship.'});
+const BOMB_OFFER=Object.freeze({id:'bomb',virtual:true,label:'BOMB',name:'Extra bomb',maxOwned:6,price:40,
+  note:'This run only. Bombs cannot be sold.'});
+const SHOP_COLUMNS=4,SHOP=Object.freeze(['primary','defence','engine','ordnance','support','sideWeapon'].map(id=>EQUIPMENT[id]).concat(LIFE_OFFER,BOMB_OFFER));
 function equipmentFor(key){return EQUIPMENT[key]||SHOP.find(it=>it.saveKey===key||it.loadoutKey===key);}
 function equipmentOwned(it,source=save){return it.saveKey?Math.max(0,Math.min(it.maxOwned,Number(source[it.saveKey])||0)):0;}
 function equipmentCost(it,level=equipmentOwned(it)){return it.virtual||it.locked||level>=it.maxOwned?null:it.costs[level];}

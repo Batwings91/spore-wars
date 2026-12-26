@@ -40,7 +40,7 @@ function drawPanels(){
   const shownScore=sectorPending&&victoryAge()<BLAST_TICKS?score-bossBonus():score;
   box(12,12,PX-24,44,'SCORE',String(shownScore).padStart(6,'0'),'#ffd16d');
   box(12,64,PX-24,44,'BEST',String(Math.max(shownScore,save.best)).padStart(6,'0'),C.text);
-  box(12,116,PX-24,44,'LIVES');for(let i=0;i<lives;i++)drawHull(X(26+i*22),X(144),20,25);
+  box(12,116,PX-24,44,'LIVES');for(let i=0;i<lives;i++)drawHull(X(26+i*(lives>3?14:22)),X(144),20,25);
   panel(12,168,PX-24,44);
   hangarText('LEVEL',19,180,10.5,'#abc4d7');
   hangarText(Math.max(1,Math.ceil(level/5))+'/5',81,180,12,'#e9f5ff','right',800);
@@ -503,7 +503,14 @@ const SHOP_ICON_SCALE={primary:0.52,defence:0.72,engine:0.72,ordnance:0.34,suppo
 function drawShopProduct(id,tier,x,y){
   const crop=SHOP_PRODUCTS[id];
   ctx.save();ctx.imageSmoothingEnabled=true;
-  if(id==='life'&&IMG.player_hd){
+  if(id==='bomb'){
+    if(IMG.flight_kit)flightPart(10,X(x),X(y),X(23),X(37));
+    else{
+      ctx.fillStyle='#e1b96c';ctx.beginPath();ctx.ellipse(X(x),X(y),X(8),X(16),0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#935f35';ctx.fillRect(X(x-7),X(y+9),X(14),X(6));
+      ctx.fillStyle='#fff0c1';ctx.fillRect(X(x-3),X(y-10),X(3),X(15));
+    }
+  }else if(id==='life'&&IMG.player_hd){
     ctx.translate(X(x),X(y));ctx.rotate(Math.PI/5);
     drawHull(0,0,34*K,43*K);
   }else if(crop&&IMG.workshop_parts){
@@ -527,15 +534,17 @@ function drawShopProduct(id,tier,x,y){
 }
 const SHOP_ACTIONS=[{x:262,w:125},{x:393,w:119},{x:518,w:110}];
 function exchangeOffer(it){
-  const life=it.virtual,owned=life?lives:equipmentOwned(it);
+  const life=it.id==='life',owned=it.virtual?(shopFromSector?(life?lives:bombs):0):equipmentOwned(it);
   const receipt=shopInstalled?.id===it.id?shopInstalled:null;
-  const sold=receipt?.action==='sold',cost=equipmentCost(it,owned);
+  const sold=receipt?.action==='sold';
+  const soldOut=life&&shopFromSector&&reserveBought;
+  const cost=it.virtual?(shopFromSector&&!soldOut&&owned<it.maxOwned?it.price:null):equipmentCost(it,owned);
   const refund=life?(shopFromSector&&lives>1?LIFE_SELL_VALUE:null):equipmentSellValue(it,owned);
   const buying=cost!==null&&!receipt,selling=!receipt&&!buying&&refund!==null;
   const before=receipt?owned+(sold?1:-1):owned;
   const after=owned+(buying?1:selling?-1:0);
   const change=receipt?0:buying?-cost:selling?refund:0;
-  return {life,owned,receipt,sold,cost,refund,buying,selling,before,after,balance:save.cores+change};
+  return {life,soldOut,owned,receipt,sold,cost,refund,buying,selling,before,after,balance:save.cores+change};
 }
 function shopAction(i){
   if(i===2){leaveShop();return;}
@@ -547,6 +556,8 @@ function shopAction(i){
   if(i===0)buy();else if(i===1)sell();
 }
 function shopTierName(it,tier){
+  if(it.virtual&&!shopFromSector)return 'Sector only';
+  if(it.id==='bomb')return tier+' bomb'+(tier===1?'':'s');
   if(it.virtual)return tier+' ship'+(tier===1?'':'s');
   if(it.id==='primary')return GUN[tier].n;
   if(it.id==='engine')return tier?it.effect(tier):'Base speed';
@@ -555,7 +566,7 @@ function shopTierName(it,tier){
 }
 function drawFitComparison(it,q){
   const frame=reduceEffects?0:t;
-  const base=savedLoadout();
+  const base=it.virtual&&shopFromSector?activeLoadout():savedLoadout();
   const configs=[q.before,q.after].map(tier=>candidateLoadout(base,it.id,tier));
   // Keep the scale identical so adding a side pod never makes the hull look smaller.
   const scale=configs.some(c=>c.sideLaser)?1:configs.some(c=>c.rockets)?1.14:configs.some(c=>c.orb)?1.32:1.54;
@@ -612,39 +623,34 @@ function shopScreen(){
   const fitted='#b6c4ff';
   SHOP.forEach((item,i)=>{
     const {x,y,w,h}=shopTileBounds(i),hot=i===shopItem;
-    const tier=equipmentOwned(item),cost=equipmentCost(item),life=item.virtual;
-    const available=cost!==null&&save.cores>=cost,canSell=shopFromSector&&lives>1;
-    const offer=life?(canSell?'Sell +'+LIFE_SELL_VALUE:shopFromSector?'Last ship':'At break'):
+    const {owned:tier,cost,soldOut}=exchangeOffer(item),supply=item.virtual;
+    const available=cost!==null&&save.cores>=cost;
+    const offer=soldOut?'Sold out':supply&&!shopFromSector?'At break':
       cost===null?(item.maxOwned===1?'FITTED':'FULL  '+tier+'/'+item.maxOwned):
       available?'Buy '+cost:cost+' cores';
-    const ink=life?(canSell?gold:muted):cost===null?fitted:available?good:warn;
+    const ink=supply&&!shopFromSector?muted:cost===null?fitted:available?good:warn;
     panel(x,y,w,h,hot?'#15394b':'#081724ef',hot?cyan:'#314755');
     if(hot)panel(x,y,3,h,cyan);
-    drawShopProduct(item.id,life?1:Math.min(item.maxOwned,tier+1),x+w/2,y+22);
-    if(!life&&item.maxOwned>1){
+    drawShopProduct(item.id,supply?1:Math.min(item.maxOwned,tier+1),x+w/2,y+22);
+    if((!supply||shopFromSector)&&item.maxOwned>1){
       panel(x+4,y+3,23,13,'#040e1aef');
       text(tier+'/'+item.maxOwned,x+15,y+10,10,tier?fitted:muted,'center',750);
     }
     text(item.label,x+w/2,y+49,10,white,'center',750,w-6);
-    panel(x+4,y+56,w-8,15,cost===null&&!life?'#292e50':'#050e18');
+    panel(x+4,y+56,w-8,15,cost===null&&!supply?'#292e50':'#050e18');
     text(offer,x+w/2,y+64,11,ink,'center',750,w-9);
   });
-  const key=shopTileBounds(7);
-  panel(key.x,key.y,key.w,key.h,'#071520ef','#314755');
-  for(const [i,label,ink] of [[0,'Can buy',good],[1,'Need cores',warn],[2,'Installed',fitted]]){
-    const y=key.y+16+i*20;
-    panel(key.x+7,y-3,5,6,ink);
-    text(label,key.x+17,y,10,ink,'left',700,65);
-  }
   panel(262,206,366,86,'#081724f5','#365265');
   text(it.name,273,220,14,white,'left',750,157);
-  const status=q.receipt?(q.sold?'Sold  +'+q.receipt.value:'Installed  −'+q.receipt.value):
-    q.life?(shopFromSector?lives+' ships':'Sector breaks only'):q.selling?(it.maxOwned===1?'Installed':'Fully upgraded'):it.maxOwned===1?'Not installed':'Next tier  '+q.after+' / '+it.maxOwned;
+  const status=q.receipt?(q.sold?'Sold  +'+q.receipt.value:(it.virtual?'Bought  ':'Installed  ')+'−'+q.receipt.value):
+    it.virtual?(shopFromSector?q.owned+' / '+it.maxOwned+' held':'Sector breaks only'):q.selling?(it.maxOwned===1?'Installed':'Fully upgraded'):it.maxOwned===1?'Not installed':'Next tier  '+q.after+' / '+it.maxOwned;
   text(status,617,220,12,q.receipt?good:muted,'right',700,172);
-  const effect=q.receipt&&q.life?'Reserve sold. '+lives+' ships remaining.':q.life?(shopFromSector?it.effect(lives):'Sell a spare ship after clearing a sector.'):
+  const effect=it.virtual?(!shopFromSector?'Available after clearing a sector.':
+    q.receipt?shopTierName(it,q.owned)+' remaining.':
+    q.soldOut?'One reserve purchase per run.':q.buying?(q.life?'Add one reserve ship.':'Add one bomb to your stock.'):'At capacity.'):
     it.effect(q.buying?q.after:q.owned);
   text(effect,273,239,11,white,'left',600,344);
-  text(q.life?'Keep at least one ship.':it.note,273,254,10,muted,'left',500,344);
+  text(it.note,273,254,10,muted,'left',500,344);
   panel(263,264,364,27,'#102638');
   const short=q.balance<0;
   const amount=q.receipt?'Was   '+(save.cores+(q.sold?-1:1)*q.receipt.value):q.buying?'Cost   '+q.cost:q.selling?'Sell for   '+q.refund:'No purchase';
@@ -652,7 +658,7 @@ function shopScreen(){
   text(amount,273,277,12,gold,'left',700,141);
   text(result+'   '+Math.abs(q.balance)+' cores',617,277,13,short?warn:good,'right',800,200);
   const active=shopSel<SHOP.length;
-  const labels=[q.receipt?'CONTINUE':q.life?'SELL ONLY':!q.buying?(it.maxOwned===1?'FITTED':'FULLY FITTED'):short?(-q.balance)+' SHORT':'BUY  '+q.cost,
+  const labels=[q.receipt?'CONTINUE':q.soldOut?'SOLD OUT':it.virtual&&!q.buying?(shopFromSector?'FULL':'AT BREAK'):!q.buying?(it.maxOwned===1?'FITTED':'FULLY FITTED'):short?(-q.balance)+' SHORT':'BUY  '+q.cost,
     q.receipt||q.refund===null?'NO SALE':'SELL  +'+q.refund,shopFromSector?'SECTOR MENU':'BACK'];
   const enabled=[active&&(q.receipt||q.buying&&!short),active&&!q.receipt&&q.refund!==null,!active];
   SHOP_ACTIONS.forEach(({x,w},i)=>{
@@ -662,9 +668,19 @@ function shopScreen(){
     if(alternateSale)text('After sale: '+(save.cores+q.refund),x+w/2,321,10,gold,'center',600,w-8);
   });
   panel(0,335,640,25,'#050d17ef');
-  text('Equipment carries over to future runs.',14,347,10,gold,'left',600);
+  text(it.virtual?'Supplies last for this run only.':'Equipment carries over to future runs.',14,347,10,gold,'left',600);
   text(TOUCH?'Tap an item to preview, then choose an action':active?'Arrows  Select'+(q.receipt?'     Enter  Continue':(q.buying&&!short?'     Enter  Buy':'')+(q.refund!==null?'     X  Sell':''))+'     Esc  Back':'Enter  Back     ↑  Equipment',626,347,11,muted,'right',600,385);
 }
 
-function buy(){const it=SHOP[shopSel];if(!it||it.virtual||it.locked||(shopInstalled&&shopInstalled.id===it.id))return;const lvl=equipmentOwned(it),cost=equipmentCost(it,lvl);if(cost===null)return;if(save.cores<cost){flash=4;SFX.hit();return;}save.cores-=cost;save[it.saveKey]=lvl+1;shopInstalled={id:it.id,tier:lvl+1,action:'bought',value:cost};if(it.id==='support'){orbActive=true;resetOrb();}if(it.id==='ordnance')resetRockets();if(it.id==='sideWeapon')resetSideLasers();persist();SFX.power();}
-function sell(){const it=SHOP[shopSel];if(!it||(shopInstalled&&shopInstalled.id===it.id))return;if(it.id==='life'){if(!shopFromSector||lives<=1){flash=4;SFX.hit();return;}lives--;save.cores+=LIFE_SELL_VALUE;shopInstalled={id:it.id,tier:lives,action:'sold',value:LIFE_SELL_VALUE};persist();SFX.core();return;}const lvl=equipmentOwned(it),value=equipmentSellValue(it,lvl);if(value===null){flash=4;SFX.hit();return;}save[it.saveKey]=lvl-1;save.cores+=value;shopInstalled={id:it.id,tier:lvl-1,action:'sold',value};if(it.id==='support'){orbActive=false;shots=shots.filter(s=>!s.orb);resetOrb();}if(it.id==='ordnance')resetRockets();if(it.id==='sideWeapon')resetSideLasers();persist();SFX.core();}
+function buy(){const it=SHOP[shopSel];if(!it||it.locked||shopInstalled?.id===it.id)return;
+  if(it.virtual){
+    const {cost,after}=exchangeOffer(it);
+    if(mode!=='shop'||cost===null)return;
+    if(save.cores<cost){flash=4;SFX.hit();return;}
+    save.cores-=cost;
+    if(it.id==='life'){lives=after;reserveBought=true;}else bombs=after;
+    shopInstalled={id:it.id,tier:after,action:'bought',value:cost};
+    persist();SFX.power();return;
+  }
+  const lvl=equipmentOwned(it),cost=equipmentCost(it,lvl);if(cost===null)return;if(save.cores<cost){flash=4;SFX.hit();return;}save.cores-=cost;save[it.saveKey]=lvl+1;shopInstalled={id:it.id,tier:lvl+1,action:'bought',value:cost};if(it.id==='support'){orbActive=true;resetOrb();}if(it.id==='ordnance')resetRockets();if(it.id==='sideWeapon')resetSideLasers();persist();SFX.power();}
+function sell(){const it=SHOP[shopSel];if(!it||(shopInstalled&&shopInstalled.id===it.id))return;if(it.id==='life'){if(mode!=='shop'||!shopFromSector||lives<=1){flash=4;SFX.hit();return;}lives--;save.cores+=LIFE_SELL_VALUE;shopInstalled={id:it.id,tier:lives,action:'sold',value:LIFE_SELL_VALUE};persist();SFX.core();return;}const lvl=equipmentOwned(it),value=equipmentSellValue(it,lvl);if(value===null){flash=4;SFX.hit();return;}save[it.saveKey]=lvl-1;save.cores+=value;shopInstalled={id:it.id,tier:lvl-1,action:'sold',value};if(it.id==='support'){orbActive=false;shots=shots.filter(s=>!s.orb);resetOrb();}if(it.id==='ordnance')resetRockets();if(it.id==='sideWeapon')resetSideLasers();persist();SFX.core();}

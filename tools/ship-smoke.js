@@ -167,12 +167,56 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
   await check("save.orb=0;orbActive=false;drops=[{k:'o',x:ship.x,y:ship.y}];update();if(!orbActive||save.orb)throw Error('run pickup');newRun();if(orbActive)throw Error('pickup persisted');mode='shop';shopSel=4;save.cores=0;buy();if(save.orb||orbActive)throw Error('unaffordable');save.cores=200;buy();if(save.orb!==1||save.cores!==115||!orbActive)throw Error('purchase');buy();if(save.cores!==115)throw Error('duplicate purchase');newRun();if(!orbActive)throw Error('owned reset');mode='play';wpn=0;enemies=[{x:ship.x,y:100,hp:100,k:0}];ground=[];shots=[];for(let i=0;i<89;i++)updateRockets();if(shots.length)throw Error('early orb missile');updateRockets();if(shots.length!==1||!shots[0].orb||shots[0].target!==enemies[0])throw Error('orb launch');if(!Number.isFinite(shots[0].vx+shots[0].vy))throw Error('steering');");
   await check("orbT=0;shots=[{orb:true,rocket:true,y:100,life:180,vx:0,vy:-2},{orb:true,rocket:true,y:110,life:180,vx:0,vy:-2}];updateRockets();if(shots.length!==2)throw Error('orb cap');shots=[];enemies=[];boss=null;orbT=0;updateRockets();if(shots.length)throw Error('no target');enemies=[{x:ship.x+60,y:100,hp:5,k:0}];updateRockets();if(shots.length!==1)throw Error('target recovery');ship.inv=0;shield=0;ship.hull=1;lives=3;hitShip();if(!orbActive||shots.some(s=>s.orb))throw Error('life reset');continueRun();if(!orbActive||orbReady)throw Error('continue reset');");
   await check("newRun();mode='play';paused=true;orbReady=true;orbX=100;orbY=200;orbT=95;const before=JSON.stringify([orbX,orbY,orbT]);stepLogic();if(JSON.stringify([orbX,orbY,orbT])!==before)throw Error('pause');paused=false;mode='shop';shopSel=0;shopItem=0;");
-  await key('ArrowDown');await check("if(shopSel!==4)throw Error('grid down');");await key('ArrowUp');await check("if(shopSel!==0)throw Error('grid up');");await check("shopSel=3;shopItem=3;");await key('ArrowDown');await check("if(shopSel!==SHOP.length)throw Error('down to back');");await key('ArrowUp');await check("if(shopSel!==3)throw Error('return to item');");
+  await key('ArrowDown');await check("if(shopSel!==4)throw Error('grid down');");await key('ArrowUp');await check("if(shopSel!==0)throw Error('grid up');");await check("shopSel=3;shopItem=3;");await key('ArrowDown');await check("if(shopSel!==7)throw Error('bomb tile');");await key('ArrowDown');await check("if(shopSel!==SHOP.length)throw Error('down to back');");await key('ArrowUp');await check("if(shopSel!==7)throw Error('return to item');");
   await check("const b=shopTileBounds(4);shopSel=0;ptr.x=b.x+b.w/2;ptr.y=b.y+b.h/2;tapSrc='ptr';tapped=true;stepLogic();if(shopSel!==4)throw Error('orb touch');render()");await shot('shop-orb');
   await check("mode='shop';shopFromSector=true;sectorSel=0;shopInstalled={id:'engine',tier:1};leaveShop();if(mode!=='sector'||sectorSel!==1||shopInstalled!==null)throw Error('shop menu/default');");
   await check("mode='shop';shopSel=5;save.sideLaser=0;save.cores=239;buy();if(save.sideLaser||save.cores!==239)throw Error('unaffordable laser');save.cores=500;buy();if(save.sideLaser!==1||save.cores!==260)throw Error('laser purchase');buy();if(save.cores!==260)throw Error('laser duplicate');const stored=JSON.parse(localStorage.getItem(KEY));if(stored.sideLaser!==1)throw Error('laser save');");
   await check("mode='shop';shopSel=3;save.rockets=0;save.cores=99;buy();if(save.rockets||save.cores!==99)throw Error('pod shortfall');save.cores=100;buy();if(save.rockets!==1||save.cores!==0)throw Error('rocket purchase');buy();if(save.cores!==0)throw Error('rocket duplicate');");
   await check("shopInstalled=null;mode='shop';shopSel=2;save.engine=2;save.cores=0;sell();if(save.engine!==1||save.cores!==60)throw Error('engine buyback');sell();if(save.engine!==1||save.cores!==60)throw Error('repeat sale');shopInstalled=null;shopFromSector=true;shopSel=6;lives=3;sell();if(lives!==2||save.cores!==135)throw Error('life sale');sell();if(lives!==2||save.cores!==135)throw Error('repeat life sale');shopFromSector=false;");
+  await check(`
+    const previousEngine=save.engine;
+    save.engine=3;
+    for(const wave of [5,10,15,20]){
+      newRun();level=wave;mode='shop';save.cores=190;shopSel=6;
+      buy();sell();shopSel=7;buy();
+      if(save.cores!==190||lives!==3||bombs!==1)throw Error('title supplies');
+      shopFromSector=true;shopSel=6;save.cores=150;
+      for(const item of SHOP){
+        if(item.virtual){
+          const offer=exchangeOffer(item);
+          if(!offer.buying||offer.balance<0)throw Error('supply availability');
+        }else if(equipmentOwned(item)!==item.maxOwned)throw Error('expected full kit');
+      }
+      save.cores=149;buy();
+      if(save.cores!==149||lives!==3)throw Error('short');
+      save.cores=190;buy();buy();sell();
+      if(lives!==4||save.cores!==40)throw Error('ship receipt');
+      shopAction(0);buy();if(lives!==4)throw Error('ship cap');
+      const b=shopTileBounds(7);
+      for(const [x,y] of [[b.x+30,b.y+20],[280,314]]){
+        ptr.x=x;ptr.y=y;tapSrc='ptr';tapped=true;stepLogic();
+      }
+      if(bombs!==2||save.cores!==0)throw Error('bomb tap');
+      shopAction(0);sell();buy();
+      if(bombs!==2||save.cores!==0)throw Error('bomb funds or resale');
+      if(wave===20)break;
+      shopSel=6;save.cores=150;sell();shopAction(0);buy();
+      if(lives!==3||save.cores!==225||!exchangeOffer(SHOP[6]).soldOut)throw Error('reserve rebuy');
+      leaveShop();nextSector();
+      if(mode!=='travel'||lives!==3||bombs!==2)throw Error('departure');
+    }
+    save.engine=previousEngine;leaveShop();nextSector();
+    if(lives!==4||bombs!==2||!reserveBought)throw Error('purchased ship lost');
+    mode='play';render();
+  `);await shot('shop-four-ships');
+  await check(`
+    newRun(1);if(reserveBought||lives!==3||bombs!==1)throw Error('replay reset');
+    mode='shop';shopFromSector=true;shopSel=7;bombs=6;save.cores=150;buy();
+    if(bombs!==6||save.cores!==150)throw Error('bomb cap');
+    shopSel=6;lives=1;sell();if(lives!==1||save.cores!==150)throw Error('last ship');
+    lives=3;render();
+  `);await shot('shop-reserve');
+  await check("shopSel=7;bombs=4;const art=IMG.flight_kit;try{delete IMG.flight_kit;render()}finally{IMG.flight_kit=art}render()");await shot('shop-bomb');
   await check("newRun();mode='play';wpn=5;podOpen=24;ship.inv=0;hint=0;level=1;worldNotice=0;updateOrb();render()");await shot('ship-siege-orb');await send('Emulation.setDeviceMetricsOverride',{width:800,height:500,deviceScaleFactor:1,mobile:false});await sleep(250);await shot('ship-siege-orb-small');await send('Emulation.clearDeviceMetricsOverride');await sleep(250);
   await go(BASE);await evalJs('requestAnimationFrame=()=>0');await sleep(100);await check("newRun();if(save.orb!==1||!orbActive||save.sideLaser!==1||savedLoadout().sideLaser!==1)throw Error('saved loadout reload');");
   await check("save.orb=0;orbActive=false;level=6;wpn=MAXW;kills=20;lastW=20;const random=Math.random;Math.random=()=>0.585;if(dropFor({})!=='o')throw Error('orb drop');orbActive=true;if(dropFor({})==='o')throw Error('owned orb drop');Math.random=random;localStorage.setItem(KEY,JSON.stringify({cores:37,best:999,weapon:2,shield:1,engine:3,orb:1}));");
