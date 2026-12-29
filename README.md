@@ -29,9 +29,11 @@ CHANGELOG.md        one entry per session
 Run locally: `node tools/serve.js` (or `python3 -m http.server 8000`) in the project folder, open `http://localhost:8000/index.html`.
 Debug URL params: `?god=1` (invulnerable), `?wave=4` (start at wave N; bosses arrive when `(level+1)%5===0`, so `?wave=4` gives an immediate boss).
 
-## Pass 47 - private itch.io release candidate
+## Pass 47 - mobile steering update
 
-Use Spore-Wars-Pass47.zip for the draft. Keep the entire assets directory alongside index.html and CREDITS.txt. The shorter DOS intro can be skipped immediately. The painted menu takes priority over combat art. See [test results](TESTING.md) and [store notes](docs/store-hd.md). Payments remain off.
+The [itch.io release](https://640kgames.itch.io/spore-wars) uses Spore-Wars-Pass47-Pointer.zip. The original v1.0.0 tag predates the steering fix. On a phone, open the game in Safari or Chrome, turn sideways and drag in the play area. A second finger can tap Bomb. If the game pauses unexpectedly inside ChatGPT, open it in the phone’s browser.
+
+[Play directly on GitHub Pages](https://batwings91.github.io/spore-wars/play.html) or [open the family feedback page](https://batwings91.github.io/spore-wars/). Pages uses separate scripts. The itch.io ZIP contains index.html, assets and CREDITS.txt. See [test results](TESTING.md) and [store notes](docs/store-hd.md).
 
 ## Pass 46 - pickup motion and Core artwork
 

@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-29 - Confirmed steering fix and GitHub Pages update
+
+- Omar confirmed steering on his iPhone 13 Pro in Safari on itch.io. The ChatGPT in-app browser occasionally opens Pause. The trigger is unconfirmed. Pause on loss of focus remains enabled.
+- The rebuilt release matched all 67 files in the working Pointer ZIP. Pages keeps the family feedback page and serves the game at play.html with refreshed input and main script URLs. No change to saves or game balance.
+
+## 2026-12-29 - Follow-up on embedded iPhone steering
+
+- Omar reported the first hotfix still failed on his iPhone. Published Spore-Wars-Pass47-Pointer.zip on itch.io (embed 22152935), keeping the previous build hidden. Added canvas pointer capture for steering, retaining touch movement and independent action taps.
+- With touchmove suppressed in Chrome the earlier build stayed still and the new build steered. Suppressing pointermove instead also allowed steering. Release audit and ship-smoke passed. General smoke passed alone after a navigation timeout. Reviewed screenshots. A scripted WebKit pointer drag, Bomb and Pause passed on the public build. The cause on the physical iPhone remains unconfirmed.
+
+## 2026-12-29 - itch.io touch steering hotfix
+
+- Published Spore-Wars-Pass47-Touch.zip on itch.io with fullscreen launch. Kept the prior ZIP hidden for rollback. Only index.html changed in the package.
+- Release the menu touch on Launch and recover on a fresh touch if the steering finger disappeared. Keep active steering during second-finger actions.
+- Release audit, ship-smoke and general smoke passed. Signed-out WebKit on the live page recovered steering after a simulated missing touchend and accepted Bomb and Pause. The original iPhone 13 Pro report matched these symptoms. Physical retest pending.
+
 ## 2026-12-26 - Pass 47 private release candidate
 
 - Shortened the skippable DOS intro, prioritised menu art and moved large PNGs out of the initial HTML (now 552,467 bytes). Both builders and package checks agree.

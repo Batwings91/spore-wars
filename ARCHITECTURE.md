@@ -93,6 +93,8 @@ txt preserves existing vertical anchors and routes live labels through hangarTex
 
 On portrait touch screens the optional rotation button turns the canvas clockwise and reserves 52 CSS pixels for restoring the upright view. pos applies the inverse transform to steering and taps. Natural landscape restores the normal view. The bomb action includes its touch caption.
 
+Launch clears the menu contact before play. The canvas captures the steering pointer and matches its initial position to the separately numbered touch contact. Pointer and touch moves update the same position so the simulation applies each displacement once. Panel taps remain independent. Cancellation or lost capture ends the drag. Focus loss still pauses a live run.
+
 ## Victory presentation
 drawVictorySweep uses 200-waveT during sectorPending. sectorScreen uses its mode timer for a 30-tick reveal and 60-tick cosmetic core tally; real banking still happens once in completeSector. Early Enter/tap/Q completes the reveal without activating an option. Workshop return starts at t=60 to avoid replaying the tally.
 

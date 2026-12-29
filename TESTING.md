@@ -1,5 +1,13 @@
 # Testing
 
+## Pass 47 steering hotfix, 29 December 2026
+
+Omar confirmed steering in the public itch.io build on an iPhone 13 Pro in Safari. In ChatGPT’s browser, Pause occasionally appeared during play. The trigger remains unknown. Test those environments separately.
+
+Run ship-smoke.js for a missing Launch release, a lost steering release, pointer motion without touchmove, cancellation and second-finger actions. Run smoke.js for the wider game flow. For a physical check, launch in landscape, drag immediately, fire a bomb with another finger, lift and re-drag, then pause and resume. Check steering again after returning from another app.
+
+Blocking touchmove in a scripted Chrome test reproduced stationary flight with working buttons on the earlier build. The Pointer build steered with either movement stream individually blocked. These simulations do not establish which events Safari delivered on the phone.
+
 ## Pass 47 - private candidate
 
 Both builders produced matching payloads. The extracted ZIP passed release checks (67 files, 93 credited assets) and flight, startup, audio, campaign, ship, world, ecosystem, smoke and credits checks. Test missing and stalled images as well as normal startup. Flight requires the painted title within five seconds on a cold load.

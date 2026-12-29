@@ -361,6 +361,31 @@ function finish(code){clearInterval(keepAlive);try{chrome.kill();}catch(e){}try{
       cv.dispatchEvent(new TouchEvent('touch'+type,{bubbles:true,cancelable:true,touches:[...active.values()],changedTouches:[point]}));
     }
     function tap(x,y){finger('start',7,x,y);finger('end',7,x,y);}
+    mode='title';t=30;
+    finger('start',3,100,195);stepLogic();
+    if(mode!=='play'||ptr.down||ptr.id!==null)throw Error('launch captured steering');
+    active.clear(); // No touchend delivered by the embed.
+    for(const id of [4,5]){
+      const before=ship.x;
+      finger('start',id,270,220);finger('move',id,300,220);stepLogic();
+      if(ptr.id!==id||ship.x<=before)throw Error('lost release blocked steering '+id);
+      active.clear();
+    }
+    finger('end',5,300,220);
+    // Simulate an embed delivering pointer motion but no touchmove events.
+    function pointer(type,id,x,y){
+      cv.dispatchEvent(new PointerEvent('pointer'+type,{pointerType:'touch',pointerId:id,isPrimary:id===11,
+        bubbles:true,clientX:r.left+x*r.width/LW,clientY:r.top+y*r.height/LH}));
+    }
+    const startX=ship.x;
+    pointer('down',11,250,200);finger('start',8,250,200);
+    pointer('down',12,590,200);tap(590,200);pointer('up',12,590,200);
+    pointer('move',11,300,200);update();
+    if(ship.x<=startX||bombs!==0||!ptr.down)throw Error('pointer steering with bomb');
+    pointer('cancel',11,300,200);finger('cancel',8,300,200);
+    if(ptr.down)throw Error('pointer cancel stuck');
+    bombFx=slow=0;
+    newRun();waveT=999;hint=0;bombs=5;
     finger('start',0,260,240);
     save.sideLaser=1;resetSideLasers();sideLaserT=30;
     tap(590,134);

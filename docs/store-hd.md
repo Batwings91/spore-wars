@@ -1,8 +1,8 @@
 # Spore Wars | 640K Games
 
-## Pass 47 private draft
+## Pass 47 public release
 
-Spore-Wars-Pass47.zip is the only browser build. SHA-256 ec07e3c7e45623a1b1bd841b61dfe832b4cd909eb7973722ce257c9a25ddc2b1. Keep prior uploads hidden, payments off and AI disclosures intact. Use the current description, Wilds embed background and gallery in this order — loop, Foundry, Mech, Labyrinth, Exchange, Patrol, Wilds. The silent loop runs 4.5 seconds at 10 fps. The six 1280×720 captures use staged gameplay with assisted loadouts and encounter selection. No HUD retouching.
+Spore-Wars-Pass47-Pointer.zip is the active browser build. SHA-256 b0778b3ff6ed288fad2913ff3ba8fd83936c12838a0c9afb5527e37a94dccb7f. Use Click to launch in fullscreen and Mobile friendly. Keep prior uploads hidden and AI disclosures intact. The [live game](https://640kgames.itch.io/spore-wars) uses $0 or donate with $3 suggested. Use the current description, Wilds embed background and gallery in this order — loop, Foundry, Mech, Labyrinth, Exchange, Patrol, Wilds. The silent loop runs 4.5 seconds at 10 fps. The six 1280×720 captures use staged gameplay with assisted loadouts and encounter selection. No HUD retouching.
 
 The archived Remastered_Tyrian_Graphics.zip (SHA-256 ED8B6C9EAC597BB674B9D82D983856EA309ACBB7DB34EB39714E5452AA3D430B) confirms [CC BY 3.0 US](https://creativecommons.org/licenses/by/3.0/us/). Retain the notices. No bundled text licences were found for the local Skorpio and chabull kits. OpenGameArt could not be rechecked live. Confirm original pack, music and sample provenance before publication.
 
