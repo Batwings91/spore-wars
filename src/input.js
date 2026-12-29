@@ -209,9 +209,29 @@ function pressPoint(point){
   // Action fingers never take over or release the steering drag.
   if(mode==='play'&&p.x>=PX+PW+12&&p.y>=168&&p.y<(TOUCH?266:248)){fireBomb();return;}
   if(ptr.down&&mode==='play')return;
-  ptr.down=true;ptr.id=point.identifier??null;
+  ptr.down=true;ptr.id=point.identifier??null;ptr.pointerId=null;
   ptr.x=ptr.lx=p.x;ptr.y=ptr.ly=p.y;ptr.rel=p.y/LH;tapped=true;tapSrc='ptr';
 }
+// Use canvas pointer capture for steering. Keep menu and panel taps on the
+// existing touch path so a second finger can operate them independently.
+cv.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||mode!=='play'||paused||creditDialog.open||adPlaying||rewardPending)return;
+  if(pos(e).x>=PX+PW+12)return;
+  if(ptr.down&&!e.isPrimary)return;
+  try{cv.setPointerCapture(e.pointerId);}catch{} // Window listeners still handle in-frame motion.
+  ptr.down=false;
+  pressPoint(e);ptr.pointerId=e.pointerId;
+});
+addEventListener('pointermove',e=>{
+  if(!ptr.down||ptr.pointerId!==e.pointerId)return;
+  const p=pos(e);ptr.x=p.x;ptr.y=p.y;
+},true);
+function endPointer(e){
+  if(ptr.pointerId===e.pointerId){ptr.down=false;ptr.id=ptr.pointerId=null;}
+}
+addEventListener('pointerup',endPointer,true);
+addEventListener('pointercancel',endPointer,true);
+cv.addEventListener('lostpointercapture',endPointer);
 function pdown(e){
   if(creditDialog.open||e.target===turnButton)return;
   if(e.cancelable)e.preventDefault();
@@ -219,6 +239,18 @@ function pdown(e){
   if(mode==='title'||mode==='boot'){SFX.unlock();SFX.preload();}
   cv.focus();
   if(!e.changedTouches){pressPoint(e);return;}
+  // Recover a lost release without displacing a live steering finger.
+  if(mode==='play'&&ptr.down&&ptr.pointerId!=null&&ptr.id===null){
+    // Touch and Pointer events use different IDs. Match the initial contact
+    // so touchmove can still steer if pointer motion is unavailable.
+    const start=Array.from(e.changedTouches).find(point=>{
+      const p=pos(point);return Math.hypot(p.x-ptr.x,p.y-ptr.y)<3;
+    });
+    if(start)ptr.id=start.identifier;
+  }
+  if(mode==='play'&&ptr.down&&ptr.pointerId==null&&e.touches&&!Array.from(e.touches).some(p=>p.identifier===ptr.id)){
+    ptr.down=false;ptr.id=null;
+  }
   for(const point of e.changedTouches){
     const steering=mode==='play'&&!paused;
     pressPoint(point);

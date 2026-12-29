@@ -55,7 +55,11 @@ function stepLogic(){const gameplay=(mode==='play'||mode==='travel')&&(!paused||
       else if(i===0||i===1||i===7){
         titleScores=false;titleSel=0;
         if(i===1){shopInstalled=null;mode='shop';}
-        else{newRun(i===7?1:0);mode='play';t=0;}
+        else{
+          // The Launch tap belongs to the menu, even if its release never arrives.
+          ptr.down=false;ptr.id=null;
+          newRun(i===7?1:0);mode='play';t=0;
+        }
       }
     }
   }
